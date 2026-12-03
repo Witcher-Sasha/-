@@ -87,7 +87,7 @@
   .invitem{background:rgba(22,18,10,.85);border:1px solid #55462e;border-radius:5px;padding:6px 8px;margin-bottom:6px;overflow:hidden;}
   .invitem.eq{border-color:#6a5a3a;}
   .rarity{font-size:13px;}
-  .r0{color:#b8b2a0;} .r1{color:#7fb8e8;} .r2{color:#c88ae8;}
+  .r0{color:#b8b2a0;} .r1{color:#7fb8e8;} .r2{color:#c88ae8;} .r3{color:#ffd870;}
   .istat{color:#9a9176;font-size:11.5px;margin-top:2px;}
   .invbtn{pointer-events:auto;font-family:inherit;font-size:11px;padding:3px 10px;margin-left:8px;color:#e8d8a8;
     background:#241c0e;border:1px solid #8a6d3a;border-radius:4px;cursor:pointer;float:right;}
@@ -798,6 +798,7 @@ const player = {
   elixirs: {swallow:1, thunder:1, owl:1},
   elixT: {swallow:0, thunder:0, owl:0},
   stamDelay: 0, dodgeT: 0, dodgeDir: new THREE.Vector3(),
+  comboN: 0, comboT: 0, counterT: 0, dashHitDone: false, poisonT: 0,
   iframes: 0, blocking: false, blockTime: 0,
   charging: false, chargeT: 0,
   quen: 0, quenT: 0, quenDomeT: 0,
@@ -930,6 +931,14 @@ function doMeleeHit(range, angleCos, dmg, heavy){
       if(s.rune==='fire') e.burn=Math.max(e.burn,2);
       if(s.rune==='frost') e.freezeT=Math.max(e.freezeT,1.2);
       if(s.rune==='poison') e.poison=Math.max(e.poison,3);
+      if(!heavy){
+        player.comboN=(player.comboT>0?player.comboN+1:1);
+        player.comboT=1.4;
+        if(s.combo && player.comboN%3===0){ dd*=1.8; showSub('Комбо!', 0.8); }
+      }
+      if(player.counterT>0){ dd*=1.6; player.counterT=0; showSub('Ответный выпад!', 0.8); }
+      if(heavy&&s.heavyBurn) e.burn=Math.max(e.burn,2.5);
+      if(s.poisonBlade) e.poison=Math.max(e.poison,2.5);
       e.takeDamage(dd, false, fwd);
       hitAny=true;
     }
@@ -961,7 +970,7 @@ function drawBar(e){
   g.fillText('Ур. '+e.level, 2, 32);
   g.textAlign='right';
   g.fillStyle=e.boss?'#e0b64f':'#c8b89a';
-  g.fillText(e.name, w-2, 32);
+  g.fillText(e.name+(e.phase>1?' ⚡'+e.phase:''), w-2, 32);
   e.bar.tex.needsUpdate=true;
 }
 
@@ -1046,7 +1055,7 @@ function buildLeshyMesh(){
     const arm=new THREE.Group(); arm.position.set(0.85*s,2.9,0);
     const a1=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.14,2.4,6), barkMat);
     a1.position.y=-1.1; a1.rotation.z=s*0.25; a1.castShadow=true; arm.add(a1);
-    for(let b=0;b<3;b++){
+    for(let b=0;b<4;b++){
       const tw=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.06,0.8,5), barkMat);
       tw.position.set(0.25*s*(b+1)*0.4,-0.5-b*0.55,0);
       tw.rotation.z=s*rnd(0.8,1.4); arm.add(tw);
@@ -1060,10 +1069,248 @@ function buildLeshyMesh(){
   return {group:g, arms, legs};
 }
 
+// --- новые материалы и модели врагов ---
+const furMat = new THREE.MeshStandardMaterial({color:0x2c2620, roughness:1, flatShading:true});
+const furMat2 = new THREE.MeshStandardMaterial({color:0x3a3228, roughness:1, flatShading:true});
+const rotMat = new THREE.MeshStandardMaterial({color:0x4a5a30, roughness:1, flatShading:true});
+const rotMat2 = new THREE.MeshStandardMaterial({color:0x36441f, roughness:1, flatShading:true});
+const bellyMat = new THREE.MeshStandardMaterial({color:0x6a7a3a, roughness:1, emissive:0x2a3a08, emissiveIntensity:0.4});
+const shieldMat = new THREE.MeshStandardMaterial({color:0x5a5044, roughness:0.6, metalness:0.4});
+const rustMat = new THREE.MeshStandardMaterial({color:0x6a5a48, roughness:0.7, metalness:0.5});
+const robeMat = new THREE.MeshStandardMaterial({color:0x3a2440, roughness:1, flatShading:true});
+const robeMat2 = new THREE.MeshStandardMaterial({color:0x241428, roughness:1, flatShading:true});
+const wingMat = new THREE.MeshStandardMaterial({color:0x4a3a30, roughness:0.9, flatShading:true, side:THREE.DoubleSide});
+const eyeRed = new THREE.MeshStandardMaterial({color:0x000000, emissive:0xff3020, emissiveIntensity:2.5});
+const eyePurple = new THREE.MeshStandardMaterial({color:0x000000, emissive:0xb060ff, emissiveIntensity:2.5});
+
+function buildWolfMesh(){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,8,6), furMat);
+  body.scale.set(1,0.85,1.8); body.position.y=0.72; body.castShadow=true; g.add(body);
+  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.36,7,6), furMat2);
+  chest.position.set(0,0.68,0.55); chest.scale.set(0.9,0.9,1); g.add(chest);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,7,6), furMat);
+  head.position.set(0,0.95,0.95); head.castShadow=true; g.add(head);
+  const snout=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.35,5), furMat2);
+  snout.rotation.x=Math.PI/2; snout.position.set(0,0.9,1.25); g.add(snout);
+  for(const s of [-1,1]){
+    const ear=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,4), furMat2);
+    ear.position.set(0.12*s,1.15,0.9); g.add(ear);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.04,5,4), eyeRed);
+    eye.position.set(0.1*s,1.0,1.14); g.add(eye);
+    const tail=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.02,0.7,5), furMat);
+    tail.position.set(0,0.85,-0.85); tail.rotation.x=0.9; g.add(tail);
+  }
+  const legs=[];
+  for(const s of [-1,1]) for(const f of [-1,1]){
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.62,5), furMat2);
+    leg.position.set(0.2*s,0.32,0.5*f); leg.castShadow=true; g.add(leg); legs.push(leg);
+  }
+  return {group:g, legs};
+}
+function buildRotterMesh(){
+  const g=new THREE.Group();
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(0.75,9,8), bellyMat);
+  belly.scale.set(1.1,1,1); belly.position.y=0.85; belly.castShadow=true; g.add(belly);
+  const hump=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,6), rotMat);
+  hump.position.set(0,1.5,-0.2); hump.scale.set(1,0.8,0.9); g.add(hump);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,7), rotMat2);
+  head.position.set(0,1.55,0.45); head.castShadow=true; g.add(head);
+  for(const s of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.055,6,5), eyeGreen);
+    eye.position.set(0.13*s,1.62,0.7); g.add(eye);
+  }
+  const mouth=new THREE.Mesh(new THREE.SphereGeometry(0.12,6,5), new THREE.MeshStandardMaterial({color:0x1a1008, emissive:0x446a10, emissiveIntensity:0.8}));
+  mouth.position.set(0,1.42,0.72); mouth.scale.set(1.2,0.7,0.7); g.add(mouth);
+  const warts=[];
+  for(let i=0;i<5;i++){
+    const w=new THREE.Mesh(new THREE.SphereGeometry(rnd(0.08,0.16),6,5), rotMat2);
+    const a=rnd(0,7); w.position.set(Math.cos(a)*0.65, rnd(0.5,1.5), Math.sin(a)*0.55); g.add(w);
+  }
+  const arms=[], legs=[];
+  for(const s of [-1,1]){
+    const arm=new THREE.Group(); arm.position.set(0.75*s,1.2,0.15);
+    const am=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.17,1.0,6), rotMat);
+    am.position.y=-0.5; am.castShadow=true; arm.add(am);
+    const claw=new THREE.Mesh(new THREE.SphereGeometry(0.14,6,5), boneMat);
+    claw.position.y=-1.05; arm.add(claw);
+    g.add(arm); arms.push(arm);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.6,6), rotMat2);
+    leg.position.set(0.35*s,0.3,0); leg.castShadow=true; g.add(leg); legs.push(leg);
+  }
+  return {group:g, arms, legs};
+}
+function buildSkeletonMesh(){
+  const g=new THREE.Group();
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.28,0.7,7), boneMat);
+  torso.position.y=1.15; torso.castShadow=true; g.add(torso);
+  const pelvis=new THREE.Mesh(new THREE.SphereGeometry(0.2,6,5), boneMat);
+  pelvis.position.y=0.78; pelvis.scale.set(1.2,0.6,0.8); g.add(pelvis);
+  const ribs=[];
+  for(let i=0;i<3;i++){
+    const r=new THREE.Mesh(new THREE.TorusGeometry(0.19-i*0.02,0.03,5,10), boneMat);
+    r.rotation.x=Math.PI/2; r.position.y=1.28+i*0.12; r.scale.set(1,1,0.8); g.add(r);
+  }
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,7), boneMat);
+  skull.position.y=1.72; skull.scale.set(0.9,1.05,1); skull.castShadow=true; g.add(skull);
+  for(const s of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.045,6,5), eyeRed);
+    eye.position.set(0.08*s,1.76,0.15); g.add(eye);
+  }
+  const arms=[], legs=[];
+  for(const s of [-1,1]){
+    const arm=new THREE.Group(); arm.position.set(0.3*s,1.42,0);
+    const am=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.04,0.75,5), boneMat);
+    am.position.y=-0.36; arm.add(am);
+    g.add(arm); arms.push(arm);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.75,5), boneMat);
+    leg.position.set(0.13*s,0.4,0); g.add(leg); legs.push(leg);
+  }
+  const shield=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.08,8), shieldMat);
+  shield.rotation.x=Math.PI/2; shield.position.set(0.42,1.1,0.32);
+  shield.castShadow=true; g.add(shield);
+  const boss=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.14,4), rustMat);
+  boss.position.set(0.42,1.1,0.38); g.add(boss);
+  const sword=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.9,0.03), rustMat);
+  sword.position.set(-0.38,1.0,0.25); sword.rotation.x=0.5; sword.castShadow=true; g.add(sword);
+  return {group:g, arms, legs, shield};
+}
+function buildHarpyMesh(){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.32,8,7), furMat);
+  body.scale.set(0.9,1.3,1); body.position.y=1.2; body.castShadow=true; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,7), furMat2);
+  head.position.y=1.85; g.add(head);
+  const beak=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.22,4), boneMat);
+  beak.rotation.x=Math.PI/2; beak.position.set(0,1.82,0.24); g.add(beak);
+  for(const s of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.04,5,4), eyeMat);
+    eye.position.set(0.09*s,1.9,0.17); g.add(eye);
+  }
+  const wings=[];
+  for(const s of [-1,1]){
+    const wing=new THREE.Group(); wing.position.set(0.3*s,1.5,0);
+    const wm=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.05,0.5), wingMat);
+    wm.position.x=0.62*s; wm.rotation.y=s*0.15; wing.add(wm);
+    const tip=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.04,0.3), wingMat);
+    tip.position.x=1.3*s; tip.position.z=-0.1; tip.rotation.y=s*0.4; wing.add(tip);
+    g.add(wing); wings.push(wing);
+  }
+  const claws=new THREE.Mesh(new THREE.ConeGeometry(0.14,0.4,5), boneMat);
+  claws.rotation.x=Math.PI; claws.position.y=0.45; g.add(claws);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.6,5), furMat2);
+  tail.rotation.x=Math.PI/2+0.5; tail.position.set(0,1.0,-0.45); g.add(tail);
+  return {group:g, wings};
+}
+function buildCultistMesh(){
+  const g=new THREE.Group();
+  const robe=new THREE.Mesh(new THREE.ConeGeometry(0.42,1.5,8), robeMat);
+  robe.position.y=0.75; robe.castShadow=true; g.add(robe);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,0.6,7), robeMat2);
+  torso.position.y=1.55; g.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,7), robeMat2);
+  head.position.y=2.0; g.add(head);
+  const hood=new THREE.Mesh(new THREE.ConeGeometry(0.28,0.5,8), robeMat);
+  hood.position.y=2.15; g.add(hood);
+  for(const s of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.04,5,4), eyePurple);
+    eye.position.set(0.07*s,2.0,0.15); g.add(eye);
+  }
+  const arms=[];
+  for(const s of [-1,1]){
+    const arm=new THREE.Group(); arm.position.set(0.28*s,1.7,0);
+    const am=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.6,5), robeMat2);
+    am.position.y=-0.3; arm.add(am);
+    g.add(arm); arms.push(arm);
+  }
+  const staff=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.045,1.9,5), barkMat);
+  staff.position.set(0.42,1.2,0.05); g.add(staff);
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(0.11,7,6), new THREE.MeshStandardMaterial({color:0x1a0a20, emissive:0xa050ff, emissiveIntensity:2.2}));
+  orb.position.set(0.42,2.2,0.05); g.add(orb);
+  return {group:g, arms, orb};
+}
+function buildSwampLordMesh(){
+  const g=new THREE.Group();
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.8,1.3,2.6,9), rotMat);
+  torso.position.y=2.0; torso.castShadow=true; g.add(torso);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(1.0,9,8), bellyMat);
+  belly.position.set(0,1.5,0.35); belly.scale.set(1.1,0.9,0.8); g.add(belly);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.55,9,8), rotMat2);
+  head.position.y=3.5; head.castShadow=true; g.add(head);
+  const jaw=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.7,5), rotMat2);
+  jaw.rotation.x=Math.PI/2; jaw.position.set(0,3.3,0.55); g.add(jaw);
+  for(const s of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.1,6,5), eyeGreen);
+    eye.position.set(0.22*s,3.62,0.42); g.add(eye);
+    const horn=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.6,5), boneMat);
+    horn.position.set(0.3*s,3.95,0); horn.rotation.z=s*0.5; g.add(horn);
+  }
+  const tendrils=[];
+  for(let i=0;i<4;i++){
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.12,rnd(0.8,1.4),5), mossMat);
+    const a=(i/4)*Math.PI*2;
+    t.position.set(Math.cos(a)*0.9,3.1,Math.sin(a)*0.6); t.rotation.z=rnd(-0.8,0.8); g.add(t);
+  }
+  const arms=[], legs=[];
+  for(const s of [-1,1]){
+    const arm=new THREE.Group(); arm.position.set(1.15*s,2.9,0);
+    const a1=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.24,2.2,6), rotMat);
+    a1.position.y=-1.0; a1.castShadow=true; arm.add(a1);
+    const claw=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.5,5), boneMat);
+    claw.position.y=-2.2; claw.rotation.x=Math.PI; arm.add(claw);
+    arm.rotation.x=-0.4;
+    g.add(arm); arms.push(arm);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.34,1.4,6), rotMat2);
+    leg.position.set(0.55*s,0.7,0); leg.castShadow=true; g.add(leg); legs.push(leg);
+  }
+  g.scale.setScalar(1.7);
+  return {group:g, arms, legs};
+}
+function buildKnightMesh(){
+  const g=new THREE.Group();
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.55,1.5,8), rustMat);
+  torso.position.y=1.9; torso.castShadow=true; g.add(torso);
+  const pauldrons=[];
+  for(const s of [-1,1]){
+    const p=new THREE.Mesh(new THREE.SphereGeometry(0.3,7,6), shieldMat);
+    p.position.set(0.5*s,2.55,0); p.scale.set(1,0.7,1); g.add(p);
+  }
+  const helm=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.26,0.5,8), shieldMat);
+  helm.position.y=2.9; helm.castShadow=true; g.add(helm);
+  const crest=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.5,4), rustMat);
+  crest.position.y=3.35; g.add(crest);
+  const visor=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.08,0.06), eyeRed);
+  visor.position.set(0,2.9,0.22); g.add(visor);
+  const arms=[], legs=[];
+  for(const s of [-1,1]){
+    const arm=new THREE.Group(); arm.position.set(0.62*s,2.5,0);
+    const a1=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.16,1.4,6), rustMat);
+    a1.position.y=-0.7; a1.castShadow=true; arm.add(a1);
+    g.add(arm); arms.push(arm);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.2,1.5,6), shieldMat);
+    leg.position.set(0.3*s,0.75,0); leg.castShadow=true; g.add(leg); legs.push(leg);
+  }
+  const towerShield=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.2,0.12), shieldMat);
+  towerShield.position.set(0.85,1.7,0.4); towerShield.rotation.y=0.25; towerShield.castShadow=true; g.add(towerShield);
+  const shieldRune=new THREE.Mesh(new THREE.SphereGeometry(0.12,6,5), eyeRed);
+  shieldRune.position.set(0.85,1.9,0.48); g.add(shieldRune);
+  const greatsword=new THREE.Mesh(new THREE.BoxGeometry(0.16,2.4,0.05), rustMat);
+  greatsword.position.set(-0.75,1.9,0.3); greatsword.rotation.x=0.4; greatsword.castShadow=true; g.add(greatsword);
+  g.scale.setScalar(1.45);
+  return {group:g, arms, legs, shield:towerShield};
+}
+
 const ETYPES = {
   ghoul: {name:'Утопец',      hp:60,  speed:4.4, dmg:13, xp:40,  radius:0.6, attackRange:2.1, build:buildGhoulMesh},
   ghost: {name:'Полуночница', hp:50,  speed:3.1, dmg:16, xp:55,  radius:0.6, attackRange:2.5, build:buildGhostMesh},
-  leshy: {name:'Леший',       hp:520, speed:2.1, dmg:36, xp:240, radius:1.7, attackRange:5.0, build:buildLeshyMesh, boss:true}
+  wolf: {name:'Бестия',        hp:45,  speed:6.2, dmg:11, xp:45,  radius:0.6, attackRange:2.0, build:buildWolfMesh},
+  rotter: {name:'Гнилец',      hp:150, speed:2.2, dmg:22, xp:75,  radius:0.9, attackRange:2.7, build:buildRotterMesh},
+  skeleton: {name:'Скелет-страж', hp:90, speed:3.2, dmg:18, xp:70, radius:0.65, attackRange:2.3, build:buildSkeletonMesh},
+  harpy: {name:'Гарпия',       hp:55,  speed:5.4, dmg:15, xp:65,  radius:0.7, attackRange:2.2, build:buildHarpyMesh},
+  cultist: {name:'Культист',   hp:60,  speed:3.0, dmg:14, xp:80,  radius:0.6, attackRange:2.4, build:buildCultistMesh},
+  leshy: {name:'Леший Древнего Леса', hp:520, speed:2.1, dmg:36, xp:280, radius:1.7, attackRange:5.0, build:buildLeshyMesh, boss:true},
+  swamplord: {name:'Болотный Повелитель', hp:760, speed:2.0, dmg:32, xp:380, radius:2.0, attackRange:5.2, build:buildSwampLordMesh, boss:true},
+  knight: {name:'Павший Страж', hp:820, speed:2.6, dmg:34, xp:400, radius:1.5, attackRange:4.6, build:buildKnightMesh, boss:true}
 };
 
 class Enemy {
@@ -1081,6 +1328,10 @@ class Enemy {
     this.state='chase'; this.stateT=0;
     this.stun=0; this.burn=0; this.charmed=0; this.slowed=0;
     this.freezeT=0; this.yrdenMark=0; this.axiiMark=0; this.charmAura=0; this.poison=0;
+    this.phase=1; this.shieldUp=(type==='skeleton'||type==='knight'); this.shieldCd=0;
+    this.flankS=Math.random()<0.5?-1:1;
+    this.diveCd=rnd(2,4); this.circleA=Math.random()*7; this.diveVx=0; this.diveVz=0;
+    this.shootCd=rnd(1.5,3); this.spitCd=rnd(3,5);
     this.atkCd=rnd(0.5,1.5); this.teleCd=rnd(4,8); this.rootCd=6;
     this.dead=false; this.deathT=0;
     this.anim=Math.random()*10;
@@ -1103,6 +1354,15 @@ class Enemy {
     if(isSign && this.type==='ghost') d*=2.2;
     if(this.type==='leshy' && this.burn>0) d*=1.15;
     if(this.charmed>0) d*=1.5;
+    if(this.shieldUp && !isSign && dir){
+      const fx=Math.sin(this.mesh.group.rotation.y), fz=Math.cos(this.mesh.group.rotation.y);
+      if(dir.x*fx+dir.z*fz < -0.1){
+        d*=0.15;
+        spawnParticles(this.pos.clone().setY(this.pos.y+1.2), 10, {cols:[[0.9,0.85,0.6],[1,1,0.8]], speed:4, life:0.4, grav:4});
+        tone(180,0.08,'square',0.1);
+        showSub('Щит держит — парируйте или бейте знаками', 1.2);
+      }
+    }
     this.hp-=d;
     this.stun=Math.max(this.stun, 0.12);
     const pp=this.pos.clone().setY(this.pos.y+(this.boss?2.5:1.2));
@@ -1127,8 +1387,8 @@ class Enemy {
     if(sv.vamp>0){ player.hp=Math.min(player.maxHp, player.hp+sv.vamp); }
     rollLoot(this.pos.x, this.pos.z, this.boss);
     if(Math.random()<0.45){
-      const tn={ghoul:'Клык утопца', ghost:'Эктоплазма полуночницы', leshy:'Ветвь лешего'}[this.type];
-      const tp={ghoul:14, ghost:20, leshy:70}[this.type];
+      const tn={ghoul:'Клык утопца', ghost:'Эктоплазма полуночницы', leshy:'Ветвь лешего', wolf:'Клык бестии', rotter:'Гнилой желчный пузырь', skeleton:'Ржавый медальон', harpy:'Перо гарпии', cultist:'Проклятый фолиант', swamplord:'Сердце топей', knight:'Обломок печатей'}[this.type];
+      const tp={ghoul:14, ghost:20, leshy:70, wolf:16, rotter:22, skeleton:24, harpy:20, cultist:30, swamplord:110, knight:120}[this.type];
       player.inventory.push({kind:'trophy', rarity:this.boss?2:0, name:tn, price:tp});
       showMsg('Трофей: '+tn, '#c8b89a', 1.2);
     }
@@ -1137,6 +1397,16 @@ class Enemy {
     this.bar.spr.visible=false;
     showMsg(this.name+' повержен!', this.boss?'#e0b64f':'#b3a884', 1.6);
     if(this.boss){ shake=Math.max(shake,0.5); }
+  }
+  summon(n,type){
+    for(let i=0;i<n;i++){
+      const ang=rnd(0,Math.PI*2), r=rnd(3,6);
+      const x=this.pos.x+Math.cos(ang)*r, z=this.pos.z+Math.sin(ang)*r;
+      if(safeAt(x,z)) continue;
+      const e=new Enemy(type, x, z, Math.max(1, this.level-2));
+      e.nest=this.nest;
+      enemies.push(e);
+    }
   }
   strikePlayer(dmg){
     if(this.dead) return;
@@ -1153,6 +1423,10 @@ class Enemy {
         spawnParticles(sp, 34, {cols:[[1,0.9,0.5],[1,0.7,0.2],[1,1,1]], speed:7, life:0.7, grav:5, spread:0.2});
         ringBurst(sp, 0xffd870, 2, 0.5);
         this.stun=2.4; this.state='chase';
+        if(this.type==='skeleton'||this.type==='knight'){
+          this.shieldUp=false; this.shieldCd=6;
+          showSub('Щит сломан!', 1.2);
+        }
         showMsg('Идеальное парирование!', '#ffd870', 1.2);
         shake=Math.max(shake,0.3);
         player.stam=Math.min(player.maxStam, player.stam+10);
@@ -1213,6 +1487,25 @@ class Enemy {
     if(this.charmed>0) this.charmed-=dt;
     if(this.yrdenMark>0) this.yrdenMark-=dt;
     if(this.axiiMark>0) this.axiiMark-=dt;
+    if(this.boss){
+      const fr=this.hp/this.maxHp;
+      if(this.phase===1 && fr<=0.6){
+        this.phase=2; this.speed*=1.2;
+        showMsg(this.name+': пробуждается тьма!', '#ff7050', 2);
+        ringBurst(this.pos, 0xff5030, 7, 0.8); shake=Math.max(shake,0.5); sfx('heavy');
+        this.summon(2, this.type==='knight'?'skeleton':'rotter');
+      } else if(this.phase===2 && fr<=0.3){
+        this.phase=3; this.speed*=1.25;
+        showMsg(this.name+': последняя ярость!', '#ff4030', 2);
+        ringBurst(this.pos, 0xff5030, 9, 0.9); shake=Math.max(shake,0.6); sfx('heavy');
+        this.summon(2, this.type==='swamplord'?'ghoul':'skeleton');
+      }
+    }
+    if(!this.shieldUp){
+      this.shieldCd-=dt;
+      if(this.shieldCd<=0) this.shieldUp=true;
+    }
+    if(M.shield) M.shield.visible=this.shieldUp;
     if(this.stun>0){
       this.stun-=dt;
       M.group.rotation.z=Math.sin(this.anim*20)*0.08;
@@ -1249,7 +1542,12 @@ class Enemy {
     }
     const dx=tx-this.pos.x, dz=tz-this.pos.z;
     const dist=Math.hypot(dx,dz);
-    const dirx=dx/Math.max(dist,0.001), dirz=dz/Math.max(dist,0.001);
+    let dirx=dx/Math.max(dist,0.001), dirz=dz/Math.max(dist,0.001);
+    if(this.type==='wolf' && dist>4 && !tgt){
+      const w=this.flankS*(1-Math.min(1,dist/20))*0.9;
+      const nx=dirx+(-dirz)*w, nz=dirz+dirx*w;
+      const nl=Math.hypot(nx,nz)||1; dirx=nx/nl; dirz=nz/nl;
+    }
     const targetRot=Math.atan2(dx,dz);
     let dr=targetRot-M.group.rotation.y;
     while(dr>Math.PI)dr-=Math.PI*2; while(dr<-Math.PI)dr+=Math.PI*2;
@@ -1281,10 +1579,17 @@ class Enemy {
         spawnParticles(this.pos.clone().setY(this.pos.y+1.4), 16, {cols:[[0.6,0.8,1],[0.9,0.5,1]], speed:3, life:0.6, grav:-1, spread:0.6});
       }
     }
-    if(this.type==='ghoul' && this.state==='chase'){
+    if(this.type==='swamplord'){
+      this.spitCd-=dt;
+      if(this.spitCd<=0 && dist<18 && dist>4 && !safeAt(player.pos.x,player.pos.z)){
+        this.spitCd=rnd(4,6);
+        castBolt(this);
+      }
+    }
+    if((this.type==='ghoul'||this.type==='wolf') && this.state==='chase'){
       this.leapT-=dt;
       if(this.leapT<=0 && dist>4 && dist<13){
-        this.leapT=rnd(4.5,7);
+        this.leapT=rnd(this.type==='wolf'?2.5:4.5, this.type==='wolf'?4:7);
         this.state='leap';
         this.leapVel.set(dirx*9, 5.5, dirz*9);
         sfx('monster');
@@ -1307,13 +1612,76 @@ class Enemy {
       return;
     }
 
+    if(this.type==='harpy'){
+      this.diveCd-=dt;
+      const gy=terrainHeight(this.pos.x,this.pos.z);
+      if(this.state==='dive'){
+        this.stateT-=dt;
+        this.pos.x+=this.diveVx*dt; this.pos.z+=this.diveVz*dt;
+        this.pos.y-=8*dt;
+        if(M.wings) M.wings.forEach(wg=>{ wg.rotation.z=0.5; });
+        const hd=Math.hypot(player.pos.x-this.pos.x, player.pos.z-this.pos.z);
+        if(hd<1.8 && player.iframes<=0 && !safeAt(player.pos.x,player.pos.z)) this.strikePlayer(this.dmg);
+        if(this.stateT<=0 || this.pos.y<=gy+1){
+          this.state='chase'; this.diveCd=rnd(3.5,5.5);
+          this.diveVx=-dirx*6; this.diveVz=-dirz*6; this.retreatT=0.4;
+        }
+      } else if(this.retreatT>0){
+        this.retreatT-=dt;
+        this.pos.x+=this.diveVx*dt; this.pos.z+=this.diveVz*dt;
+        this.pos.y=Math.min(gy+2.4, this.pos.y+4*dt);
+      } else {
+        this.circleA+=dt*1.2;
+        const hx=player.pos.x+Math.cos(this.circleA)*7, hz=player.pos.z+Math.sin(this.circleA)*7;
+        const hd2=Math.hypot(hx-this.pos.x, hz-this.pos.z);
+        if(hd2>1){ this.pos.x+=(hx-this.pos.x)/hd2*sp*dt; this.pos.z+=(hz-this.pos.z)/hd2*sp*dt; }
+        this.pos.y=gy+2.4+Math.sin(this.anim*2)*0.4;
+        if(M.wings) M.wings.forEach(wg=>{ wg.rotation.z=Math.sin(this.anim*14)*0.7; });
+        if(dist<7 && this.diveCd<=0 && !safeAt(player.pos.x,player.pos.z)){
+          this.state='dive'; this.stateT=0.55;
+          this.diveVx=(player.pos.x-this.pos.x); this.diveVz=(player.pos.z-this.pos.z);
+          const dl=Math.hypot(this.diveVx,this.diveVz)||1;
+          this.diveVx=this.diveVx/dl*13; this.diveVz=this.diveVz/dl*13;
+          ringBurst(this.pos, 0xffa040, 2, 0.4); sfx('monster');
+        }
+      }
+      const bh=Math.hypot(this.pos.x,this.pos.z);
+      if(bh>WORLD_R+6){ this.pos.x*=(WORLD_R+6)/bh; this.pos.z*=(WORLD_R+6)/bh; }
+      const sch=safeAt(this.pos.x,this.pos.z);
+      if(sch){ const ox=this.pos.x-sch.x, oz=this.pos.z-sch.z, dh=Math.hypot(ox,oz)||0.001; const push=sch.r+0.6-dh; if(push>0){ this.pos.x+=ox/dh*push; this.pos.z+=oz/dh*push; } }
+      M.group.position.copy(this.pos);
+      if(this.hp<this.maxHp) drawBar(this);
+      return;
+    }
+    if(this.type==='cultist'){
+      this.shootCd-=dt;
+      let mvx=0, mvz=0;
+      if(dist<5){ mvx=-dirx; mvz=-dirz; }
+      else if(dist>15){ mvx=dirx; mvz=dirz; }
+      if(mvx||mvz){
+        this.pos.x+=mvx*sp*dt; this.pos.z+=mvz*sp*dt;
+        if(M.arms) M.arms.forEach((a,ai)=>{ a.rotation.x=Math.sin(this.anim*8+ai*Math.PI)*0.5; });
+      }
+      if(dist<15 && this.shootCd<=0 && !safeAt(player.pos.x,player.pos.z) && !safeAt(this.pos.x,this.pos.z)){
+        this.shootCd=rnd(2.2,3.4);
+        if(M.arms) M.arms.forEach(a=>{ a.rotation.x=-2.2; });
+        spawnParticles(this.pos.clone().setY(this.pos.y+1.5), 12, {cols:[[0.7,0.3,1],[1,0.6,1]], speed:2, life:0.5, grav:-1, spread:0.5});
+        castBolt(this);
+      }
+      this.pos.y=terrainHeight(this.pos.x,this.pos.z);
+      const bc=Math.hypot(this.pos.x,this.pos.z);
+      if(bc>WORLD_R+6){ this.pos.x*=(WORLD_R+6)/bc; this.pos.z*=(WORLD_R+6)/bc; }
+      M.group.position.copy(this.pos);
+      if(this.hp<this.maxHp) drawBar(this);
+      return;
+    }
     this.atkCd-=dt;
     if(this.state==='windup'){
       this.stateT-=dt;
       if(M.arms) M.arms.forEach(a=>{ a.rotation.x=-2.2+Math.sin(this.anim*24)*0.1; });
       if(this.stateT<=0){
         this.state='chase';
-        if(this.type==='leshy'){
+        if(this.type==='leshy'||this.type==='swamplord'||this.type==='knight'){
           // удар по площади
           ringBurst(this.pos, 0x88ff44, 5, 0.7);
           spawnParticles(this.pos.clone().setY(this.pos.y+0.5), 40, {cols:[[0.4,0.3,0.15],[0.25,0.2,0.1]], speed:6, life:0.9, grav:9, spread:1.6});
@@ -1323,13 +1691,24 @@ class Enemy {
             if(tgt.pos.distanceTo(this.pos)<7.5) tgt.takeDamage(this.dmg, false);
           } else {
             const d2=player.pos.distanceTo(this.pos);
-            if(d2<7.5) this.strikePlayer(this.dmg);
+            if(d2<7.5 && player.iframes<=0) this.strikePlayer(this.dmg);
           }
+          if(this.type==='swamplord'){
+            spawnPoisonPool(this.pos.x+rnd(-2,2), this.pos.z+rnd(-2,2));
+            spawnPoisonPool(this.pos.x+rnd(-2,2), this.pos.z+rnd(-2,2));
+          }
+        } else if(this.type==='rotter'){
+          ringBurst(this.pos, 0x88cc22, 3.5, 0.6);
+          spawnParticles(this.pos.clone().setY(this.pos.y+0.4), 30, {cols:[[0.5,0.7,0.15],[0.3,0.5,0.1]], speed:5, life:0.8, grav:8, spread:1.2});
+          shake=Math.max(shake,0.3); sfx('heavy');
+          const d3=player.pos.distanceTo(this.pos);
+          if(d3<3.4 && player.iframes<=0) this.strikePlayer(this.dmg);
+          spawnPoisonPool(this.pos.x+rnd(-1.5,1.5), this.pos.z+rnd(-1.5,1.5));
         } else if(dist < this.attackRange+1.2 && Math.hypot(player.pos.x-this.pos.x, player.pos.z-this.pos.z) < this.attackRange+1.2){
           if(tgt) tgt.takeDamage(this.dmg, false);
           else this.strikePlayer(this.dmg);
         }
-        this.atkCd=this.type==='leshy'?rnd(1.8,2.8):rnd(0.9,1.7);
+        this.atkCd=(this.type==='leshy'||this.type==='swamplord'||this.type==='knight')?rnd(1.8,2.8):(this.type==='rotter'?rnd(1.6,2.4):rnd(0.9,1.7));
       }
       M.group.position.copy(this.pos);
       return;
@@ -1345,7 +1724,8 @@ class Enemy {
       }
     } else if(this.atkCd<=0 && this.freezeT<=0){
       this.state='windup';
-      this.stateT=this.type==='leshy'?0.95:(this.type==='ghost'?0.6:0.42);
+      this.stateT=(this.type==='leshy'||this.type==='swamplord')?0.95:(this.type==='knight'?0.85:(this.type==='rotter'?0.8:(this.type==='ghost'?0.6:0.42)));
+      ringBurst(this.pos.clone().setY(this.pos.y+0.1), 0xff6030, this.boss?3.5:1.6, 0.45);
     }
 
     if(!this.boss){
@@ -1386,6 +1766,61 @@ class Enemy {
     M.group.position.copy(this.pos);
     if(this.hp<this.maxHp) drawBar(this);
   }
+}
+
+function castBolt(e){
+  const from=e.pos.clone().setY(e.pos.y+(e.boss?2.6:1.5));
+  const to=player.pos.clone().setY(player.pos.y+1.2);
+  const dir=to.sub(from).normalize();
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(0.22,8,6),
+    new THREE.MeshBasicMaterial({color:0xb060ff, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false})
+  );
+  mesh.position.copy(from);
+  scene.add(mesh);
+  let t=0;
+  effects.push({update(dt){
+    t+=dt;
+    mesh.position.addScaledVector(dir, 11*dt);
+    if(Math.random()<dt*40) spawnParticles(mesh.position, 2, {cols:[[0.7,0.3,1],[0.95,0.6,1]], speed:1, life:0.35, grav:0, spread:0.4});
+    const hd=Math.hypot(mesh.position.x-player.pos.x, mesh.position.z-player.pos.z);
+    const dy=Math.abs(mesh.position.y-(player.pos.y+1.2));
+    if(hd<0.9 && dy<1.6 && !state.dead){
+      damagePlayer(e.dmg*0.9);
+      spawnParticles(mesh.position, 14, {cols:[[0.6,0.2,1],[1,0.5,1]], speed:4, life:0.5, grav:2, spread:0.5});
+      scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose();
+      return false;
+    }
+    if(t>3 || mesh.position.y<terrainHeight(mesh.position.x,mesh.position.z)+0.05){
+      scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose();
+      return false;
+    }
+    return true;
+  }});
+  tone(320,0.15,'sawtooth',0.07);
+}
+
+function spawnPoisonPool(x,z){
+  const y=terrainHeight(x,z);
+  const pool=new THREE.Mesh(
+    new THREE.CircleGeometry(1.8,20),
+    new THREE.MeshBasicMaterial({color:0x66cc22, transparent:true, opacity:0.45, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false})
+  );
+  pool.rotation.x=-Math.PI/2; pool.position.set(x,y+0.06,z);
+  scene.add(pool);
+  let t=0;
+  effects.push({update(dt){
+    t+=dt;
+    pool.material.opacity=0.45*(1-t/6);
+    if(Math.random()<dt*8) spawnParticles(pool.position, 2, {cols:[[0.4,0.9,0.2]], speed:0.8, life:0.6, grav:-0.5, spread:0.8});
+    const d=Math.hypot(player.pos.x-x, player.pos.z-z);
+    if(d<1.9 && !state.dead && player.iframes<=0){
+      player.poisonT=2.5;
+      showSub('Отравление!', 0.9);
+    }
+    if(t>6){ scene.remove(pool); pool.geometry.dispose(); pool.material.dispose(); return false; }
+    return true;
+  }});
 }
 
 function spawnRoot(x,z){
@@ -1505,7 +1940,24 @@ addNest(SWAMP_C.x-20,SWAMP_C.z+30,'ghoul',3,55,22,6);
 addNest(SWAMP_C.x-5,SWAMP_C.z-45,'ghost',2,50,32,6);
 // боссы-лешие
 addNest(RUINS_C.x,RUINS_C.z-16,'leshy',1,30,110,6);
-addNest(SWAMP_C.x+40,SWAMP_C.z+40,'leshy',1,45,130,8);
+addNest(RUINS_C.x,RUINS_C.z+22,'knight',1,34,140,7);
+addNest(SWAMP_C.x,SWAMP_C.z,'swamplord',1,50,150,8);
+// бестии
+addNest(-30,-40,'wolf',3,34,24,2);
+addNest(90,80,'wolf',3,36,24,4);
+addNest(-110,40,'wolf',3,36,24,3);
+// гнильцы — топи
+addNest(SWAMP_C.x+45,SWAMP_C.z-40,'rotter',2,50,30,5);
+addNest(SWAMP_C.x-45,SWAMP_C.z-15,'rotter',2,50,30,6);
+// скелеты-стражи — руины
+addNest(RUINS_C.x+16,RUINS_C.z+16,'skeleton',3,38,28,4);
+addNest(RUINS_C.x-20,RUINS_C.z-14,'skeleton',2,38,28,5);
+// гарпии
+addNest(120,-40,'harpy',2,40,28,4);
+addNest(-40,150,'harpy',2,40,28,5);
+// культисты
+addNest(RUINS_C.x-24,RUINS_C.z+20,'cultist',2,45,32,5);
+addNest(SWAMP_C.x+15,SWAMP_C.z+45,'cultist',2,42,32,6);
 
 function spawnFromNest(n){
   const a=Math.random()*Math.PI*2, r=rnd(2,6);
@@ -1706,6 +2158,7 @@ function castSign(i, alt){
           e.pos.x+=dx/d*4.5; e.pos.z+=dz/d*4.5;
           e.pos.y+=1.2;
           e.stun=1.2;
+          if(e.type==='skeleton' && e.shieldUp){ e.shieldUp=false; e.shieldCd=5; showSub('Щит сломан!', 1.2); }
         }
       }
     }
@@ -1955,7 +2408,7 @@ function updateHud(dt){
   if(b && !b.dead){
     hudEls.bossbar.style.display='block';
     hudEls.bossfill.style.width=Math.max(0,b.hp/b.maxHp*100)+'%';
-    hudEls.bossname.textContent=b.name.toUpperCase()+' — УР. '+b.level;
+    hudEls.bossname.textContent=b.name.toUpperCase()+' — УР. '+b.level+(b.phase>1?' — ФАЗА '+b.phase:'');
   } else {
     hudEls.bossbar.style.display='none';
     if(b && b.dead) bossRef.e=null;
@@ -1994,22 +2447,33 @@ const SKILLS=[
   {id:'a3', br:2, name:'Слоты мутаций', desc:'Открывает слот мутагена за ранг', max:3},
   {id:'a4', br:2, name:'Отвар Ласточки', desc:'+3 HP/с постоянной регенерации за ранг', max:2},
   {id:'a5', br:2, name:'Метаболизм', desc:'+50% длительности эликсиров за ранг', max:2},
+  {id:'a6', br:2, name:'Яд на клинке', desc:'Удары мечом отравляют чудовищ', max:1},
+  {id:'f6', br:1, name:'Комбо-мастер', desc:'Каждый 3-й быстрый удар — комбо ×1.8', max:1},
+  {id:'f7', br:1, name:'Раскалённая сталь', desc:'Силовой удар поджигает врагов', max:1},
+  {id:'v1', br:3, name:'Ветренистый рывок', desc:'+25% дальности переката за ранг', max:2},
+  {id:'v2', br:3, name:'Танец теней', desc:'+0.2 с неуязвимости в перекате за ранг', max:2},
+  {id:'v3', br:3, name:'Ответный выпад', desc:'После переката: +60% урона следующего удара', max:1},
+  {id:'v4', br:3, name:'Прыжок сквозь тьму', desc:'Рывок ранит врагов на пути', max:1},
+  {id:'v5', br:3, name:'Второе дыхание', desc:'+50% скорости восстановления выносливости за ранг', max:2},
 ];
 const ELIXIRS=[
   {id:'swallow', name:'Ласточка', desc:'+4 HP/с, 15 с'},
   {id:'thunder', name:'Гром', desc:'+30% урона, 12 с'},
   {id:'owl', name:'Филин', desc:'знаки без затрат маны, 10 с'},
 ];
-const RAR_COL=[0xa8a8a0,0x58a8e8,0xc858e8];
-const SWORD_NAMES=[['Меч наёмника','Клинок ученика'],['Серебряный клинок','Клинок Каэдвена'],['Гвинблейд','Аэрдигх']];
-const AMU_NAMES=[['Амулет оберега','Талисман охотника'],['Амулет знаков','Оберег Каэр-Морхена'],['Амулет туманов','Сердце лешего']];
-const RING_NAMES=[['Кольцо упорства','Кольцо ездока'],['Кольцо ярости','Печатать Каэр-Хена'],['Перстень Волха','Печатать Дюна']];
+const RAR_COL=[0xa8a8a0,0x58a8e8,0xc858e8,0xffd870];
+const SWORD_NAMES=[['Меч наёмника','Клинок ученика'],['Серебряный клинок','Клинок Каэдвена'],['Гвинблейд','Аэрдигх'],['Клинок Рассвета','Меч Упавшей Звезды']];
+const AMU_NAMES=[['Амулет оберега','Талисман охотника'],['Амулет знаков','Оберег Каэр-Морхена'],['Амулет туманов','Сердце лешего'],['Амулет Древних','Око Велеса']];
+const RING_NAMES=[['Кольцо упорства','Кольцо ездока'],['Кольцо ярости','Печатать Каэр-Хена'],['Перстень Волха','Печатать Дюна'],['Перстень Багряного Заката','Кольцо Теней']];
 
 function stats(){
   const sk=player.skills;
   const s={signDmg:1, manaRegen:1, costMult:1, swordDmg:1, swordFlat:0,
     critCh:0.05, critMult:2.2, vamp:0, bossDmg:1, regen:0, elixMult:1,
-    chain:sk.m4||0, meteor:!!sk.m5, whirl:!!sk.f3, rune:null, maxHpBonus:0};
+    chain:sk.m4||0, meteor:!!sk.m5, whirl:!!sk.f3, rune:null, maxHpBonus:0,
+    dashDist:1+(sk.v1||0)*0.25, dashIfr:0.5+(sk.v2||0)*0.2, counter:!!sk.v3,
+    dashDmg:!!sk.v4, stamRegen:1+(sk.v5||0)*0.5, combo:!!sk.f6,
+    heavyBurn:!!sk.f7, poisonBlade:!!sk.a6};
   s.signDmg+=(sk.m1||0)*0.15;
   s.manaRegen+=(sk.m2||0)*0.4;
   s.costMult-=(sk.m3||0)*0.10;
@@ -2103,7 +2567,7 @@ function makeLootBag(item, x, z){
 }
 function rollLoot(x,z,boss){
   let rar;
-  if(boss){ const r=Math.random(); rar=r<0.5?2:(r<0.85?1:0); }
+  if(boss){ const r=Math.random(); rar=r<0.4?3:(r<0.85?2:1); }
   else{ if(Math.random()>0.18) return; rar=Math.random()<0.08?2:(Math.random()<0.3?1:0); }
   let kind;
   if(boss&&Math.random()<0.35) kind='mutagen';
@@ -2120,7 +2584,7 @@ function updateLoot(dt){
     if(!state.dead && Math.hypot(player.pos.x-b.g.position.x, player.pos.z-b.g.position.z)<1.7){
       player.inventory.push(b.item);
       sfx('pickup');
-      showMsg('Получено: '+b.item.name, ['#c8c2b0','#7fb8e8','#c88ae8'][b.item.rarity], 1.6);
+      showMsg('Получено: '+b.item.name, ['#c8c2b0','#7fb8e8','#c88ae8','#ffd870'][b.item.rarity], 1.6);
       scene.remove(b.g);
       lootBags.splice(i,1);
     }
@@ -2179,15 +2643,16 @@ function itemStatsHtml(it, cmpSlot){
   const NM={dmg:'Урон',crit:'Шанс крита',signDmg:'Урон знаков',costRed:'Стоимость знаков',manaRegen:'Реген маны',hp:'Здоровье',vamp:'Вампиризм'};
   const pct={crit:1,signDmg:1,costRed:1,manaRegen:1};
   let out='';
+  const ist=it.stats||{};
   for(const k in NM){
-    if(it.stats[k]===undefined) continue;
-    const v=it.stats[k];
+    if(ist[k]===undefined) continue;
+    const v=ist[k];
     const fmt=x=>pct[k]?Math.round(x*100)+'%':x;
     let txt=NM[k]+': +'+fmt(v);
     if(it.kind==='amulet'&&k==='costRed') txt=NM[k]+': −'+fmt(v);
     if(cmpSlot){
       const cur=player.equipped[cmpSlot];
-      const cv=cur&&cur.stats[k]!==undefined?cur.stats[k]:0;
+      const cv=cur&&cur.stats&&cur.stats[k]!==undefined?cur.stats[k]:0;
       txt+=' <span style="color:#8f8668">(надето: +'+fmt(cv)+')</span>';
       txt+=v>cv?' <span style="color:#7fd85a">▲</span>':(v<cv?' <span style="color:#d85a5a">▼</span>':'');
     }
@@ -2200,10 +2665,10 @@ function renderInventory(){
   const pts=player.skillPoints;
   let html='<div id="invhead">ПРОКАЧКА И ИНВЕНТАРЬ<span id="invpts">Очки навыков: <b>'+pts+'</b></span>'+
     '<button class="invbtn" data-act="close">✕ Закрыть (Tab)</button></div><div id="invbody">';
-  const brNames=['МАГИЯ','ФЕХТОВАНИЕ','АЛХИМИЯ'];
-  const brCols=['#7fb8e8','#e07a6a','#8fd88a'];
+  const brNames=['МАГИЯ','ФЕХТОВАНИЕ','АЛХИМИЯ','ПОДВИЖНОСТЬ'];
+  const brCols=['#7fb8e8','#e07a6a','#8fd88a','#e8c06a'];
   html+='<div id="skiltree">';
-  for(let b=0;b<3;b++){
+  for(let b=0;b<4;b++){
     html+='<div class="skcol"><div class="skbr" style="color:'+brCols[b]+'">'+brNames[b]+'</div>';
     for(const sk of SKILLS.filter(x=>x.br===b)){
       const r=player.skills[sk.id]||0;
@@ -2305,6 +2770,7 @@ const TRADE_GOODS={
   smith:[
     {id:'potion', name:'Зелье лечения', desc:'+40 HP', price:30},
     {id:'whet', name:'Точильный камень', desc:'улучшить снаряжённый меч (+4 к урону)', price:0},
+    {id:'forgesword', name:'Клинок на заказ', desc:'случайный меч — редкость растёт с уровнем', price:180},
   ],
   herb:[
     {id:'potion', name:'Зелье лечения', desc:'+40 HP', price:30},
@@ -2317,6 +2783,7 @@ const TRADE_GOODS={
     {id:'mana', name:'Кристалл силы', desc:'полная энергия знаков', price:15},
     {id:'xpscroll', name:'Свиток знаний', desc:'+120 опыта', price:90},
     {id:'relic', name:'Реликвия из схрона', desc:'случайный амулет или кольцо', price:150},
+    {id:'mutagen', name:'Мутаген из схрона', desc:'случайный мутаген', price:200},
   ],
 };
 let curTrader=null;
@@ -2325,7 +2792,7 @@ function goodPrice(g){ return g.id==='whet'?whetPrice():g.price; }
 function sellPrice(it){
   if(it.kind==='trophy') return it.price||10;
   if(it.kind==='mutagen') return 90;
-  return [15,45,120][it.rarity]+(it.plus?it.plus*20:0);
+  return [15,45,120,300][it.rarity]+(it.plus?it.plus*20:0);
 }
 function buyGood(i){
   const g=TRADE_GOODS[curTrader.kind][i];
@@ -2338,6 +2805,8 @@ function buyGood(i){
   else if(g.id==='mana'){ player.mana=player.maxMana; }
   else if(g.id==='xpscroll'){ gainXp(120); }
   else if(g.id==='relic'){ player.inventory.push(genItem(Math.random()<0.5?'amulet':'ring', Math.random()<0.25?2:1, player.level)); }
+  else if(g.id==='forgesword'){ player.inventory.push(genItem('sword', player.level>=10?3:(player.level>=6?2:1), player.level)); }
+  else if(g.id==='mutagen'){ player.inventory.push(genItem('mutagen',2,player.level)); }
   else if(g.id==='whet'){
     const sw=player.equipped.sword;
     if(!sw){ showSub('Нужно снарядить меч', 1.2); return; }
@@ -2576,7 +3045,8 @@ function update(dt){
   if(keys['Space'] && player.dodgeT<=0 && player.stam>=25 && !state.dead){
     keys['Space']=false;
     player.stam-=25; player.stamDelay=1;
-    player.dodgeT=0.42; player.iframes=0.5;
+    player.dodgeT=0.42; player.iframes=stats().dashIfr;
+    player.dashHitDone=false;
     player.dodgeDir.set(_fwd.x*mz+_right.x*mx, 0, _fwd.z*mz+_right.z*mx);
     if(player.dodgeDir.lengthSq()<0.01) player.dodgeDir.copy(_fwd);
     player.dodgeDir.normalize();
@@ -2586,14 +3056,29 @@ function update(dt){
   if(player.dodgeT>0){
     player.dodgeT-=dt;
     const dp=Math.max(0,player.dodgeT/0.42);
-    player.pos.x+=player.dodgeDir.x*15*dp*dt;
-    player.pos.z+=player.dodgeDir.z*15*dp*dt;
+    const ddst=15*stats().dashDist;
+    player.pos.x+=player.dodgeDir.x*ddst*dp*dt;
+    player.pos.z+=player.dodgeDir.z*ddst*dp*dt;
     player.roll=Math.sin((1-dp)*Math.PI)*0.35*((mx<0||mz<0)?-1:1);
+    if(stats().dashDmg && !player.dashHitDone){
+      for(const e of enemies){
+        if(e.dead) continue;
+        if(e.pos.distanceTo(player.pos)<1.3+e.radius){
+          player.dashHitDone=true;
+          e.takeDamage(18+player.level*2, false, player.dodgeDir.clone());
+          showSub('Удар в рывке!', 0.8);
+          break;
+        }
+      }
+    }
+    if(player.dodgeT<=0 && stats().counter) player.counterT=3;
   } else player.roll*=Math.max(0,1-dt*10);
   if(player.iframes>0) player.iframes-=dt;
+  if(player.comboT>0) player.comboT-=dt;
+  if(player.counterT>0) player.counterT-=dt;
 
   if(player.stamDelay>0) player.stamDelay-=dt;
-  else player.stam=Math.min(player.maxStam, player.stam+24*dt);
+  else player.stam=Math.min(player.maxStam, player.stam+24*stats().stamRegen*dt);
   player.mana=Math.min(player.maxMana, player.mana+4.5*stats().manaRegen*dt);
   if(player.potionCd>0) player.potionCd-=dt;
   for(const ek in player.elixT){
@@ -2604,6 +3089,12 @@ function update(dt){
   }
   const stReg=stats();
   if(stReg.regen>0) player.hp=Math.min(player.maxHp, player.hp+stReg.regen*dt);
+  if(player.poisonT>0){
+    player.poisonT-=dt;
+    player.hp-=3.5*dt;
+    if(Math.random()<dt*10) spawnParticles(player.pos.clone().setY(player.pos.y+1), 3, {cols:[[0.4,0.9,0.2],[0.7,1,0.4]], speed:1.5, life:0.5, grav:-1, spread:0.4});
+    if(player.hp<=0){ player.hp=0; damagePlayer(1); }
+  }
   if(player.charging) player.chargeT+=dt;
   if(player.blocking) player.blockTime+=dt;
   if(player.quenT>0){
