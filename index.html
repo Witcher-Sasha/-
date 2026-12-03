@@ -64,6 +64,37 @@
   #deadmsg{font-size:44px;color:#a83226;text-shadow:0 0 24px rgba(168,50,38,.6);letter-spacing:4px;margin-bottom:10px;font-weight:normal;}
   #deadsub{font-size:15px;color:#8f8668;margin-bottom:30px;}
   #fps{position:absolute;right:20px;bottom:14px;color:#6a6248;font-size:11px;text-shadow:0 1px 2px #000;}
+  #invoverlay{position:fixed;inset:0;z-index:20;background:rgba(3,4,2,.78);display:none;align-items:center;justify-content:center;}
+  #invwin{width:min(1080px,96vw);height:min(700px,92vh);background:linear-gradient(#151109,#0a0805);border:2px solid #8a6d3a;border-radius:8px;
+    display:flex;flex-direction:column;color:#d8cba0;pointer-events:auto;font-size:13px;overflow:hidden;}
+  #invhead{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid #4a3f2c;color:#e8d8a8;font-size:18px;letter-spacing:2px;}
+  #invpts{margin-left:auto;font-size:13px;color:#b3a884;letter-spacing:0;}
+  #invpts b{color:#e0b64f;}
+  #invbody{flex:1;display:flex;min-height:0;}
+  #skiltree{width:54%;display:flex;gap:8px;padding:10px;overflow-y:auto;}
+  .skcol{flex:1;min-width:0;}
+  .skbr{font-size:13px;letter-spacing:2px;margin-bottom:8px;text-shadow:0 0 8px currentColor;}
+  .sknode{background:rgba(22,18,10,.85);border:1px solid #55462e;border-radius:5px;padding:6px 8px;margin-bottom:6px;cursor:pointer;opacity:.75;}
+  .sknode.can{opacity:1;border-color:#a8874a;box-shadow:0 0 8px rgba(224,182,79,.25);}
+  .sknode:hover{border-color:#e0b64f;}
+  .skname{color:#e2d5a6;font-size:12.5px;}
+  .skdesc{color:#8f8668;font-size:11px;margin-top:2px;}
+  .pip{display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #6a5a3a;margin-left:3px;vertical-align:middle;}
+  #invright{flex:1;border-left:1px solid #4a3f2c;overflow-y:auto;padding:10px;}
+  .invh2{color:#d8b46a;font-size:13px;letter-spacing:2px;margin:10px 0 6px;border-bottom:1px solid #3a3020;padding-bottom:3px;}
+  .invstats{color:#b3a884;font-size:12px;line-height:1.7;}
+  .invstats b{color:#e8d8a8;}
+  .invitem{background:rgba(22,18,10,.85);border:1px solid #55462e;border-radius:5px;padding:6px 8px;margin-bottom:6px;overflow:hidden;}
+  .invitem.eq{border-color:#6a5a3a;}
+  .rarity{font-size:13px;}
+  .r0{color:#b8b2a0;} .r1{color:#7fb8e8;} .r2{color:#c88ae8;}
+  .istat{color:#9a9176;font-size:11.5px;margin-top:2px;}
+  .invbtn{pointer-events:auto;font-family:inherit;font-size:11px;padding:3px 10px;margin-left:8px;color:#e8d8a8;
+    background:#241c0e;border:1px solid #8a6d3a;border-radius:4px;cursor:pointer;float:right;}
+  .invbtn:hover{border-color:#e0b64f;color:#fff2c8;}
+  .mutslot{display:inline-block;width:31%;box-sizing:border-box;border:1px dashed #6a5a3a;border-radius:5px;padding:6px;margin-right:2%;text-align:center;font-size:11px;color:#8f8668;cursor:pointer;min-height:34px;vertical-align:top;}
+  .mutslot.lock{opacity:.4;cursor:default;}
+  .mutx{color:#d85a5a;margin-left:6px;}
 </style>
 </head>
 <body>
@@ -82,7 +113,8 @@
   <div id="statright">
     Волна: <b id="wavetext">—</b><br>
     Убито чудовищ: <b id="killtext">0</b><br>
-    Серебро: <b id="orontext">0</b>
+    Серебро: <b id="orontext">0</b><br>
+    Навыки: <b id="skillpts">0</b>
   </div>
   <div id="bossbar">
     <div id="bossname">ЛЕШИЙ</div>
@@ -106,7 +138,8 @@
     <b>Пробел</b> — рывок-уклонение (неуязвимость) &nbsp;•&nbsp; <b>ЛКМ</b> — быстрый удар<br>
     <b>Удержание ЛКМ</b> — силовой удар &nbsp;•&nbsp; <b>ПКМ</b> — блок / парирование<br>
     <b>1–5</b> — Знаки: Игни, Аард, Квен, Ирден, Аксий &nbsp;•&nbsp; <b>E + 1–5</b> — тёмная версия знака<br>
-    <b>Q</b> — зелье &nbsp;•&nbsp; <b>F</b> — сундук &nbsp;•&nbsp; <b>E + 1</b> (удерживать) — огнемёт
+    <b>Q</b> — зелье &nbsp;•&nbsp; <b>F</b> — сундук &nbsp;•&nbsp; <b>E + 1</b> (удерживать) — огнемёт<br>
+    <b>Tab / K</b> — прокачка и инвентарь
     <span style="color:#7d7458">Парирование (ПКМ прямо перед ударом врага) оглушает чудовище</span>
   </div>
   <button class="bigbtn" id="startbtn">НАЧАТЬ ОХОТУ</button>
@@ -117,6 +150,8 @@
   <div id="deadsub">Тьма поглотила ведьмака... Дошли до волны <span id="deadwave">1</span></div>
   <button class="bigbtn" id="respawnbtn">ВОЗРОДИТЬСЯ</button>
 </div>
+
+<div id="invoverlay"><div id="invwin"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -588,11 +623,16 @@ const player = {
   pos: new THREE.Vector3(2, 0, 14),
   vel: new THREE.Vector3(),
   yaw: Math.PI, pitch: 0, roll: 0,
-  hp: 100, maxHp: 100,
+  hp: 100, maxHp: 100, baseMaxHp: 100,
   stam: 100, maxStam: 100,
   mana: 100, maxMana: 100,
   level: 1, xp: 0, xpNext: 100,
   orens: 0, potions: 3,
+  skillPoints: 0, skills: {}, inventory: [],
+  equipped: {sword:null, amulet:null, ring:null},
+  mutSlots: [null,null,null],
+  elixirs: {swallow:1, thunder:1, owl:1},
+  elixT: {swallow:0, thunder:0, owl:0},
   stamDelay: 0, dodgeT: 0, dodgeDir: new THREE.Vector3(),
   iframes: 0, blocking: false, blockTime: 0,
   charging: false, chargeT: 0,
@@ -614,6 +654,7 @@ const SIGNS = [
 // ---------------- МЕЧ (вид от первого лица) ----------------
 const swordGroup = new THREE.Group();
 camera.add(swordGroup);
+let swordGlowMat=null;
 {
   const silver=new THREE.MeshStandardMaterial({color:0xc8ccd4, roughness:0.25, metalness:0.9, emissive:0x223a44, emissiveIntensity:0.4});
   const blade=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.95,0.016), silver);
@@ -621,6 +662,7 @@ camera.add(swordGroup);
   const tip=new THREE.Mesh(new THREE.ConeGeometry(0.04,0.16,4), silver);
   tip.position.y=1.13; tip.rotation.y=Math.PI/4;
   const glow=new THREE.MeshStandardMaterial({color:0x0a0a0a, emissive:0x6fd0ff, emissiveIntensity:2.4, emissiveMap:runeTex, map:runeTex});
+  swordGlowMat=glow;
   const runes=new THREE.Mesh(new THREE.BoxGeometry(0.058,0.7,0.018), glow);
   runes.position.y=0.6;
   const guard=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.045,0.05), new THREE.MeshStandardMaterial({color:0x4a4238, roughness:0.4, metalness:0.8}));
@@ -694,10 +736,13 @@ function updateSword(dt, moving, sprinting){
 }
 
 function playerAttackDamage(mult){
-  return (20 + player.level*3.2) * mult * rnd(0.9,1.15);
+  const s=stats();
+  const base=(20 + player.level*3.2)*s.swordDmg + (s.swordFlat||0);
+  return base * mult * rnd(0.9,1.15);
 }
 
 function doMeleeHit(range, angleCos, dmg, heavy){
+  const s=stats();
   const fwd=new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize();
   let hitAny=false;
   for(const e of enemies){
@@ -706,18 +751,26 @@ function doMeleeHit(range, angleCos, dmg, heavy){
     const d=Math.hypot(dx,dz);
     if(d > range + e.radius) continue;
     const dot=(dx*fwd.x+dz*fwd.z)/Math.max(d,0.001);
-    if(dot > angleCos || d<1.6){
+    if(dot > angleCos || d<1.6 || (s.whirl&&heavy)){
       let dd=dmg;
       if(e.type==='ghost') dd*=(e.yrdenMark>0?1:0.4);
-      if(e.axiiMark>0){
-        dd*=2.2; e.axiiMark=0;
+      if(e.boss) dd*=s.bossDmg;
+      dd*=player.elixT.thunder>0?1.3:1;
+      let crit=e.axiiMark>0;
+      if(!crit && Math.random()<s.critCh) crit=true;
+      if(crit){
+        e.axiiMark=0; dd*=s.critMult;
         spawnParticles(e.pos.clone().setY(e.pos.y+(e.boss?2.5:1.2)), 20, {cols:[[0.9,0.4,1],[1,0.7,1]], speed:5, life:0.5, grav:2, spread:0.3});
         showSub('Критический удар!', 0.8);
       }
+      if(s.rune==='fire') e.burn=Math.max(e.burn,2);
+      if(s.rune==='frost') e.freezeT=Math.max(e.freezeT,1.2);
+      if(s.rune==='poison') e.poison=Math.max(e.poison,3);
       e.takeDamage(dd, false, fwd);
       hitAny=true;
     }
   }
+  if(s.whirl&&heavy&&hitAny) ringBurst(player.pos, 0xd8e8ff, 3.2, 0.4);
   if(hitAny){ shake=Math.max(shake, heavy?0.3:0.12); }
   const sp=new THREE.Vector3(); swordGroup.getWorldPosition(sp);
   spawnParticles(sp, heavy?10:5, {cols:[[0.7,0.85,1]], speed:2, life:0.3, grav:2, spread:0.15});
@@ -863,7 +916,7 @@ class Enemy {
     this.pos=new THREE.Vector3(x, terrainHeight(x,z), z);
     this.state='chase'; this.stateT=0;
     this.stun=0; this.burn=0; this.charmed=0; this.slowed=0;
-    this.freezeT=0; this.yrdenMark=0; this.axiiMark=0; this.charmAura=0;
+    this.freezeT=0; this.yrdenMark=0; this.axiiMark=0; this.charmAura=0; this.poison=0;
     this.atkCd=rnd(0.5,1.5); this.teleCd=rnd(4,8); this.rootCd=6;
     this.dead=false; this.deathT=0;
     this.anim=Math.random()*10;
@@ -905,6 +958,9 @@ class Enemy {
     sfx('kill');
     state.kills++;
     gainXp(this.xp);
+    const sv=stats();
+    if(sv.vamp>0){ player.hp=Math.min(player.maxHp, player.hp+sv.vamp); }
+    rollLoot(this.pos.x, this.pos.z, this.boss);
     spawnParticles(this.pos.clone().setY(this.pos.y+(this.boss?3:1)), this.boss?60:24,
       {cols:this.type==='ghost'?[[0.7,0.85,1],[0.4,0.6,0.9]]:[[0.4,0.06,0.04],[0.1,0.15,0.05]], speed:this.boss?6:4, life:1, grav:4, spread:this.boss?1.4:0.6});
     this.bar.spr.visible=false;
@@ -975,6 +1031,12 @@ class Enemy {
       this.burn-=dt;
       this.hp-=7*dt;
       if(Math.random()<dt*14) spawnParticles(this.pos.clone().setY(this.pos.y+(this.boss?2.5:1.2)), 3, {cols:[[1,0.5,0.1],[1,0.8,0.2]], speed:1.5, life:0.5, grav:-2, spread:0.4});
+      if(this.hp<=0){ this.die(); return; }
+    }
+    if(this.poison>0){
+      this.poison-=dt;
+      this.hp-=5*dt;
+      if(Math.random()<dt*10) spawnParticles(this.pos.clone().setY(this.pos.y+(this.boss?2:1.1)), 3, {cols:[[0.4,0.9,0.2],[0.7,1,0.4]], speed:1.5, life:0.5, grav:-1, spread:0.4});
       if(this.hp<=0){ this.die(); return; }
     }
     if(this.charmed>0) this.charmed-=dt;
@@ -1208,6 +1270,7 @@ function tryOpenChest(){
       else if(loot===2){ const o=20+((Math.random()*40)|0); player.orens+=o; showMsg('+'+o+' оренов', '#e0c060', 1.6); }
       else { const xp=40+((Math.random()*50)|0); gainXp(xp); showMsg('+'+xp+' опыта', '#c8e060', 1.6); }
       spawnParticles(c.g.position.clone().setY(c.g.position.y+0.8), 20, {cols:[[1,0.85,0.4],[1,1,0.8]], speed:2.5, life:0.9, grav:-1, spread:0.4});
+      if(Math.random()<0.65) rollLoot(c.g.position.x+rnd(-1,1), c.g.position.z+rnd(-1,1), Math.random()<0.15);
     }
   }
 }
@@ -1216,7 +1279,7 @@ function resetChests(){
 }
 
 // ---------------- ВОЛНЫ ----------------
-const state={paused:true, dead:false, wave:0, kills:0, spawnQueue:[], spawnT:0, intermission:4, time:0, flameOn:false, flameSnd:0};
+const state={paused:true, dead:false, uiOpen:false, wave:0, kills:0, spawnQueue:[], spawnT:0, intermission:4, time:0, flameOn:false, flameSnd:0};
 const bossRef={e:null};
 
 function startWave(){
@@ -1265,7 +1328,8 @@ function gainXp(n){
     player.xp-=player.xpNext;
     player.level++;
     player.xpNext=Math.round(100*Math.pow(player.level,1.35));
-    player.maxHp+=12; player.hp=player.maxHp;
+    player.baseMaxHp+=12; player.maxHp+=12; player.hp=player.maxHp;
+    player.skillPoints++;
     player.maxStam+=6; player.stam=player.maxStam;
     player.maxMana+=8; player.mana=player.maxMana;
     showMsg('УРОВЕНЬ '+player.level+'!', '#e8cf6a', 2);
@@ -1352,22 +1416,22 @@ function quenExplode(){
 function castSign(i, alt){
   if(state.dead||state.paused) return;
   const S=SIGNS[i];
-  const cost=alt?(S.altCost||Math.round(S.cost*1.5)):S.cost;
+  const cost=Math.round((alt?(S.altCost||Math.round(S.cost*1.5)):S.cost)*stats().costMult);
   if(i===0&&alt){ // огнемёт — канал
     if(state.flameOn) return;
-    if(player.mana<cost){ showSub('Недостаточно энергии знаков', 1); tone(160,0.15,'square',0.08); return; }
-    player.mana-=cost;
+    if(player.elixT.owl<=0 && player.mana<cost){ showSub('Недостаточно энергии знаков', 1); tone(160,0.15,'square',0.08); return; }
+    if(player.elixT.owl<=0) player.mana-=cost;
     state.flameOn=true;
     sfx('cast');
     showSub('Игни: огнемёт — удерживайте 1', 1.4);
     return;
   }
-  if(player.mana<cost){
+  if(player.elixT.owl<=0 && player.mana<cost){
     showSub('Недостаточно энергии знаков', 1);
     tone(160,0.15,'square',0.08);
     return;
   }
-  player.mana-=cost;
+  if(player.elixT.owl<=0) player.mana-=cost;
   sfx('cast');
   const slotEl=document.getElementById('sign'+i);
   if(slotEl){ slotEl.classList.add('active'); setTimeout(()=>slotEl.classList.remove('active'), 350); }
@@ -1386,11 +1450,14 @@ function castSign(i, alt){
       if(d>10) continue;
       const dot=(dx*fwd.x+dz*fwd.z)/Math.max(d,0.001);
       if(dot>0.55){
-        let dd=24+player.level*3;
+        let dd=(24+player.level*3)*stats().signDmg*(player.elixT.thunder>0?1.3:1);
         if(e.type==='leshy') dd*=1.5;
         e.takeDamage(dd, true);
         e.burn=Math.max(e.burn,3.5);
       }
+    }
+    if(stats().meteor){
+      castMeteor(player.pos.clone().addScaledVector(fwd,6));
     }
   }
   else if(i===1){ // ААРД — телекинез
@@ -1404,7 +1471,7 @@ function castSign(i, alt){
         if(e.dead) continue;
         const d=e.pos.distanceTo(player.pos);
         if(d>8) continue;
-        e.takeDamage(18+player.level*2, true);
+        e.takeDamage((18+player.level*2)*stats().signDmg, true);
         if(!e.boss){
           const dx=e.pos.x-player.pos.x, dz=e.pos.z-player.pos.z, dd=Math.max(d,0.001);
           e.pos.x+=dx/dd*5; e.pos.z+=dz/dd*5; e.pos.y+=1;
@@ -1425,7 +1492,7 @@ function castSign(i, alt){
       if(d>9) continue;
       const dot=(dx*fwd.x+dz*fwd.z)/Math.max(d,0.001);
       if(dot>0.5){
-        e.takeDamage(14+player.level*2, true);
+        e.takeDamage((14+player.level*2)*stats().signDmg, true);
         e.state='chase'; e.atkCd=Math.max(e.atkCd,1.4);
         if(!e.boss){
           e.pos.x+=dx/d*4.5; e.pos.z+=dz/d*4.5;
@@ -1510,11 +1577,26 @@ function updateYrden(dt){
         if(targets.length>0){
           z.shotCd=0.8;
           const from=z.pos.clone().setY(z.pos.y+0.5);
-          for(const e of targets.slice(0,4)){
+          const hit=new Set(targets.slice(0,4));
+          for(const e of hit){
             const to=e.pos.clone().setY(e.pos.y+(e.boss?2.5:1.2));
             lightningBolt(from, to, 0xcfa8ff);
             spawnParticles(to, 10, {cols:[[0.8,0.6,1],[1,0.9,1]], speed:4, life:0.4, grav:2, spread:0.3});
-            e.takeDamage(14+player.level*1.5, true);
+            e.takeDamage((14+player.level*1.5)*stats().signDmg, true);
+          }
+          const chain=stats().chain;
+          if(chain>0 && hit.size>0){
+            const prim=targets[0];
+            let extra=0;
+            for(const e of targets){
+              if(extra>=chain) break;
+              if(hit.has(e)||e.dead) continue;
+              if(e.pos.distanceTo(prim.pos)<6){
+                hit.add(e); extra++;
+                lightningBolt(prim.pos.clone().setY(prim.pos.y+1.2), e.pos.clone().setY(e.pos.y+(e.boss?2.5:1.2)), 0xa87aff);
+                e.takeDamage((14+player.level*1.5)*stats().signDmg*0.5, true);
+              }
+            }
           }
           tone(1400,0.12,'sawtooth',0.1,180);
         } else z.shotCd=0.2;
@@ -1591,10 +1673,18 @@ function updateHud(dt){
   hudEls.wave.textContent=state.wave||'—';
   hudEls.kills.textContent=state.kills;
   hudEls.orens.textContent=player.orens;
+  const sp=document.getElementById('skillpts');
+  sp.textContent=player.skillPoints;
+  sp.style.color=player.skillPoints>0?'#e0b64f':'#e8d8a8';
   document.getElementById('potcount').textContent=player.potions;
   SIGNS.forEach((S,i)=>{
     const el=document.getElementById('sign'+i);
-    if(el) el.classList.toggle('nomana', player.mana<S.cost);
+    if(el){
+      el.classList.toggle('nomana', player.mana<S.cost*stats().costMult);
+      const cEl=el.querySelector('.cost'), aEl=el.querySelector('.cost.alt');
+      if(cEl) cEl.textContent=Math.round(S.cost*stats().costMult);
+      if(aEl) aEl.textContent='E·'+Math.round((S.altCost||Math.round(S.cost*1.5))*stats().costMult);
+    }
   });
   const b=bossRef.e;
   if(b && !b.dead){
@@ -1615,10 +1705,338 @@ function updateHud(dt){
   if(v>0) hudEls.vig.style.opacity=Math.max(0, v-dt*1.4);
 }
 
+// ---------------- ПРОКАЧКА И ИНВЕНТАРЬ ----------------
+const SKILLS=[
+  {id:'m1', br:0, name:'Сила знаков', desc:'+15% урона знаков за ранг', max:3},
+  {id:'m2', br:0, name:'Поток маны', desc:'+40% регенерации маны за ранг', max:3},
+  {id:'m3', br:0, name:'Экономный знак', desc:'−10% стоимости знаков за ранг', max:3},
+  {id:'m4', br:0, name:'Цепные молнии', desc:'Молнии турели Ирдена бьют ещё +2 врага', max:1},
+  {id:'m5', br:0, name:'Метеор Игни', desc:'Обычный Игни вызывает метеоритный взрыв', max:1},
+  {id:'f1', br:1, name:'Острая сталь', desc:'+12% урона мечом за ранг', max:3},
+  {id:'f2', br:1, name:'Кровопийца', desc:'+3 HP вампиризма за убийство за ранг', max:3},
+  {id:'f3', br:1, name:'Вихревая атака', desc:'Силовой удар бьёт на 360° вокруг', max:1},
+  {id:'f4', br:1, name:'Пробитие брони', desc:'+20% урона мечом боссам за ранг', max:2},
+  {id:'f5', br:1, name:'Смертельный крит', desc:'+40% критического урона за ранг', max:2},
+  {id:'a1', br:2, name:'Живучесть', desc:'+25 макс. здоровья за ранг', max:3},
+  {id:'a2', br:2, name:'Алхимик', desc:'+1 заряд каждого эликсира (мгновенно)', max:2},
+  {id:'a3', br:2, name:'Слоты мутаций', desc:'Открывает слот мутагена за ранг', max:3},
+  {id:'a4', br:2, name:'Отвар Ласточки', desc:'+3 HP/с постоянной регенерации за ранг', max:2},
+  {id:'a5', br:2, name:'Метаболизм', desc:'+50% длительности эликсиров за ранг', max:2},
+];
+const ELIXIRS=[
+  {id:'swallow', name:'Ласточка', desc:'+4 HP/с, 15 с'},
+  {id:'thunder', name:'Гром', desc:'+30% урона, 12 с'},
+  {id:'owl', name:'Филин', desc:'знаки без затрат маны, 10 с'},
+];
+const RAR_COL=[0xa8a8a0,0x58a8e8,0xc858e8];
+const SWORD_NAMES=[['Меч наёмника','Клинок ученика'],['Серебряный клинок','Клинок Каэдвена'],['Гвинблейд','Аэрдигх']];
+const AMU_NAMES=[['Амулет оберега','Талисман охотника'],['Амулет знаков','Оберег Каэр-Морхена'],['Амулет туманов','Сердце лешего']];
+const RING_NAMES=[['Кольцо упорства','Кольцо ездока'],['Кольцо ярости','Печатать Каэр-Хена'],['Перстень Волха','Печатать Дюна']];
+
+function stats(){
+  const sk=player.skills;
+  const s={signDmg:1, manaRegen:1, costMult:1, swordDmg:1, swordFlat:0,
+    critCh:0.05, critMult:2.2, vamp:0, bossDmg:1, regen:0, elixMult:1,
+    chain:sk.m4||0, meteor:!!sk.m5, whirl:!!sk.f3, rune:null, maxHpBonus:0};
+  s.signDmg+=(sk.m1||0)*0.15;
+  s.manaRegen+=(sk.m2||0)*0.4;
+  s.costMult-=(sk.m3||0)*0.10;
+  s.swordDmg+=(sk.f1||0)*0.12;
+  s.vamp+=(sk.f2||0)*3;
+  s.bossDmg+=(sk.f4||0)*0.20;
+  s.critMult+=(sk.f5||0)*0.4;
+  s.maxHpBonus+=(sk.a1||0)*25;
+  s.regen+=(sk.a4||0)*3;
+  s.elixMult+=(sk.a5||0)*0.5;
+  const eq=player.equipped;
+  if(eq.sword){ const st=eq.sword.stats; s.swordFlat+=st.dmg||0; s.critCh+=st.crit||0; s.rune=eq.sword.rune; }
+  if(eq.amulet){ const st=eq.amulet.stats; s.signDmg+=st.signDmg||0; s.costMult-=st.costRed||0; s.manaRegen+=st.manaRegen||0; }
+  if(eq.ring){ const st=eq.ring.stats; s.maxHpBonus+=st.hp||0; s.vamp+=st.vamp||0; s.critCh+=st.crit||0; }
+  for(const m of player.mutSlots){
+    if(!m) continue;
+    if(m.mutagen==='red') s.swordDmg+=0.10;
+    else if(m.mutagen==='blue') s.signDmg+=0.10;
+    else s.maxHpBonus+=20;
+  }
+  if(player.elixT.thunder>0){ s.swordDmg*=1.3; s.signDmg*=1.3; }
+  s.costMult=Math.max(0.4, s.costMult);
+  return s;
+}
+function recalcStats(){
+  const s=stats();
+  const nm=player.baseMaxHp+s.maxHpBonus;
+  if(nm>player.maxHp) player.hp+=nm-player.maxHp;
+  player.maxHp=nm;
+  if(player.hp>player.maxHp) player.hp=player.maxHp;
+}
+function buySkill(id){
+  const sk=SKILLS.find(x=>x.id===id);
+  const r=player.skills[id]||0;
+  if(!sk||r>=sk.max||player.skillPoints<=0) return;
+  player.skillPoints--;
+  player.skills[id]=r+1;
+  if(id==='a2'){ player.elixirs.swallow++; player.elixirs.thunder++; player.elixirs.owl++; }
+  if(id==='a1') recalcStats();
+  sfx('level');
+  renderInventory();
+}
+function updateSwordRune(){
+  if(!swordGlowMat) return;
+  const it=player.equipped.sword;
+  const col=it&&it.rune==='fire'?0xff5522:it&&it.rune==='frost'?0x66ccff:it&&it.rune==='poison'?0x66ff44:0x6fd0ff;
+  swordGlowMat.emissive.setHex(col);
+}
+
+function genItem(kind, rar, lvl){
+  lvl=lvl||player.level;
+  const L=1+(lvl-1)*0.08;
+  if(kind==='mutagen'){
+    const col=['red','blue','green'][(Math.random()*3)|0];
+    return {kind, rarity:2, mutagen:col, name:(col==='red'?'Красный':col==='blue'?'Синий':'Зелёный')+' мутаген', stats:{}};
+  }
+  if(kind==='sword'){
+    const rune=(rar===0&&Math.random()<0.4)?null:['fire','frost','poison'][(Math.random()*3)|0];
+    const st={dmg:Math.round((8+rar*8)*L), crit:+(0.04+rar*0.06).toFixed(2)};
+    const suffix=rune?{fire:' руны огня',frost:' руны льда',poison:' руны яда'}[rune]:'';
+    return {kind, rarity:rar, rune, name:SWORD_NAMES[rar][(Math.random()*2)|0]+suffix, stats:st};
+  }
+  if(kind==='amulet'){
+    const st={signDmg:+(0.08+rar*0.07).toFixed(2)};
+    if(Math.random()<0.5) st.costRed=+(0.05+rar*0.05).toFixed(2); else st.manaRegen=+(0.15+rar*0.15).toFixed(2);
+    return {kind, rarity:rar, name:AMU_NAMES[rar][(Math.random()*2)|0], stats:st};
+  }
+  const st={};
+  const pick=Math.random();
+  if(pick<0.4) st.hp=12+rar*12; else if(pick<0.7) st.vamp=1+rar; else st.crit=+(0.03+rar*0.04).toFixed(2);
+  if(rar===2) st.hp=(st.hp||0)+8;
+  return {kind:'ring', rarity:rar, name:RING_NAMES[rar][(Math.random()*2)|0], stats:st};
+}
+
+const lootBags=[];
+function makeLootBag(item, x, z){
+  const y=terrainHeight(x,z);
+  const col=RAR_COL[item.rarity];
+  const g=new THREE.Group();
+  const sack=new THREE.Mesh(new THREE.SphereGeometry(0.26,8,7),
+    new THREE.MeshStandardMaterial({color:col, emissive:col, emissiveIntensity:0.7, roughness:0.5}));
+  sack.scale.set(1,0.8,1); sack.position.y=0.28; g.add(sack);
+  const knot=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.14,6),
+    new THREE.MeshStandardMaterial({color:0x3a3020, roughness:0.8}));
+  knot.position.y=0.55; g.add(knot);
+  const light=new THREE.PointLight(col, 0.8, 4.5, 2);
+  light.position.y=0.5; g.add(light);
+  g.position.set(x,y,z);
+  scene.add(g);
+  lootBags.push({item, g, sack, light, t:0});
+}
+function rollLoot(x,z,boss){
+  let rar;
+  if(boss){ const r=Math.random(); rar=r<0.5?2:(r<0.85?1:0); }
+  else{ if(Math.random()>0.18) return; rar=Math.random()<0.08?2:(Math.random()<0.3?1:0); }
+  let kind;
+  if(boss&&Math.random()<0.35) kind='mutagen';
+  else{ const k=Math.random(); kind=k<0.42?'sword':(k<0.7?'amulet':'ring'); }
+  makeLootBag(genItem(kind,rar), x+rnd(-1.2,1.2), z+rnd(-1.2,1.2));
+}
+function updateLoot(dt){
+  for(let i=lootBags.length-1;i>=0;i--){
+    const b=lootBags[i];
+    b.t+=dt;
+    b.sack.rotation.y+=dt*1.5;
+    b.sack.position.y=0.28+Math.sin(b.t*3)*0.06;
+    b.light.intensity=0.7+Math.sin(b.t*5)*0.25;
+    if(!state.dead && Math.hypot(player.pos.x-b.g.position.x, player.pos.z-b.g.position.z)<1.7){
+      player.inventory.push(b.item);
+      sfx('pickup');
+      showMsg('Получено: '+b.item.name, ['#c8c2b0','#7fb8e8','#c88ae8'][b.item.rarity], 1.6);
+      scene.remove(b.g);
+      lootBags.splice(i,1);
+    }
+  }
+}
+function drinkElixir(id){
+  if(player.elixirs[id]<=0||player.elixT[id]>0) return;
+  const dur=(id==='swallow'?15:(id==='thunder'?12:10))*stats().elixMult;
+  player.elixirs[id]--; player.elixT[id]=dur;
+  sfx('potion');
+  showMsg(({swallow:'Ласточка',thunder:'Гром',owl:'Филин'})[id]+' вступает в силу', '#7fd88a', 1.4);
+  renderInventory();
+}
+function castMeteor(target){
+  const gy=terrainHeight(target.x,target.z);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(0.7,10,8),
+    new THREE.MeshBasicMaterial({color:0xff7722, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false}));
+  ball.position.set(target.x, gy+14, target.z);
+  scene.add(ball);
+  let t=0;
+  effects.push({update(dt){
+    t+=dt;
+    ball.position.y=Math.max(gy, gy+14-(t/0.8)*14);
+    ball.scale.setScalar(1+t*0.6);
+    if(Math.random()<0.7) spawnParticles(ball.position, 2, {cols:[[1,0.5,0.1],[1,0.8,0.2]], speed:2, life:0.4, grav:2, spread:0.3});
+    if(t>=0.8){
+      scene.remove(ball); ball.geometry.dispose(); ball.material.dispose();
+      ringBurst(new THREE.Vector3(target.x,gy,target.z), 0xff8830, 4.5, 0.6);
+      spawnParticles(new THREE.Vector3(target.x,gy+0.5,target.z), 46, {cols:[[1,0.5,0.08],[1,0.8,0.2],[1,0.3,0.03]], speed:8, life:0.8, grav:6, spread:1});
+      shake=Math.max(shake,0.4); sfx('heavy');
+      for(const e of enemies){
+        if(e.dead) continue;
+        if(Math.hypot(e.pos.x-target.x, e.pos.z-target.z)<3.8){
+          e.takeDamage((30+player.level*4)*stats().signDmg, true);
+          e.burn=Math.max(e.burn,3);
+        }
+      }
+      return false;
+    }
+    return true;
+  }});
+}
+
+function toggleInventory(){
+  if(state.dead) return;
+  state.uiOpen=!state.uiOpen;
+  const w=document.getElementById('invoverlay');
+  if(state.uiOpen){ for(const k in keys) keys[k]=false; w.style.display='flex'; renderInventory(); state.paused=true; document.exitPointerLock(); }
+  else { w.style.display='none'; state.paused=false; lockPointer(); }
+}
+function itemStatsHtml(it, cmpSlot){
+  if(it.kind==='mutagen'){
+    const d={red:'+10% урона меча', blue:'+10% урона знаков', green:'+20 макс. здоровья'}[it.mutagen];
+    return '<div class="istat">'+d+'</div>';
+  }
+  const NM={dmg:'Урон',crit:'Шанс крита',signDmg:'Урон знаков',costRed:'Стоимость знаков',manaRegen:'Реген маны',hp:'Здоровье',vamp:'Вампиризм'};
+  const pct={crit:1,signDmg:1,costRed:1,manaRegen:1};
+  let out='';
+  for(const k in NM){
+    if(it.stats[k]===undefined) continue;
+    const v=it.stats[k];
+    const fmt=x=>pct[k]?Math.round(x*100)+'%':x;
+    let txt=NM[k]+': +'+fmt(v);
+    if(it.kind==='amulet'&&k==='costRed') txt=NM[k]+': −'+fmt(v);
+    if(cmpSlot){
+      const cur=player.equipped[cmpSlot];
+      const cv=cur&&cur.stats[k]!==undefined?cur.stats[k]:0;
+      txt+=' <span style="color:#8f8668">(надето: +'+fmt(cv)+')</span>';
+      txt+=v>cv?' <span style="color:#7fd85a">▲</span>':(v<cv?' <span style="color:#d85a5a">▼</span>':'');
+    }
+    out+='<div class="istat">'+txt+'</div>';
+  }
+  return out;
+}
+function renderInventory(){
+  const s=stats();
+  const pts=player.skillPoints;
+  let html='<div id="invhead">ПРОКАЧКА И ИНВЕНТАРЬ<span id="invpts">Очки навыков: <b>'+pts+'</b></span>'+
+    '<button class="invbtn" data-act="close">✕ Закрыть (Tab)</button></div><div id="invbody">';
+  const brNames=['МАГИЯ','ФЕХТОВАНИЕ','АЛХИМИЯ'];
+  const brCols=['#7fb8e8','#e07a6a','#8fd88a'];
+  html+='<div id="skiltree">';
+  for(let b=0;b<3;b++){
+    html+='<div class="skcol"><div class="skbr" style="color:'+brCols[b]+'">'+brNames[b]+'</div>';
+    for(const sk of SKILLS.filter(x=>x.br===b)){
+      const r=player.skills[sk.id]||0;
+      let pips='';
+      for(let i=0;i<sk.max;i++) pips+='<span class="pip" style="'+(i<r?'background:'+brCols[b]+';border-color:'+brCols[b]:'')+'"></span>';
+      const can=pts>0&&r<sk.max;
+      html+='<div class="sknode'+(can?' can':'')+'" data-act="skill" data-id="'+sk.id+'"><div class="skname">'+sk.name+' '+pips+'</div><div class="skdesc">'+sk.desc+(r>0?' <span style="color:#e0b64f">['+r+'/'+sk.max+']</span>':'')+'</div></div>';
+    }
+    html+='</div>';
+  }
+  html+='</div><div id="invright">';
+  html+='<div class="invh2">ХАРАКТЕРИСТИКИ</div><div class="invstats">'
+    +'Урон знаков: <b>+'+Math.round((s.signDmg-1)*100)+'%</b> · Реген маны: <b>+'+Math.round((s.manaRegen-1)*100)+'%</b><br>'
+    +'Урон меча: <b>+'+Math.round((s.swordDmg-1)*100)+'%</b> · Крит: <b>'+Math.round(s.critCh*100)+'%</b> (×'+s.critMult.toFixed(1)+')<br>'
+    +'Вампиризм: <b>'+s.vamp+' HP</b> · Урон боссам: <b>+'+Math.round((s.bossDmg-1)*100)+'%</b></div>';
+  html+='<div class="invh2">СНАРЯЖЕНИЕ</div>';
+  const slotNames={sword:'Меч',amulet:'Амулет',ring:'Кольцо'};
+  for(const slot of ['sword','amulet','ring']){
+    const it=player.equipped[slot];
+    html+='<div class="invitem eq"><span class="rarity '+(it?'r'+it.rarity:'')+'">'+slotNames[slot]+': '+(it?it.name:'— пусто —')+'</span>';
+    if(it){ html+=itemStatsHtml(it)+'<button class="invbtn" data-act="unequip" data-slot="'+slot+'">Снять</button>'; }
+    html+='</div>';
+  }
+  const mslots=player.skills.a3||0;
+  html+='<div class="invh2">МУТАГЕНЫ ('+mslots+' из 3 слотов)</div>';
+  for(let i=0;i<3;i++){
+    const m=player.mutSlots[i];
+    if(i<mslots){
+      html+='<div class="mutslot" data-act="unmut" data-slot="'+i+'">'+(m?'<span class="rarity r2">'+m.name+'</span><span class="mutx">✕</span>':'пусто')+'</div>';
+    } else html+='<div class="mutslot lock">🔒</div>';
+  }
+  html+='<div class="invh2">ЭЛИКСИРЫ</div>';
+  for(const el of ELIXIRS){
+    html+='<div class="invitem"><span>'+el.name+' ×'+player.elixirs[el.id]+' <span style="color:#8f8668">('+el.desc+')</span>'+(player.elixT[el.id]>0?' <span style="color:#7fd88a">активен: '+Math.ceil(player.elixT[el.id])+' с</span>':'')+'</span>'+
+      '<button class="invbtn" data-act="drink" data-id="'+el.id+'"'+((player.elixirs[el.id]<=0||player.elixT[el.id]>0)?' disabled':'')+'>Выпить</button></div>';
+  }
+  html+='<div class="invh2">СУМКА ('+player.inventory.length+')</div>';
+  if(player.inventory.length===0) html+='<div class="istat">Пусто. Убивайте чудовищ и открывайте сундуки — из них выпадает лут!</div>';
+  player.inventory.forEach((it,idx)=>{
+    html+='<div class="invitem"><span class="rarity r'+it.rarity+'">'+it.name+'</span>'+itemStatsHtml(it, it.kind==='sword'?'sword':null)+'<button class="invbtn" data-act="equip" data-idx="'+idx+'">'+(it.kind==='mutagen'?'Вставить':'Экипировать')+'</button></div>';
+  });
+  html+='</div></div>';
+  document.getElementById('invwin').innerHTML=html;
+}
+function equipItem(idx){
+  const it=player.inventory[idx];
+  if(!it) return;
+  if(it.kind==='mutagen'){
+    const slots=player.skills.a3||0;
+    let placed=false;
+    for(let i=0;i<slots;i++){
+      if(!player.mutSlots[i]){ player.mutSlots[i]=it; placed=true; break; }
+    }
+    if(!placed){ showSub('Нет свободных слотов мутагенов', 1); return; }
+    player.inventory.splice(idx,1);
+  } else {
+    const cur=player.equipped[it.kind];
+    player.equipped[it.kind]=it;
+    if(cur) player.inventory[idx]=cur; else player.inventory.splice(idx,1);
+  }
+  recalcStats();
+  updateSwordRune();
+  sfx('chest');
+  renderInventory();
+}
+function unequipSlot(kind){
+  const cur=player.equipped[kind];
+  if(!cur) return;
+  player.inventory.push(cur);
+  player.equipped[kind]=null;
+  recalcStats();
+  if(kind==='sword') updateSwordRune();
+  sfx('pickup');
+  renderInventory();
+}
+function removeMut(i){
+  const m=player.mutSlots[i];
+  if(!m) return;
+  player.mutSlots[i]=null;
+  player.inventory.push(m);
+  recalcStats();
+  renderInventory();
+}
+document.getElementById('invwin').addEventListener('click', (e)=>{
+  const t=e.target.closest('[data-act]');
+  if(!t) return;
+  const act=t.getAttribute('data-act');
+  if(act==='close') toggleInventory();
+  else if(act==='skill') buySkill(t.getAttribute('data-id'));
+  else if(act==='equip') equipItem(+t.getAttribute('data-idx'));
+  else if(act==='unequip') unequipSlot(t.getAttribute('data-slot'));
+  else if(act==='unmut') removeMut(+t.getAttribute('data-slot'));
+  else if(act==='drink') drinkElixir(t.getAttribute('data-id'));
+});
+updateSwordRune();
+
 // ---------------- УПРАВЛЕНИЕ ----------------
 document.addEventListener('keydown', (e)=>{
   keys[e.code]=true;
   if(e.code==='Space') e.preventDefault();
+  if(e.code==='Tab'||e.code==='KeyK'){
+    e.preventDefault();
+    if(!state.dead && (state.uiOpen || document.pointerLockElement===canvas)) toggleInventory();
+    return;
+  }
   if(state.paused||state.dead) return;
   if(e.repeat) return;
   if(e.code==='KeyQ') drinkPotion();
@@ -1687,20 +2105,23 @@ document.getElementById('respawnbtn').addEventListener('click', (e)=>{ e.stopPro
 document.addEventListener('pointerlockchange', ()=>{
   if(document.pointerLockElement===canvas){
     startOverlay.style.display='none';
-    state.paused=false;
+    if(!state.uiOpen) state.paused=false;
     ac();
   } else {
     if(!state.dead){
       state.paused=true;
-      startOverlay.style.display='flex';
-      document.getElementById('startbtn').textContent='ПРОДОЛЖИТЬ';
       player.charging=false; player.blocking=false; state.flameOn=false;
+      if(!state.uiOpen){
+        startOverlay.style.display='flex';
+        document.getElementById('startbtn').textContent='ПРОДОЛЖИТЬ';
+      }
     }
   }
 });
 
 function respawn(){
   state.dead=false;
+  state.uiOpen=false;
   deadOverlay.style.display='none';
   for(const e of enemies) scene.remove(e.mesh.group);
   enemies.length=0;
@@ -1765,8 +2186,16 @@ function update(dt){
 
   if(player.stamDelay>0) player.stamDelay-=dt;
   else player.stam=Math.min(player.maxStam, player.stam+24*dt);
-  player.mana=Math.min(player.maxMana, player.mana+4.5*dt);
+  player.mana=Math.min(player.maxMana, player.mana+4.5*stats().manaRegen*dt);
   if(player.potionCd>0) player.potionCd-=dt;
+  for(const ek in player.elixT){
+    if(player.elixT[ek]>0){
+      player.elixT[ek]-=dt;
+      if(ek==='swallow') player.hp=Math.min(player.maxHp, player.hp+4*dt);
+    }
+  }
+  const stReg=stats();
+  if(stReg.regen>0) player.hp=Math.min(player.maxHp, player.hp+stReg.regen*dt);
   if(player.charging) player.chargeT+=dt;
   if(player.blocking) player.blockTime+=dt;
   if(player.quenT>0){
@@ -1806,7 +2235,7 @@ function update(dt){
   if(state.flameOn){
     if(player.mana<=0){ player.mana=0; state.flameOn=false; showSub('Энергия знаков иссякла', 1); }
     else{
-      player.mana-=16*dt;
+      if(player.elixT.owl<=0) player.mana-=16*dt;
       const fwd=new THREE.Vector3(); camera.getWorldDirection(fwd);
       const rx=-fwd.z, rz=fwd.x, rl=Math.hypot(rx,rz)||1;
       const org=camera.position.clone().addScaledVector(fwd,0.7);
@@ -1835,7 +2264,7 @@ function update(dt){
   // лечебный купол Квена
   if(player.quenDomeT>0){
     player.quenDomeT-=dt;
-    player.mana=Math.max(0,player.mana-5*dt);
+    if(player.elixT.owl<=0) player.mana=Math.max(0,player.mana-5*dt);
     if(player.quenDomeT<=0||player.mana<=0){
       player.quenDomeT=0; player.quen=0;
       quenBubble.visible=false;
@@ -1868,6 +2297,7 @@ function update(dt){
   updateParticles(dt);
   for(let i=effects.length-1;i>=0;i--){ if(!effects[i].update(dt)) effects.splice(i,1); }
   updateYrden(dt);
+  updateLoot(dt);
 
   for(let i=enemies.length-1;i>=0;i--){
     const e=enemies[i];
