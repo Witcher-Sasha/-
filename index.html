@@ -95,6 +95,18 @@
   .mutslot{display:inline-block;width:31%;box-sizing:border-box;border:1px dashed #6a5a3a;border-radius:5px;padding:6px;margin-right:2%;text-align:center;font-size:11px;color:#8f8668;cursor:pointer;min-height:34px;vertical-align:top;}
   .mutslot.lock{opacity:.4;cursor:default;}
   .mutx{color:#d85a5a;margin-left:6px;}
+  #compass{position:absolute;left:50%;top:10px;transform:translateX(-50%);}
+  #minimap{position:absolute;right:20px;top:92px;border:2px solid #55462e;border-radius:50%;background:rgba(8,10,6,.85);box-shadow:0 0 12px rgba(0,0,0,.8);}
+  #safefx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;
+    box-shadow:inset 0 0 150px rgba(255,180,90,.3);}
+  #speedind{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);color:#8f8668;font-size:11px;text-shadow:0 1px 2px #000;}
+  #tradeoverlay{position:fixed;inset:0;z-index:20;background:rgba(3,4,2,.78);display:none;align-items:center;justify-content:center;}
+  #tradewin{width:min(980px,96vw);height:min(640px,90vh);background:linear-gradient(#151109,#0a0805);border:2px solid #8a6d3a;border-radius:8px;
+    display:flex;flex-direction:column;color:#d8cba0;pointer-events:auto;font-size:13px;overflow:hidden;}
+  #tradehead{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid #4a3f2c;color:#e8d8a8;font-size:18px;letter-spacing:2px;}
+  #tradebody{flex:1;display:flex;min-height:0;}
+  .tradecol{flex:1;overflow-y:auto;padding:10px;}
+  .tradecol+.tradecol{border-left:1px solid #4a3f2c;}
 </style>
 </head>
 <body>
@@ -111,7 +123,7 @@
     </div>
   </div>
   <div id="statright">
-    Волна: <b id="wavetext">—</b><br>
+    Зона: <b id="wavetext">—</b><br>
     Убито чудовищ: <b id="killtext">0</b><br>
     Серебро: <b id="orontext">0</b><br>
     Навыки: <b id="skillpts">0</b>
@@ -127,6 +139,10 @@
   <div id="interact"></div>
   <div id="vignette"></div>
   <div id="quenfx"></div>
+  <div id="safefx"></div>
+  <canvas id="compass" width="340" height="30"></canvas>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div id="speedind"></div>
   <div id="fps"></div>
 </div>
 
@@ -138,8 +154,8 @@
     <b>Пробел</b> — рывок-уклонение (неуязвимость) &nbsp;•&nbsp; <b>ЛКМ</b> — быстрый удар<br>
     <b>Удержание ЛКМ</b> — силовой удар &nbsp;•&nbsp; <b>ПКМ</b> — блок / парирование<br>
     <b>1–5</b> — Знаки: Игни, Аард, Квен, Ирден, Аксий &nbsp;•&nbsp; <b>E + 1–5</b> — тёмная версия знака<br>
-    <b>Q</b> — зелье &nbsp;•&nbsp; <b>F</b> — сундук &nbsp;•&nbsp; <b>E + 1</b> (удерживать) — огнемёт<br>
-    <b>Tab / K</b> — прокачка и инвентарь
+    <b>Q</b> — зелье &nbsp;•&nbsp; <b>F</b> — сундук / торговец &nbsp;•&nbsp; <b>E + 1</b> (удерживать) — огнемёт<br>
+    <b>Tab / K</b> — прокачка и инвентарь &nbsp;•&nbsp; компас и мини-карта — вверху и справа
     <span style="color:#7d7458">Парирование (ПКМ прямо перед ударом врага) оглушает чудовище</span>
   </div>
   <button class="bigbtn" id="startbtn">НАЧАТЬ ОХОТУ</button>
@@ -147,11 +163,12 @@
 
 <div class="overlay" id="deadoverlay" style="display:none;">
   <div id="deadmsg">ВЫ ПОГИБЛИ</div>
-  <div id="deadsub">Тьма поглотила ведьмака... Дошли до волны <span id="deadwave">1</span></div>
+  <div id="deadsub">Тьма поглотила ведьмака... Убито чудовищ: <span id="deadwave">0</span></div>
   <button class="bigbtn" id="respawnbtn">ВОЗРОДИТЬСЯ</button>
 </div>
 
 <div id="invoverlay"><div id="invwin"></div></div>
+<div id="tradeoverlay"><div id="tradewin"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -359,6 +376,7 @@ moonLight.shadow.camera.left=-70; moonLight.shadow.camera.right=70;
 moonLight.shadow.camera.top=70; moonLight.shadow.camera.bottom=-70;
 moonLight.shadow.camera.far=250; moonLight.shadow.bias=-0.0006;
 scene.add(moonLight);
+scene.add(moonLight.target);
 scene.add(new THREE.HemisphereLight(0x27324a, 0x0c0f08, 0.55));
 scene.add(new THREE.AmbientLight(0x1a2030, 0.5));
 
@@ -376,24 +394,64 @@ moonSpr.position.set(120, 140, -180); moonSpr.scale.set(34,34,1); scene.add(moon
   scene.add(stars);
 }
 
-// ---------------- РЕЛЬЕФ ----------------
+// ---------------- МИР: БИОМЫ И РЕЛЬЕФ ----------------
+const WORLD_R=240;
+const CAMPS=[
+  {x:0,   z:14,  r:17, name:'Лагерь ведьмака'},
+  {x:-160,z:-120,r:19, name:'Торговый посад'},
+  {x:150, z:135, r:19, name:'Приют у топей'},
+];
+const RUINS_C={x:78,z:-118,r:26,name:'Древние руины'};
+const SWAMP_C={x:-150,z:135,r:78,name:'Выжженные топи'};
+const WATER_Y=-0.9;
+function safeAt(x,z){ for(const c of CAMPS){ if(Math.hypot(x-c.x,z-c.z)<c.r) return c; } return null; }
+function swampW(x,z){ const d=Math.hypot(x-SWAMP_C.x,z-SWAMP_C.z); return Math.max(0,Math.min(1,(SWAMP_C.r+30-d)/40)); }
+function ruinsW(x,z){ const d=Math.hypot(x-RUINS_C.x,z-RUINS_C.z); return Math.max(0,Math.min(1,(RUINS_C.r+30-d)/26)); }
+function zoneName(x,z){
+  const s=safeAt(x,z); if(s) return s.name;
+  if(Math.hypot(x-RUINS_C.x,z-RUINS_C.z)<RUINS_C.r+14) return RUINS_C.name;
+  if(Math.hypot(x-SWAMP_C.x,z-SWAMP_C.z)<SWAMP_C.r+20) return SWAMP_C.name;
+  return 'Туманный лес';
+}
 function terrainHeight(x,z){
   let h = Math.sin(x*0.045)*Math.cos(z*0.05)*2.2
         + Math.sin(x*0.11+1.7)*Math.cos(z*0.09+0.4)*1.1
-        + Math.sin((x+z)*0.02)*1.6;
-  const d = Math.hypot(x,z);
-  const flat = Math.max(0, 1 - d/34);
-  return h*(1-flat*0.85);
+        + Math.sin((x+z)*0.02)*1.6
+        + Math.sin(x*0.021)*Math.cos(z*0.018)*3.4;
+  const ws=swampW(x,z);
+  h=h*(1-ws*0.6)-ws*2.6;
+  for(const c of CAMPS){ const d=Math.hypot(x-c.x,z-c.z); const f=Math.max(0,1-d/(c.r+10)); h*=(1-f*0.8); }
+  return h;
 }
 {
-  const geo = new THREE.PlaneGeometry(260,260,100,100);
+  const geo = new THREE.PlaneGeometry(520,520,150,150);
   geo.rotateX(-Math.PI/2);
   const p = geo.attributes.position;
-  for(let i=0;i<p.count;i++) p.setY(i, terrainHeight(p.getX(i), p.getZ(i)));
+  const cols=new Float32Array(p.count*3);
+  const cForest=new THREE.Color(0x24331c), cSwamp=new THREE.Color(0x2b2f18), cMire=new THREE.Color(0x141a0c),
+        cRuins=new THREE.Color(0x3c3c36), cCamp=new THREE.Color(0x3d3222);
+  const tmp=new THREE.Color();
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i), z=p.getZ(i);
+    const h=terrainHeight(x,z); p.setY(i,h);
+    tmp.copy(cForest).lerp(cSwamp,Math.min(1,swampW(x,z)*1.2));
+    if(h<WATER_Y+0.5) tmp.lerp(cMire,0.6);
+    tmp.lerp(cRuins,ruinsW(x,z)*0.8);
+    for(const c of CAMPS){ const d=Math.hypot(x-c.x,z-c.z); const f=Math.max(0,1-d/(c.r+6)); tmp.lerp(cCamp,f*0.7); }
+    cols[i*3]=tmp.r; cols[i*3+1]=tmp.g; cols[i*3+2]=tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols,3));
   geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({map:groundTex, roughness:1}));
+  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({map:groundTex, vertexColors:true, roughness:1}));
   ground.receiveShadow = true;
   scene.add(ground);
+}
+{ // чёрная вода топей
+  const water=new THREE.Mesh(new THREE.CircleGeometry(SWAMP_C.r+8,40),
+    new THREE.MeshStandardMaterial({color:0x16302a, transparent:true, opacity:0.78, roughness:0.15, metalness:0.4}));
+  water.rotation.x=-Math.PI/2;
+  water.position.set(SWAMP_C.x,WATER_Y,SWAMP_C.z);
+  scene.add(water);
 }
 
 const obstacles = [];
@@ -406,17 +464,33 @@ const barkMat = new THREE.MeshStandardMaterial({map:barkTex, roughness:1});
 {
   const trunkGeo = new THREE.CylinderGeometry(0.28,0.55,7,7);
   const coneGeo = new THREE.ConeGeometry(2.6,5.5,7);
-  for(let i=0;i<95;i++){
-    const a=Math.random()*Math.PI*2, r=rnd(26,118);
+  const rockMat = new THREE.MeshStandardMaterial({map:stoneTex, roughness:1, flatShading:true});
+  let placed=0, tries=0;
+  while(placed<210 && tries<4000){
+    tries++;
+    const a=Math.random()*Math.PI*2, r=Math.sqrt(Math.random())*(WORLD_R-12);
     const x=Math.cos(a)*r, z=Math.sin(a)*r;
+    if(Math.hypot(x-CAMPS[0].x,z-CAMPS[0].z)<24) continue;
+    if(safeAt(x,z)) continue;
+    if(Math.hypot(x-RUINS_C.x,z-RUINS_C.z)<RUINS_C.r+4) continue;
+    const ws=swampW(x,z);
+    if(ws>0.4 && Math.random()<0.75) continue;
     const y=terrainHeight(x,z);
+    if(y<WATER_Y+0.4) continue;
     const tree=new THREE.Group();
-    const h=rnd(0.8,1.5);
+    const h=rnd(0.8,1.6);
     const trunk=new THREE.Mesh(trunkGeo, barkMat);
     trunk.scale.set(h*0.8,h,h*0.8); trunk.position.y=3.5*h;
     trunk.castShadow=true; tree.add(trunk);
-    if(Math.random()<0.72){
-      const m=Math.random()<0.5?foliageMat:foliageMat2;
+    if(ws>0.3 || Math.random()<0.15){
+      for(let j=0;j<3;j++){
+        const br=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.14,rnd(1.5,2.6),5), barkMat);
+        br.position.set(rnd(-0.5,0.5), rnd(3,6)*h, rnd(-0.5,0.5));
+        br.rotation.set(rnd(-1.2,1.2),0,rnd(-1.2,1.2));
+        tree.add(br);
+      }
+    } else if(Math.random()<0.75){
+      const m=ws>0?foliageMat2:foliageMat;
       for(let j=0;j<3;j++){
         const cone=new THREE.Mesh(coneGeo, m);
         cone.scale.setScalar(rnd(0.55,1)*(1-j*0.18));
@@ -435,13 +509,26 @@ const barkMat = new THREE.MeshStandardMaterial({map:barkTex, roughness:1});
     tree.rotation.y=Math.random()*7;
     scene.add(tree);
     addObstacle(x,z,0.75);
+    placed++;
+    if(Math.random()<0.3){
+      const rx=x+rnd(-5,5), rz=z+rnd(-5,5);
+      if(terrainHeight(rx,rz)>WATER_Y){
+        const rock=new THREE.Mesh(new THREE.SphereGeometry(1,5,4), rockMat);
+        const rs=rnd(0.4,1.4);
+        rock.scale.set(rs*rnd(0.7,1.3),rs*rnd(0.5,0.9),rs*rnd(0.7,1.3));
+        rock.position.set(rx,terrainHeight(rx,rz)+0.15,rz);
+        rock.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));
+        rock.castShadow=true;
+        scene.add(rock); addObstacle(rx,rz,rs*0.9);
+      }
+    }
   }
 }
 
 // ---------------- РУИНЫ КРЕПОСТИ ----------------
 const stoneMat = new THREE.MeshStandardMaterial({map:stoneTex, roughness:0.95});
 {
-  const cx=0, cz=-34;
+  const cx=RUINS_C.x, cz=RUINS_C.z;
   for(let i=0;i<14;i++){
     const a=(i/14)*Math.PI*2;
     const R=13;
@@ -507,9 +594,86 @@ function addTorch(x,z,scale){
 }
 for(let i=0;i<8;i++){
   const a=(i/8)*Math.PI*2+0.4;
-  addTorch(Math.cos(a)*17, Math.sin(a)*17, 1);
+  addTorch(CAMPS[0].x+Math.cos(a)*13, CAMPS[0].z+Math.sin(a)*13, 1);
 }
-addTorch(-5,-26,1.3); addTorch(6,-24,1.3); addTorch(2,-44,1.2);
+
+// ---------------- ПОСЕЛЕНИЯ И ТОРГОВЦЫ ----------------
+const TRADERS=[];
+function addTrader(kind, x, z){
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  const bodyM=new THREE.MeshStandardMaterial({color:kind==='smith'?0x5a3a28:kind==='herb'?0x3a4a28:0x2c3a5a, roughness:0.9});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.5,1.3,8), bodyM);
+  body.position.y=0.95; body.castShadow=true; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,8,7), new THREE.MeshStandardMaterial({color:0xc8a07a,roughness:0.8}));
+  head.position.y=1.85; g.add(head);
+  const hood=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.5,8), bodyM);
+  hood.position.y=2.05; g.add(hood);
+  const armGeo=new THREE.CylinderGeometry(0.09,0.09,0.9,5);
+  for(let s=-1;s<=1;s+=2){ const a=new THREE.Mesh(armGeo,bodyM); a.position.set(s*0.45,1.2,0); a.rotation.z=s*0.5; g.add(a); }
+  const iconChars={smith:'⚒',herb:'⚗',mage:'✦'};
+  const iconCols={smith:0xffb84a,herb:0x7fe08a,mage:0x8ab4ff};
+  const ic=canvasTex(64,(gc,s)=>{
+    gc.fillStyle='rgba(10,8,4,0.85)'; gc.beginPath(); gc.arc(s/2,s/2,s*0.42,0,7); gc.fill();
+    gc.strokeStyle='#a8874a'; gc.lineWidth=3; gc.stroke();
+    gc.fillStyle='#ffd88a'; gc.font='bold 34px Georgia'; gc.textAlign='center'; gc.textBaseline='middle';
+    gc.fillText(iconChars[kind], s/2, s/2+2);
+  });
+  const icon=new THREE.Sprite(new THREE.SpriteMaterial({map:ic, transparent:true, depthTest:false}));
+  icon.scale.set(0.8,0.8,1); icon.position.y=2.9; g.add(icon);
+  const light=new THREE.PointLight(iconCols[kind], 0.7, 6, 2);
+  light.position.y=2.4; g.add(light);
+  g.position.set(x,y,z);
+  scene.add(g);
+  TRADERS.push({kind, x, z, g, icon, light, phase:Math.random()*7,
+    name: kind==='smith'?'Кузнец Борух':kind==='herb'?'Травница Милва':'Маг Вран'});
+}
+function buildCamp(c, traders){
+  for(let i=0;i<2;i++){
+    const a=rnd(0,7), r=rnd(4,7);
+    const x=c.x+Math.cos(a)*r, z=c.z+Math.sin(a)*r, y=terrainHeight(x,z);
+    const tent=new THREE.Mesh(new THREE.ConeGeometry(1.6,2.2,6), new THREE.MeshStandardMaterial({color:0x4a3a24,roughness:1,flatShading:true}));
+    tent.position.set(x,y+1.0,z); tent.rotation.y=rnd(0,7); tent.castShadow=true;
+    scene.add(tent); addObstacle(x,z,1.5);
+  }
+  if(c!==CAMPS[0]){
+    const fx=c.x+2, fz=c.z+2, y=terrainHeight(fx,fz);
+    const g=new THREE.Group();
+    for(let i=0;i<7;i++){ const a=(i/7)*Math.PI*2; const st=new THREE.Mesh(new THREE.SphereGeometry(0.22,6,5), stoneMat); st.position.set(Math.cos(a)*0.85,0.1,Math.sin(a)*0.85); g.add(st); }
+    for(let i=0;i<3;i++){ const log=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,1.4,5), barkMat); log.rotation.z=Math.PI/2.4; log.rotation.y=i*2.1; log.position.y=0.18; g.add(log); }
+    const flame=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex, color:0xffb050, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+    flame.position.y=0.75; flame.scale.set(1.4,2,1); g.add(flame);
+    const light=new THREE.PointLight(0xff9040,2.6,18,2); light.position.y=1.2; g.add(light);
+    g.position.set(fx,y,fz); scene.add(g);
+    torches.push({flame, light, phase:rnd(0,7), scale:1.4, x:fx, y:y+0.75, z:fz});
+    addObstacle(fx,fz,1.0);
+  }
+  for(let i=0;i<4;i++){
+    const a=(i/4)*Math.PI*2+0.7;
+    addTorch(c.x+Math.cos(a)*(c.r-3), c.z+Math.sin(a)*(c.r-3), 0.9);
+  }
+  (traders||['smith','herb','mage']).forEach((k,i)=>{
+    const a=(i/(traders||['smith','herb','mage']).length)*Math.PI*2+1.2;
+    addTrader(k, c.x+Math.cos(a)*(c.r-7), c.z+Math.sin(a)*(c.r-7));
+  });
+}
+buildCamp(CAMPS[0], ['smith','mage']);
+buildCamp(CAMPS[1]);
+buildCamp(CAMPS[2]);
+
+// светляки топей
+const fireflies=[];
+for(let i=0;i<26;i++){
+  const a=Math.random()*7, r=Math.random()*SWAMP_C.r;
+  const x=SWAMP_C.x+Math.cos(a)*r, z=SWAMP_C.z+Math.sin(a)*r;
+  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex, color:0xb8ff70, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+  spr.scale.set(0.5,0.5,1);
+  const by=terrainHeight(x,z)+rnd(0.5,2);
+  spr.position.set(x,by,z);
+  scene.add(spr);
+  fireflies.push({spr, ph:rnd(0,7), bx:x, bz:z, by});
+}
+addTorch(RUINS_C.x-5,RUINS_C.z+8,1.3); addTorch(RUINS_C.x+6,RUINS_C.z+10,1.3); addTorch(RUINS_C.x+2,RUINS_C.z-10,1.2);
 
 // костёр в лагере
 {
@@ -537,9 +701,9 @@ addTorch(-5,-26,1.3); addTorch(6,-24,1.3); addTorch(2,-44,1.2);
 
 // туман низин
 const mists=[];
-for(let i=0;i<14;i++){
+for(let i=0;i<30;i++){
   const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTex, transparent:true, opacity:rnd(0.04,0.1), depthWrite:false}));
-  const a=Math.random()*7, r=rnd(10,90);
+  const a=Math.random()*7, r=Math.sqrt(Math.random())*210;
   const px=Math.cos(a)*r, pz=Math.sin(a)*r;
   spr.position.set(px, terrainHeight(px,pz)+rnd(0.6,2.4), pz);
   spr.scale.set(rnd(22,44),rnd(7,12),1);
@@ -957,10 +1121,17 @@ class Enemy {
     this.dead=true; this.deathT=0;
     sfx('kill');
     state.kills++;
+    if(this.nest) this.nest.alive--;
     gainXp(this.xp);
     const sv=stats();
     if(sv.vamp>0){ player.hp=Math.min(player.maxHp, player.hp+sv.vamp); }
     rollLoot(this.pos.x, this.pos.z, this.boss);
+    if(Math.random()<0.45){
+      const tn={ghoul:'Клык утопца', ghost:'Эктоплазма полуночницы', leshy:'Ветвь лешего'}[this.type];
+      const tp={ghoul:14, ghost:20, leshy:70}[this.type];
+      player.inventory.push({kind:'trophy', rarity:this.boss?2:0, name:tn, price:tp});
+      showMsg('Трофей: '+tn, '#c8b89a', 1.2);
+    }
     spawnParticles(this.pos.clone().setY(this.pos.y+(this.boss?3:1)), this.boss?60:24,
       {cols:this.type==='ghost'?[[0.7,0.85,1],[0.4,0.6,0.9]]:[[0.4,0.06,0.04],[0.1,0.15,0.05]], speed:this.boss?6:4, life:1, grav:4, spread:this.boss?1.4:0.6});
     this.bar.spr.visible=false;
@@ -1064,6 +1235,18 @@ class Enemy {
         spawnParticles(this.pos.clone().setY(this.pos.y+(this.boss?2.5:1.2)), 4, {cols:[[0.8,0.4,1],[1,0.6,1]], speed:1.5, life:0.6, grav:-1, spread:0.4});
       }
     }
+    if(!tgt){
+      if(safeAt(player.pos.x,player.pos.z) && !safeAt(this.pos.x,this.pos.z)){
+        tx=player.pos.x; tz=player.pos.z;
+        if(this.nest){ tx=this.nest.x; tz=this.nest.z; this.hp=Math.min(this.maxHp, this.hp+this.maxHp*0.1*dt); }
+      } else if(this.nest){
+        const nd=Math.hypot(this.pos.x-this.nest.x, this.pos.z-this.nest.z);
+        if(nd>this.nest.leashR){
+          tx=this.nest.x; tz=this.nest.z;
+          this.hp=Math.min(this.maxHp, this.hp+this.maxHp*0.1*dt);
+        }
+      }
+    }
     const dx=tx-this.pos.x, dz=tz-this.pos.z;
     const dist=Math.hypot(dx,dz);
     const dirx=dx/Math.max(dist,0.001), dirz=dz/Math.max(dist,0.001);
@@ -1089,7 +1272,7 @@ class Enemy {
     }
     if(this.type==='ghost'){
       this.teleCd-=dt;
-      if(this.teleCd<=0 && dist>7 && this.charmed<=0 && this.yrdenMark<=0){
+      if(this.teleCd<=0 && dist>7 && this.charmed<=0 && this.yrdenMark<=0 && !safeAt(player.pos.x,player.pos.z)){
         this.teleCd=rnd(5,8);
         const fwd=new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize();
         const tx=player.pos.x-fwd.x*2.8, tz=player.pos.z-fwd.z*2.8;
@@ -1115,7 +1298,7 @@ class Enemy {
       if(this.pos.y<=gy){
         this.pos.y=gy; this.state='chase';
         spawnParticles(this.pos, 8, {cols:[[0.4,0.35,0.25]], speed:2.5, life:0.5, grav:5, spread:0.4});
-        if(dist<3){
+        if(Math.hypot(player.pos.x-this.pos.x, player.pos.z-this.pos.z)<3){
           if(tgt) tgt.takeDamage(this.dmg*1.2, false);
           else this.strikePlayer(this.dmg*1.2);
         }
@@ -1142,7 +1325,7 @@ class Enemy {
             const d2=player.pos.distanceTo(this.pos);
             if(d2<7.5) this.strikePlayer(this.dmg);
           }
-        } else if(dist < this.attackRange+1.2){
+        } else if(dist < this.attackRange+1.2 && Math.hypot(player.pos.x-this.pos.x, player.pos.z-this.pos.z) < this.attackRange+1.2){
           if(tgt) tgt.takeDamage(this.dmg, false);
           else this.strikePlayer(this.dmg);
         }
@@ -1182,8 +1365,17 @@ class Enemy {
         if(d<minD && d>0.001){ const push=(minD-d)/2; this.pos.x+=ox/d*push; this.pos.z+=oz/d*push; }
       }
     }
+    if(this.charmed<=0){
+      const sc=safeAt(this.pos.x,this.pos.z);
+      if(sc){
+        const ox=this.pos.x-sc.x, oz=this.pos.z-sc.z;
+        const d=Math.hypot(ox,oz)||0.001;
+        const push=sc.r+0.6-d;
+        if(push>0){ this.pos.x+=ox/d*push; this.pos.z+=oz/d*push; }
+      }
+    }
     const bd=Math.hypot(this.pos.x,this.pos.z);
-    if(bd>118){ this.pos.x*=118/bd; this.pos.z*=118/bd; }
+    if(bd>WORLD_R+6){ this.pos.x*=(WORLD_R+6)/bd; this.pos.z*=(WORLD_R+6)/bd; }
 
     if(this.type==='ghost'){
       this.pos.y=terrainHeight(this.pos.x,this.pos.z)+1.0+Math.sin(this.anim*2.2)*0.3;
@@ -1254,7 +1446,9 @@ function makeChest(x,z){
   scene.add(g);
   chests.push({x,z,g,lid,glow,open:false});
 }
-makeChest(12,-4); makeChest(-14,4); makeChest(-6,-20);
+makeChest(RUINS_C.x+4, RUINS_C.z+8); makeChest(RUINS_C.x-9, RUINS_C.z-6);
+makeChest(SWAMP_C.x+20, SWAMP_C.z-30); makeChest(SWAMP_C.x-25, SWAMP_C.z+18);
+makeChest(40,60); makeChest(-80,20); makeChest(90,-30); makeChest(-30,-90);
 
 function tryOpenChest(){
   for(const c of chests){
@@ -1278,46 +1472,60 @@ function resetChests(){
   for(const c of chests){ c.open=false; c.lid.rotation.x=0; c.glow.color.setHex(0xd8a840); c.glow.intensity=0.8; }
 }
 
-// ---------------- ВОЛНЫ ----------------
-const state={paused:true, dead:false, uiOpen:false, wave:0, kills:0, spawnQueue:[], spawnT:0, intermission:4, time:0, flameOn:false, flameSnd:0};
+// ---------------- ЛОГОВА И ЗАСЕЛЕНИЕ МИРА ----------------
+const state={paused:true, dead:false, uiOpen:false, tradeOpen:false, kills:0, time:0, flameOn:false, flameSnd:0, zone:'—'};
 const bossRef={e:null};
 
-function startWave(){
-  state.wave++;
-  const w=state.wave;
-  state.spawnQueue=[];
-  const ghouls=2+Math.ceil(w*1.2);
-  for(let i=0;i<ghouls;i++) state.spawnQueue.push('ghoul');
-  if(w>=2){ for(let i=0;i<Math.floor(w/2);i++) state.spawnQueue.push('ghost'); }
-  if(w%3===0) state.spawnQueue.push('leshy');
-  state.spawnT=0.5;
-  showMsg('ВОЛНА '+w, '#e0b64f', 2.2);
-  showSub(w%3===0?'Леший пробудился в чаще...':'Чудовища вышли на охоту', 2.2);
-  sfx('monster');
-  resetChests();
+const nests=[];
+function addNest(x,z,type,max,leashR,cd,lvl){
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  const pile=new THREE.Mesh(new THREE.SphereGeometry(0.9,6,5), boneMat);
+  pile.scale.set(1.3,0.5,1.3); pile.position.y=0.25; pile.castShadow=true; g.add(pile);
+  for(let i=0;i<3;i++){
+    const sk=new THREE.Mesh(new THREE.SphereGeometry(0.18,6,5), boneMat);
+    const a=Math.random()*7, r=rnd(0.7,1.4);
+    sk.position.set(Math.cos(a)*r,0.5,Math.sin(a)*r); g.add(sk);
+  }
+  const glow=new THREE.PointLight(0x88ff66, 0.5, 5, 2); glow.position.y=0.9; g.add(glow);
+  g.position.set(x,y,z); scene.add(g);
+  nests.push({x,z,type,max,alive:0,leashR,cd,t:rnd(0,3),lvl,g,glow});
 }
-function spawnFromQueue(){
-  const type=state.spawnQueue.shift();
-  const a=Math.random()*Math.PI*2, r=rnd(30,48);
-  let x=player.pos.x+Math.cos(a)*r, z=player.pos.z+Math.sin(a)*r;
-  const d=Math.hypot(x,z);
-  if(d>110){ x*=110/d; z*=110/d; }
-  const e=new Enemy(type, x, z, state.wave+((Math.random()*2)|0));
+// туманный лес — утопцы
+addNest(-45,60,'ghoul',3,34,26,2);
+addNest(60,40,'ghoul',3,34,26,3);
+addNest(-70,-50,'ghoul',2,30,26,3);
+addNest(20,120,'ghoul',2,32,26,3);
+// древние руины — полуночницы
+addNest(RUINS_C.x-8,RUINS_C.z+6,'ghost',3,40,30,4);
+addNest(RUINS_C.x+10,RUINS_C.z-8,'ghost',2,40,30,5);
+// топи — болотная нечисть
+addNest(SWAMP_C.x+25,SWAMP_C.z-20,'ghoul',4,55,22,5);
+addNest(SWAMP_C.x-20,SWAMP_C.z+30,'ghoul',3,55,22,6);
+addNest(SWAMP_C.x-5,SWAMP_C.z-45,'ghost',2,50,32,6);
+// боссы-лешие
+addNest(RUINS_C.x,RUINS_C.z-16,'leshy',1,30,110,6);
+addNest(SWAMP_C.x+40,SWAMP_C.z+40,'leshy',1,45,130,8);
+
+function spawnFromNest(n){
+  const a=Math.random()*Math.PI*2, r=rnd(2,6);
+  const e=new Enemy(n.type, n.x+Math.cos(a)*r, n.z+Math.sin(a)*r, n.lvl+((Math.random()*2)|0));
+  e.nest=n;
   enemies.push(e);
+  n.alive++;
   if(e.boss) bossRef.e=e;
 }
-function updateWaves(dt){
-  if(state.spawnQueue.length>0){
-    state.spawnT-=dt;
-    if(state.spawnT<=0){ spawnFromQueue(); state.spawnT=1.1; }
-  } else if(enemies.length===0){
-    state.intermission-=dt;
-    if(state.intermission<=0){
-      state.intermission=6;
-      startWave();
-    } else if(state.intermission>5.4){
-      showSub('Волна зачищена! Следующая через '+Math.ceil(state.intermission-1)+' c...', 1.5);
+function updateSpawning(dt){
+  for(const n of nests){
+    if(n.alive<n.max){
+      n.t-=dt;
+      if(n.t<=0){
+        const dp=Math.hypot(player.pos.x-n.x, player.pos.z-n.z);
+        if(dp<28 || safeAt(n.x,n.z)){ n.t=2; }
+        else { n.t=n.cd; spawnFromNest(n); }
+      }
     }
+    n.glow.intensity=0.4+Math.sin(state.time*2.4+n.x)*0.2;
   }
 }
 
@@ -1659,18 +1867,75 @@ function damagePlayer(dmg){
     player.hp=0;
     state.dead=true;
     state.flameOn=false;
+    state.tradeOpen=false;
+    document.getElementById('tradeoverlay').style.display='none';
     document.exitPointerLock();
-    document.getElementById('deadwave').textContent=state.wave;
+    document.getElementById('deadwave').textContent=state.kills;
     document.getElementById('deadoverlay').style.display='flex';
   }
 }
+const compassC=document.getElementById('compass').getContext('2d');
+const mmC=document.getElementById('minimap').getContext('2d');
+const mmBase=document.createElement('canvas'); mmBase.width=150; mmBase.height=150;
+{
+  const g=mmBase.getContext('2d');
+  const w2m=v=>75+v/WORLD_R*72;
+  g.fillStyle='#1c2a16'; g.fillRect(0,0,150,150);
+  g.fillStyle='#232e14';
+  g.beginPath(); g.arc(w2m(SWAMP_C.x),w2m(SWAMP_C.z),SWAMP_C.r/WORLD_R*72,0,7); g.fill();
+  g.fillStyle='#3c3c38';
+  g.beginPath(); g.arc(w2m(RUINS_C.x),w2m(RUINS_C.z),(RUINS_C.r+12)/WORLD_R*72,0,7); g.fill();
+}
+function drawNav(){
+  const g=compassC;
+  g.clearRect(0,0,340,30);
+  g.fillStyle='rgba(10,8,5,.65)'; g.fillRect(0,0,340,30);
+  g.strokeStyle='#55462e'; g.strokeRect(0.5,0.5,339,29);
+  const bF=Math.atan2(-Math.sin(player.yaw), Math.cos(player.yaw));
+  const norm=a=>{ while(a>Math.PI)a-=Math.PI*2; while(a<-Math.PI)a+=Math.PI*2; return a; };
+  const put=(brg,lbl,col,big)=>{
+    const r=norm(brg-bF);
+    if(Math.abs(r)>1.35) return;
+    g.fillStyle=col; g.font=(big?'bold ':'')+'12px Georgia'; g.textAlign='center';
+    g.fillText(lbl, 170+r/1.35*165, 20);
+  };
+  put(0,'С','#e8d8a8',true); put(Math.PI/2,'В','#b3a884'); put(Math.PI,'Ю','#b3a884'); put(-Math.PI/2,'З','#b3a884');
+  for(const c of CAMPS) put(Math.atan2(c.x-player.pos.x, -(c.z-player.pos.z)),'⌂','#e0c060');
+  put(Math.atan2(RUINS_C.x-player.pos.x, -(RUINS_C.z-player.pos.z)),'✕','#a8a8a0');
+  put(Math.atan2(SWAMP_C.x-player.pos.x, -(SWAMP_C.z-player.pos.z)),'≈','#7fae5a');
+  const b=bossRef.e;
+  if(b && !b.dead) put(Math.atan2(b.pos.x-player.pos.x, -(b.pos.z-player.pos.z)),'☠','#e05555',true);
+  g.fillStyle='#e0b64f'; g.fillRect(169,3,2,6);
+
+  const m=mmC;
+  const w2m=v=>75+v/WORLD_R*72;
+  m.clearRect(0,0,150,150);
+  m.drawImage(mmBase,0,0);
+  m.strokeStyle='#6a5a3a'; m.beginPath(); m.arc(75,75,72,0,7); m.stroke();
+  m.fillStyle='#e0b64f';
+  for(const c of CAMPS){ m.beginPath(); m.arc(w2m(c.x),w2m(c.z),3,0,7); m.fill(); }
+  m.fillStyle='#c8c2b0'; m.fillRect(w2m(RUINS_C.x)-2,w2m(RUINS_C.z)-2,4,4);
+  m.fillStyle='#88ff66';
+  for(const n of nests){ if(n.alive>0) m.fillRect(w2m(n.x)-1.5,w2m(n.z)-1.5,3,3); }
+  m.fillStyle='#e05555';
+  for(const e of enemies){
+    if(e.dead) continue;
+    if(Math.hypot(e.pos.x-player.pos.x,e.pos.z-player.pos.z)<70) m.fillRect(w2m(e.pos.x)-1.5,w2m(e.pos.z)-1.5,3,3);
+  }
+  m.fillStyle='#c88ae8';
+  for(const lb of lootBags) m.fillRect(w2m(lb.g.position.x)-1,w2m(lb.g.position.z)-1,2,2);
+  m.save(); m.translate(w2m(player.pos.x),w2m(player.pos.z)); m.rotate(-player.yaw);
+  m.fillStyle='#fff2c8'; m.beginPath(); m.moveTo(0,-5); m.lineTo(3.5,4); m.lineTo(-3.5,4); m.closePath(); m.fill();
+  m.restore();
+}
+
 function updateHud(dt){
   hudEls.hp.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
   hudEls.st.style.width=Math.max(0,player.stam/player.maxStam*100)+'%';
   hudEls.mp.style.width=Math.max(0,player.mana/player.maxMana*100)+'%';
   hudEls.xp.style.width=(player.xp/player.xpNext*100)+'%';
   hudEls.lvl.textContent=player.level;
-  hudEls.wave.textContent=state.wave||'—';
+  hudEls.wave.textContent=state.zone;
   hudEls.kills.textContent=state.kills;
   hudEls.orens.textContent=player.orens;
   const sp=document.getElementById('skillpts');
@@ -1695,12 +1960,19 @@ function updateHud(dt){
     hudEls.bossbar.style.display='none';
     if(b && b.dead) bossRef.e=null;
   }
-  let near=false;
+  let near=false, nearTxt='F — открыть сундук';
   for(const c of chests){
     if(!c.open && Math.hypot(player.pos.x-c.x,player.pos.z-c.z)<2.4){ near=true; break; }
   }
+  if(!near){
+    for(const t of TRADERS){
+      if(Math.hypot(player.pos.x-t.x,player.pos.z-t.z)<3.2){ near=true; nearTxt='F — говорить: '+t.name; break; }
+    }
+  }
   hudEls.interact.style.opacity=near?1:0;
-  if(near) hudEls.interact.textContent='F — открыть сундук';
+  if(near) hudEls.interact.textContent=nearTxt;
+  drawNav();
+  document.getElementById('speedind').textContent='Скорость: '+(player.speedCur||0).toFixed(1);
   const v=parseFloat(hudEls.vig.style.opacity)||0;
   if(v>0) hudEls.vig.style.opacity=Math.max(0, v-dt*1.4);
 }
@@ -2028,19 +2300,136 @@ document.getElementById('invwin').addEventListener('click', (e)=>{
 });
 updateSwordRune();
 
+// ---------------- ТОРГОВЛЯ ----------------
+const TRADE_GOODS={
+  smith:[
+    {id:'potion', name:'Зелье лечения', desc:'+40 HP', price:30},
+    {id:'whet', name:'Точильный камень', desc:'улучшить снаряжённый меч (+4 к урону)', price:0},
+  ],
+  herb:[
+    {id:'potion', name:'Зелье лечения', desc:'+40 HP', price:30},
+    {id:'swallow', name:'Эликсир «Ласточка»', desc:'регенерация здоровья', price:60},
+    {id:'thunder', name:'Эликсир «Гром»', desc:'+30% урона', price:80},
+    {id:'owl', name:'Эликсир «Филин»', desc:'знаки без траты маны', price:80},
+    {id:'heal', name:'Услуги знахарки', desc:'восстановить всё здоровье', price:20},
+  ],
+  mage:[
+    {id:'mana', name:'Кристалл силы', desc:'полная энергия знаков', price:15},
+    {id:'xpscroll', name:'Свиток знаний', desc:'+120 опыта', price:90},
+    {id:'relic', name:'Реликвия из схрона', desc:'случайный амулет или кольцо', price:150},
+  ],
+};
+let curTrader=null;
+function whetPrice(){ return 60+(player.equipped.sword?(player.equipped.sword.plus||0)*40:0); }
+function goodPrice(g){ return g.id==='whet'?whetPrice():g.price; }
+function sellPrice(it){
+  if(it.kind==='trophy') return it.price||10;
+  if(it.kind==='mutagen') return 90;
+  return [15,45,120][it.rarity]+(it.plus?it.plus*20:0);
+}
+function buyGood(i){
+  const g=TRADE_GOODS[curTrader.kind][i];
+  if(!g) return;
+  const price=goodPrice(g);
+  if(player.orens<price){ showSub('Не хватает оренов', 1.2); return; }
+  if(g.id==='potion'){ player.potions++; }
+  else if(g.id==='swallow'||g.id==='thunder'||g.id==='owl'){ player.elixirs[g.id]++; }
+  else if(g.id==='heal'){ player.hp=player.maxHp; }
+  else if(g.id==='mana'){ player.mana=player.maxMana; }
+  else if(g.id==='xpscroll'){ gainXp(120); }
+  else if(g.id==='relic'){ player.inventory.push(genItem(Math.random()<0.5?'amulet':'ring', Math.random()<0.25?2:1, player.level)); }
+  else if(g.id==='whet'){
+    const sw=player.equipped.sword;
+    if(!sw){ showSub('Нужно снарядить меч', 1.2); return; }
+    sw.plus=(sw.plus||0)+1; sw.stats.dmg+=4; updateSwordRune();
+  }
+  player.orens-=price;
+  sfx('chest');
+  renderTrade();
+}
+function sellItem(idx){
+  const it=player.inventory[idx];
+  if(!it) return;
+  player.orens+=sellPrice(it);
+  player.inventory.splice(idx,1);
+  sfx('pickup');
+  renderTrade();
+}
+function toggleTrade(tr){
+  if(state.dead) return;
+  if(state.tradeOpen){
+    state.tradeOpen=false; curTrader=null;
+    document.getElementById('tradeoverlay').style.display='none';
+    state.paused=false; lockPointer();
+    return;
+  }
+  if(state.uiOpen || !tr) return;
+  curTrader=tr; state.tradeOpen=true; state.paused=true;
+  for(const k in keys) keys[k]=false;
+  document.exitPointerLock();
+  renderTrade();
+}
+function renderTrade(){
+  if(!curTrader) return;
+  let html='<div id="tradehead">'+curTrader.name+'<span style="margin-left:auto;font-size:14px;color:#e0c060">Серебро: <b>'+player.orens+'</b></span>'+
+    '<button class="invbtn" data-act="tclose" style="float:none;margin-left:14px">Закрыть (F)</button></div><div id="tradebody">';
+  html+='<div class="tradecol"><div class="invh2">ТОВАРЫ</div>';
+  TRADE_GOODS[curTrader.kind].forEach((g,i)=>{
+    const price=goodPrice(g);
+    const can=player.orens>=price;
+    html+='<div class="invitem"><span>'+g.name+' <span style="color:#8f8668">('+g.desc+')</span></span>'+
+      '<button class="invbtn" data-act="buy" data-i="'+i+'"'+(can?'':' disabled')+'>'+price+' оренов</button></div>';
+  });
+  html+='</div><div class="tradecol"><div class="invh2">ПРОДАТЬ ТРОФЕИ И ЛУТ</div>';
+  if(player.inventory.length===0) html+='<div class="istat">Сумка пуста. Охоться на чудовищ — трофеи и лут можно продать.</div>';
+  player.inventory.forEach((it,idx)=>{
+    html+='<div class="invitem"><span class="rarity r'+it.rarity+'">'+it.name+'</span>'+itemStatsHtml(it)+
+      '<button class="invbtn" data-act="sell" data-idx="'+idx+'">Продать за '+sellPrice(it)+'</button></div>';
+  });
+  html+='</div></div>';
+  document.getElementById('tradewin').innerHTML=html;
+}
+document.getElementById('tradewin').addEventListener('click', (e)=>{
+  const t=e.target.closest('[data-act]');
+  if(!t) return;
+  const act=t.getAttribute('data-act');
+  if(act==='tclose') toggleTrade();
+  else if(act==='buy') buyGood(+t.getAttribute('data-i'));
+  else if(act==='sell') sellItem(+t.getAttribute('data-idx'));
+});
+document.getElementById('tradeoverlay').addEventListener('click', (e)=>{
+  if(e.target.id==='tradeoverlay') toggleTrade();
+});
+function interactKey(){
+  for(const c of chests){
+    if(!c.open && Math.hypot(player.pos.x-c.x, player.pos.z-c.z)<2.4){ tryOpenChest(); return; }
+  }
+  let best=null, bd=3.2;
+  for(const t of TRADERS){
+    const d=Math.hypot(player.pos.x-t.x, player.pos.z-t.z);
+    if(d<bd){ bd=d; best=t; }
+  }
+  if(best) toggleTrade(best);
+}
+
 // ---------------- УПРАВЛЕНИЕ ----------------
 document.addEventListener('keydown', (e)=>{
   keys[e.code]=true;
   if(e.code==='Space') e.preventDefault();
   if(e.code==='Tab'||e.code==='KeyK'){
     e.preventDefault();
+    if(state.tradeOpen){ toggleTrade(); return; }
     if(!state.dead && (state.uiOpen || document.pointerLockElement===canvas)) toggleInventory();
+    return;
+  }
+  if(e.code==='KeyF'){
+    if(state.tradeOpen){ toggleTrade(); return; }
+    if(!state.paused && !state.dead && !state.uiOpen) interactKey();
     return;
   }
   if(state.paused||state.dead) return;
   if(e.repeat) return;
   if(e.code==='KeyQ') drinkPotion();
-  if(e.code==='KeyF') tryOpenChest();
   const alt=!!keys['KeyE'];
   if(e.code==='Digit1') castSign(0, alt);
   if(e.code==='Digit2') castSign(1, alt);
@@ -2105,13 +2494,13 @@ document.getElementById('respawnbtn').addEventListener('click', (e)=>{ e.stopPro
 document.addEventListener('pointerlockchange', ()=>{
   if(document.pointerLockElement===canvas){
     startOverlay.style.display='none';
-    if(!state.uiOpen) state.paused=false;
+    if(!state.uiOpen && !state.tradeOpen) state.paused=false;
     ac();
   } else {
     if(!state.dead){
       state.paused=true;
       player.charging=false; player.blocking=false; state.flameOn=false;
-      if(!state.uiOpen){
+      if(!state.uiOpen && !state.tradeOpen){
         startOverlay.style.display='flex';
         document.getElementById('startbtn').textContent='ПРОДОЛЖИТЬ';
       }
@@ -2131,7 +2520,8 @@ function respawn(){
   player.hp=player.maxHp; player.stam=player.maxStam; player.mana=player.maxMana;
   player.pos.set(2, terrainHeight(2,14), 14);
   player.iframes=2;
-  state.wave=0; state.intermission=3; state.spawnQueue=[];
+  for(const n of nests) n.alive=0;
+  state.zone='Лагерь ведьмака';
   state.flameOn=false; player.quenDomeT=0;
   quenBubble.material.color.setHex(0xe0b850); quenBubble.scale.setScalar(1);
   player.potions=Math.max(player.potions,2);
@@ -2144,6 +2534,7 @@ function respawn(){
 // ---------------- ГЛАВНЫЙ ЦИКЛ ----------------
 const clock=new THREE.Clock();
 const _fwd=new THREE.Vector3(), _right=new THREE.Vector3();
+const _fogC=new THREE.Color(0x0d1218), _swC=new THREE.Color(0x0d1510), _ruC=new THREE.Color(0x0e1424);
 let fpsAcc=0, fpsN=0;
 
 function update(dt){
@@ -2158,12 +2549,29 @@ function update(dt){
   let speed=sprinting?9.5:5.6;
   if(player.blocking) speed*=0.55;
   if(player.charging) speed*=0.6;
+  const inWater=terrainHeight(player.pos.x,player.pos.z)<WATER_Y-0.05;
+  if(inWater) speed*=0.55;
   if(moving){
     const il=1/Math.hypot(mx,mz);
     player.pos.x+=(_fwd.x*mz+_right.x*mx)*il*speed*dt;
     player.pos.z+=(_fwd.z*mz+_right.z*mx)*il*speed*dt;
+    if(inWater){
+      player.splashT=(player.splashT||0)-dt;
+      if(player.splashT<=0){
+        player.splashT=0.22;
+        spawnParticles(player.pos.clone().setY(WATER_Y+0.1), 3, {cols:[[0.4,0.6,0.55],[0.55,0.75,0.65]], speed:1.8, life:0.5, grav:5, spread:0.5});
+      }
+    }
   }
-  if(sprinting){ player.stam-=14*dt; player.stamDelay=0.6; }
+  player.speedCur=moving?speed:0;
+  if(sprinting){
+    player.stam-=14*dt; player.stamDelay=0.6;
+    player.dustT=(player.dustT||0)-dt;
+    if(player.dustT<=0){
+      player.dustT=0.14;
+      spawnParticles(player.pos.clone().setY(player.pos.y+0.15), 2, {cols:[[0.45,0.42,0.36],[0.35,0.33,0.28]], speed:1.2, life:0.6, grav:2, spread:0.5});
+    }
+  }
   // рывок-уклонение
   if(keys['Space'] && player.dodgeT<=0 && player.stam>=25 && !state.dead){
     keys['Space']=false;
@@ -2204,7 +2612,7 @@ function update(dt){
   }
 
   const pd=Math.hypot(player.pos.x,player.pos.z);
-  if(pd>115){ player.pos.x*=115/pd; player.pos.z*=115/pd; }
+  if(pd>WORLD_R){ player.pos.x*=WORLD_R/pd; player.pos.z*=WORLD_R/pd; }
   for(const o of obstacles){
     const ox=player.pos.x-o.x, oz=player.pos.z-o.z;
     const d=Math.hypot(ox,oz);
@@ -2216,10 +2624,34 @@ function update(dt){
   const gy=terrainHeight(player.pos.x,player.pos.z);
   player.pos.y+=(gy-player.pos.y)*Math.min(1,dt*12);
 
+  // безопасная зона и текущая зона мира
+  const sz=safeAt(player.pos.x,player.pos.z);
+  if(sz){
+    player.hp=Math.min(player.maxHp, player.hp+2.2*dt);
+    player.mana=Math.min(player.maxMana, player.mana+2*dt);
+    document.getElementById('safefx').style.opacity=1;
+  } else {
+    document.getElementById('safefx').style.opacity=0;
+  }
+  const zname=sz?sz.name:zoneName(player.pos.x,player.pos.z);
+  if(zname!==state.zone){ state.zone=zname; showMsg(zname, '#d8c27a', 1.8); }
+
+  // атмосфера по биомам
+  const wsw=swampW(player.pos.x,player.pos.z), wru=ruinsW(player.pos.x,player.pos.z);
+  _fogC.setHex(0x0d1218).lerp(_swC,wsw).lerp(_ruC,wru);
+  scene.fog.color.lerp(_fogC, Math.min(1,dt*1.5));
+  scene.background.lerp(_fogC, Math.min(1,dt*1.5));
+  const fd=0.028+wsw*0.012-wru*0.004;
+  scene.fog.density+=(fd-scene.fog.density)*Math.min(1,dt*1.5);
+  moonLight.position.set(player.pos.x+60, 90, player.pos.z-40);
+  moonLight.target.position.set(player.pos.x, 0, player.pos.z);
+
   camera.position.set(player.pos.x, player.pos.y+player.eyeH, player.pos.z);
   camera.rotation.y=player.yaw;
   camera.rotation.x=player.pitch;
   camera.rotation.z=player.roll;
+  const fovT=sprinting?78:72;
+  if(Math.abs(camera.fov-fovT)>0.05){ camera.fov+=(fovT-camera.fov)*Math.min(1,dt*5); camera.updateProjectionMatrix(); }
   if(shake>0){
     shake=Math.max(0,shake-dt*1.6);
     camera.position.x+=rnd(-1,1)*shake*0.25;
@@ -2293,6 +2725,17 @@ function update(dt){
     m.spr.position.x=Math.cos(m.a)*m.r;
     m.spr.position.z=Math.sin(m.a)*m.r;
   }
+  for(const f of fireflies){
+    f.ph+=dt;
+    f.spr.position.x=f.bx+Math.sin(f.ph*0.7)*2.5;
+    f.spr.position.z=f.bz+Math.cos(f.ph*0.5)*2.5;
+    f.spr.position.y=f.by+Math.sin(f.ph*1.3)*0.5;
+    f.spr.material.opacity=0.4+Math.sin(f.ph*3)*0.35;
+  }
+  for(const t of TRADERS){
+    t.icon.position.y=2.9+Math.sin(state.time*2+t.phase)*0.12;
+    t.light.intensity=0.6+Math.sin(state.time*3+t.phase)*0.2;
+  }
 
   updateParticles(dt);
   for(let i=effects.length-1;i>=0;i--){ if(!effects[i].update(dt)) effects.splice(i,1); }
@@ -2304,7 +2747,7 @@ function update(dt){
     e.update(dt);
     if(e.remove){ scene.remove(e.mesh.group); enemies.splice(i,1); }
   }
-  updateWaves(dt);
+  updateSpawning(dt);
 
   if(msgTimer>0){ msgTimer-=dt; if(msgTimer<=0) hudEls.msg.style.opacity=0; }
   if(subTimer>0){ subTimer-=dt; if(subTimer<=0) hudEls.sub.style.opacity=0; }
