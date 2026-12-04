@@ -40,6 +40,16 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #subs{bottom:120px;left:50%;transform:translateX(-50%);font-size:15px;color:#efe9d6;background:rgba(0,0,0,.55);padding:6px 16px;border-radius:3px;display:none;max-width:640px;text-align:center}
 #hint{bottom:14px;left:18px;font-size:12px;color:#8d8672;line-height:1.6}
 #radar{position:fixed;top:16px;right:18px;z-index:5;border:1px solid #3a5a4a;background:rgba(4,10,8,.7);display:none}
+#mmap{position:fixed;right:18px;bottom:18px;z-index:5;border:1px solid #4a4130;background:rgba(6,7,10,.72)}
+#objL{margin-top:6px;border-top:1px solid #3a3428;padding-top:6px;font-size:11.5px;line-height:1.65}
+#objL .jdone{color:#6f8f5f}#objL .jcur{color:#ffd76a}#objL .jnext{color:#7d7663}
+#objD{margin-top:4px;color:#8fd0ff;font-size:11.5px;letter-spacing:1px}
+#dlg{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);z-index:12;display:none;width:660px;max-width:92vw;background:rgba(8,8,12,.9);border:1px solid #6a5a30;box-shadow:0 0 30px rgba(0,0,0,.6);padding:12px 16px}
+#dlg .r{display:flex;gap:12px;align-items:flex-start}
+#dlgFace{border:1px solid #4a4130;image-rendering:pixelated;flex:none}
+#dlgName{color:#ffd76a;font-size:13px;letter-spacing:2px;margin-bottom:4px}
+#dlgText{color:#e8e0cc;font-size:15px;line-height:1.45}
+#dlgHint{margin-top:8px;font-size:11px;color:#8d8672;letter-spacing:2px;text-align:right}
 #visor{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
 #execTip{left:50%;top:58%;transform:translateX(-50%);font-size:19px;color:#ffd76a;letter-spacing:2px;font-weight:bold;display:none;background:rgba(20,8,0,.55);padding:6px 18px;border:1px solid #a86}
 #msg{left:50%;top:24%;transform:translateX(-50%);font-size:17px;color:#ffe9a8;letter-spacing:1px;text-shadow:0 0 12px #000;opacity:0;transition:opacity .4s;background:rgba(10,8,4,.6);padding:6px 20px}
@@ -99,7 +109,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <canvas id="radar" width="150" height="150" class="hud"></canvas>
 <div class="hud" id="compass"></div>
 <div class="hud" id="zone"></div>
-<div class="hud" id="obj"><h4>ЗАДАЧА ОПЕРАЦИИ</h4><div id="objT"></div><div id="objP"></div></div>
+<div class="hud" id="obj"><h4>ЖУРНАЛ ЗАДАНИЯ</h4><div id="objT"></div><div id="objP"></div><div id="objD"></div><div id="objL"></div></div>
 <div class="hud" id="vox"><div class="r"><canvas id="voxFace" width="26" height="26"></canvas><div><div id="voxname"></div><div id="voxtext"></div></div></div><div id="voxstat">◉ ВОКС</div></div>
 <div class="hud" id="subs"></div>
 <div class="hud" id="ammo"></div>
@@ -111,6 +121,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div id="bossbar"><div class="bn" id="bossName"></div><div class="bt"><div class="bf" id="bossFill"></div></div></div>
 <div id="rage"></div>
 <div id="interact"></div>
+<canvas id="mmap" width="200" height="200"></canvas>
+<div id="dlg"><div class="r"><canvas id="dlgFace" width="64" height="64"></canvas><div style="flex:1"><div id="dlgName"></div><div id="dlgText"></div></div></div><div id="dlgHint"></div></div>
 <div class="hud" id="msg"></div>
 <div class="hud" id="hint">WASD — движение · SHIFT — бег · SPACE — прыжок · CTRL — рывок<br>ЛКМ — огонь · ПКМ/F — удар · R — перезарядка/Ярость · E — казнь/арсенал · V — вид 1/3-го лица · R — Ярость Императора · G — светошумовой заряд · Q — перезарядка · ПРОБЕЛ в воздухе — прыжковый ранец · TAB — меню<br>Если захват мыши недоступен: зажмите кнопку мыши и ведите для обзора или используйте стрелки</div>
 <div id="eqmenu"><div class="inner">
@@ -138,7 +150,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
     <button class="go" id="goBtn">НАЧАТЬ ВЫСАДКУ</button>
   </div>
   <div class="box" id="deadS"><h1>ВЫ ПОГИБЛИ</h1><h2>ПАМЯТЬ О ГЕРОЕ ЖИВЁТ В ИМПЕРИУМЕ</h2><p id="deadTxt"></p><button class="go" id="respBtn">ВЕРНУТЬСЯ В БОЙ [ENTER]</button></div>
-  <div class="box" id="winS"><h1>СЕКТОР ОЧИЩЕН</h1><h2>ИМПЕРИУМ ПОМНИТ СВОИХ ГЕРОЕВ</h2><p id="winTxt"></p></div>
+  <div class="box" id="winS"><h1>СЕКТОР ОЧИЩЕН</h1><h2>ИМПЕРИУМ ПОМНИТ СВОИХ ГЕРОЕВ</h2><p id="winTxt"></p><button class="go" id="ngBtn" style="display:none;margin-top:10px">НОВАЯ ИГРА+ — НОВАЯ ВОЙНА</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -263,10 +275,10 @@ function initMats(){MAT.ground=new THREE.MeshStandardMaterial({map:texGround(),r
  MAT.gate=new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:.22,side:THREE.DoubleSide});}
 /* ================= МИР ================= */
 const ZONES=[
- {name:'РАЗРУШЕННЫЙ БАСТИОН',cx:-110,cz:0,r:52,fog:0.013},
- {name:'ЗАВОДСКИЕ ЦЕХА',cx:0,cz:0,r:58,fog:0.012},
+ {name:'БАСТИОН АКВИЛЫ',cx:-110,cz:0,r:52,fog:0.013},
+ {name:'КУЗНИЦА',cx:0,cz:0,r:58,fog:0.012},
  {name:'ОСКВЕРНЁННЫЙ СОБОР',cx:118,cz:8,r:52,fog:0.010},
- {name:'ЦИТАДЕЛЬ ХАОСА',cx:0,cz:-150,r:62,fog:0.014}];
+ {name:'КРЕПОСТЬ-ПЛАТФОРМА «ЭВАКУАЦИЯ»',cx:0,cz:-150,r:62,fog:0.014}];
 const worldColliders=[];  // {x,z,r} круговые коллайдеры
 const boxes=[];           // {minx,maxx,minz,maxz} прямоугольные
 function addBox(x,z,w,d){boxes.push({minx:x-w/2,maxx:x+w/2,minz:z-d/2,maxz:z+d/2})}
@@ -1097,7 +1109,8 @@ function spawnEnemy(type,x,z,home){
  const T=ETYPES[type];
  const g=mkEnemyMesh(type);g.position.set(x,0,z);scene.add(g);
  const bar=mkBar();bar.spr.position.y=T.bar+.45;g.add(bar.spr);
- const e={type,T,g,hp:T.hp,maxHp:T.hp,speed:T.speed*rnd(.9,1.1),dmg:T.dmg,
+ const ngS=1+.45*(state.ng||0);
+ const e={type,T,g,hp:Math.round(T.hp*ngS),maxHp:Math.round(T.hp*ngS),speed:T.speed*rnd(.9,1.1),dmg:T.dmg*(1+.15*(state.ng||0)),
   state:'idle',alertT:0,stagger:0,stunT:0,shootCd:rnd(.5,2),atkT:0,windT:0,
   home:{x,z},wanderT:0,wx:x,wz:z,dead:false,hitY:T.hitY,hitR:T.hitR,barC:bar,
   phase:1,leapT:0,flash:0,thinkT:rnd(0,1)};
@@ -1367,7 +1380,7 @@ function die(){
 /* вокс-связь */
 const FACES={};
 function makeFaces(){
- FACES.varok=drawFace('varok');FACES.xandr=drawFace('xandr');FACES.mora=drawFace('mora')}
+ FACES.varok=drawFace('varok');FACES.xandr=drawFace('xandr');FACES.mora=drawFace('mora');FACES.astartes=drawFace('astartes');FACES.grazgur=drawFace('grazgur');FACES.malikhar=drawFace('malikhar');FACES.kalvankar=drawFace('kalvankar')}
 function drawFace(kind){
  const[c,x]=cnv(64);
  if(kind==='varok'){
@@ -1389,6 +1402,41 @@ function drawFace(kind){
   x.fillStyle='#e8c090';x.fillRect(36,32,4,4);
   x.fillStyle='#5a2a10';x.fillRect(24,40,16,3);
   for(let i=0;i<4;i++){x.fillStyle='#c0c0c8';x.fillRect(44,22+i*8,10,3)}
+ }else if(kind==='astartes'){
+  x.fillStyle='#0e1420';x.fillRect(0,0,64,64);
+  x.fillStyle='#1d3a6a';x.fillRect(12,10,40,44);
+  x.fillStyle='#2a4a7a';x.fillRect(16,6,32,10);
+  x.fillStyle='#0a0e16';x.fillRect(18,24,28,8);
+  x.fillStyle='#50e090';x.fillRect(21,26,8,4);x.fillRect(36,26,8,4);
+  x.fillStyle='#c8b040';x.fillRect(28,40,8,6);
+  x.fillStyle='#101828';x.fillRect(0,52,64,12);
+ }else if(kind==='grazgur'){
+  x.fillStyle='#2a1a10';x.fillRect(0,0,64,64);
+  x.fillStyle='#4a6a2a';x.fillRect(14,8,36,50);
+  x.fillStyle='#3a5220';x.fillRect(18,4,28,8);
+  x.fillStyle='#101010';x.fillRect(18,22,28,6);
+  x.fillStyle='#ff2010';x.fillRect(22,23,7,4);x.fillRect(36,23,7,4);
+  x.fillStyle='#c0c0c8';x.fillRect(16,38,32,8);
+  for(let i=0;i<6;i++){x.fillStyle='#e8e8e8';x.fillRect(18+i*5,38,3,4)}
+  x.fillStyle='#8a2010';x.fillRect(24,48,16,6);
+ }else if(kind==='malikhar'){
+  x.fillStyle='#1a0e2a';x.fillRect(0,0,64,64);
+  x.fillStyle='#2a1a4a';x.fillRect(10,4,44,56);
+  x.fillStyle='#3a2a5a';x.fillRect(16,0,32,10);
+  x.fillStyle='#c8b090';x.fillRect(22,22,20,24);
+  x.fillStyle='#c040ff';x.fillRect(25,28,5,4);
+  x.fillStyle='#ffd76a';x.fillRect(36,28,4,4);
+  x.fillStyle='#5a2a6a';x.fillRect(22,40,20,3);
+  x.fillStyle='#a030ff';x.fillRect(18,10,4,10);x.fillRect(42,10,4,10);
+ }else if(kind==='kalvankar'){
+  x.fillStyle='#1a0505';x.fillRect(0,0,64,64);
+  x.fillStyle='#4a1020';x.fillRect(14,10,36,48);
+  x.fillStyle='#2a0a12';x.fillRect(6,2,10,20);x.fillRect(48,2,10,20);
+  x.fillStyle='#8a1525';x.fillRect(18,18,28,10);
+  x.fillStyle='#101010';x.fillRect(18,28,28,6);
+  x.fillStyle='#ffd020';x.fillRect(22,29,7,4);x.fillRect(37,29,7,4);
+  x.fillStyle='#5a1010';x.fillRect(24,42,16,3);
+  x.fillStyle='#ff4020';x.fillRect(28,50,8,4);
  }else{
   x.fillStyle='#14141c';x.fillRect(0,0,64,64);
   x.fillStyle='#20202c';x.fillRect(10,0,44,28);
@@ -1418,6 +1466,19 @@ function updateVox(dt){
  voxT=Math.max(4,v.text.length*.055);}
 /* HUD-мелочи */
 let msgT=0,subT=0;
+const dlgQ=[];let dlgOpen=false,dlgEnd=null;
+function say(who){for(let i=1;i<arguments.length;i++)dlgQ.push({who,text:arguments[i]});if(!dlgOpen)nextDlg()}
+function nextDlg(){
+ if(dlgQ.length===0){dlgOpen=false;$('dlg').style.display='none';if(dlgEnd){const f=dlgEnd;dlgEnd=null;f()}return}
+ dlgOpen=true;const v=dlgQ.shift();
+ const names={varok:'КОМАНДИР ВАРОК',xandr:'ТЕХНОЖРЕЦ КСАНДР',mora:'ИНКВИЗИТОРА МОРА',astartes:'АСТАРТЕС',grazgur:'ВОЖДЬ ГРОЗЗГУР',malikhar:'КОЛДУН МАЛИКХАР',kalvankar:'ДЕМОН-ПРИНЦ КАЛВАНКАР'};
+ $('dlgName').textContent=names[v.who]||'ВОКС';
+ $('dlgText').textContent='«'+v.text+'»';
+ $('dlgHint').textContent=dlgQ.length>0?'[ПРОБЕЛ / ЛКМ] — далее · [ESC] — пропустить':'[ПРОБЕЛ / ЛКМ] — закрыть';
+ const fx=$('dlgFace');const ctx=fx.getContext('2d');
+ const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0,64,64)};img.src=FACES[v.who]||FACES.varok;
+ $('dlg').style.display='block';sfxVox()}
+function skipDlg(){dlgQ.length=0;nextDlg()}
 function showMsg(t){$('msg').textContent=t;$('msg').style.opacity=1;msgT=3}
 function showSub(t){$('subs').textContent=t;$('subs').style.display='block';subT=3;voxT=Math.max(voxT,0)}
 function hitMark(){const h=$('hitmk');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,90)}
@@ -1462,6 +1523,58 @@ function updateRadar(){
   const a=Math.atan2(dx,-dz)-player.yaw+Math.PI;
   const rxp=75+Math.sin(a)*d/R*66,rzp=75-Math.cos(a)*d/R*66;
   rx.fillStyle='#ffd76a';rx.beginPath();rx.moveTo(rxp,rzp-4);rx.lineTo(rxp+4,rzp+3);rx.lineTo(rxp-4,rzp+3);rx.fill()}}
+function updateJournal(){
+ const L=$('objL');if(!L)return;
+ let h='';
+ if(stage&&chapter&&chapter.stages){
+  for(let i=0;i<chapter.stages.length;i++){
+   const st=chapter.stages[i];
+   let t=st.text.replace('%p',i<stageIdx?(st.need||0):(st===stage?(stage.progress||0):0)).replace('%n',st.need||0);
+   if(i<stageIdx)h+='<div class="jdone">✓ '+t+'</div>';
+   else if(st===stage)h+='<div class="jcur">▶ '+t+'</div>';
+   else h+='<div class="jnext">· '+t+'</div>';}}
+ L.innerHTML=h;
+ const o=curObjective();const D=$('objD');
+ if(D){
+  if(o&&o.type==='evac'&&evacOn)D.textContent=evacT>0?'◆ оборона: '+Math.ceil(Math.max(0,evacT))+' с':'◆ борт на площадке';
+  else if(o&&o.tx!==undefined)D.textContent='◆ цель: '+Math.round(vlen(o.tx-player.pos.x,o.tz-player.pos.z))+' м';
+  else D.textContent=''}}
+function updateMinimap(){
+ const c=$('mmap');if(!c)return;const x=c.getContext('2d');
+ const S=200,C=100,R=75,SC=C/R;
+ x.clearRect(0,0,S,S);
+ x.fillStyle='rgba(6,7,10,.82)';x.fillRect(0,0,S,S);
+ x.save();x.beginPath();x.arc(C,C,C-3,0,TAU);x.clip();
+ const px=player.pos.x,pz=player.pos.z;
+ const cy=Math.cos(player.yaw),sy=Math.sin(player.yaw);
+ function mpt(wx,wz){const dx=wx-px,dz=wz-pz;return[C+(dx*cy-dz*sy)*SC,C+(dx*sy+dz*cy)*SC]}
+ x.fillStyle='rgba(150,140,115,.42)';
+ for(const b of boxes){
+  const bxc=(b.minx+b.maxx)/2,bzc=(b.minz+b.maxz)/2;
+  if(vlen(bxc-px,bzc-pz)>R+Math.max(b.maxx-b.minx,b.maxz-b.minz))continue;
+  const p1=mpt(b.minx,b.minz),p2=mpt(b.maxx,b.minz),p3=mpt(b.maxx,b.maxz),p4=mpt(b.minx,b.maxz);
+  x.beginPath();x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.lineTo(p3[0],p3[1]);x.lineTo(p4[0],p4[1]);x.closePath();x.fill()}
+ x.fillStyle='rgba(100,95,80,.55)';
+ for(const cc of worldColliders){const dx=cc.x-px,dz=cc.z-pz;if(dx*dx+dz*dz>R*R)continue;const p=mpt(cc.x,cc.z);x.fillRect(p[0]-1.5,p[1]-1.5,3,3)}
+ for(const pk of pickups){const dx=pk.g.position.x-px,dz=pk.g.position.z-pz;if(dx*dx+dz*dz>R*R)continue;
+  const p=mpt(pk.g.position.x,pk.g.position.z);
+  x.fillStyle=pk.kind==='capsule'?'#40e0ff':'#e0c060';
+  const s=pk.kind==='capsule'?4:2.5;x.fillRect(p[0]-s/2,p[1]-s/2,s,s)}
+ for(const e of enemies){if(e.dead)continue;const dx=e.g.position.x-px,dz=e.g.position.z-pz;if(dx*dx+dz*dz>R*R)continue;
+  const p=mpt(e.g.position.x,e.g.position.z);
+  x.fillStyle=e.T.boss?'#ff3020':'#ff8040';
+  x.fillRect(p[0]-2,p[1]-2,e.T.boss?5:3,e.T.boss?5:3)}
+ let tx=null,tz=null;const o=curObjective();
+ if(o){if(o.type==='boss'&&o.boss&&!o.boss.dead){tx=o.boss.g.position.x;tz=o.boss.g.position.z}
+  else if(o.tx!==undefined){tx=o.tx;tz=o.tz}}
+ if(tx!==null){let dx=tx-px,dz=tz-pz;const d=Math.sqrt(dx*dx+dz*dz);
+  let mx=dx*cy-dz*sy,mz=dx*sy+dz*cy;
+  if(d>R){mx=mx/d*R;mz=mz/d*R}
+  const qx=C+mx*SC,qy=C+mz*SC;
+  x.fillStyle='#ffd76a';x.beginPath();x.moveTo(qx,qy-5);x.lineTo(qx+4.5,qy+3.5);x.lineTo(qx-4.5,qy+3.5);x.closePath();x.fill()}
+ x.fillStyle='#e8e8e8';x.beginPath();x.moveTo(C,C-6);x.lineTo(C+4,C+4);x.lineTo(C-4,C+4);x.closePath();x.fill();
+ x.restore();
+ x.strokeStyle='rgba(200,180,120,.55)';x.beginPath();x.arc(C,C,C-3,0,TAU);x.stroke()}
 /* ================= РЕКВИЗИЦИЯ И НАВЫКИ ================= */
 state.req=0;
 const skills={a1:0,a2:0,a3:0,a4:0,d1:0,d2:0,d3:0,d4:0,t1:0,t2:0,t3:0,t4:0};
@@ -1578,7 +1691,7 @@ function setLivery(id){
 function saveGame(){
  try{if(typeof localStorage==='undefined')return;
   localStorage.setItem('sm40k_save',JSON.stringify({ch:chIdx+1,ownedW:player.ownedW,ownedT,skills,wlvl,livery,
-   req:state.req,kills:state.kills,execCount:state.execCount,armorMaxBonus:player.maxHp,cam:camMode}))}catch(e){}}
+   req:state.req,kills:state.kills,execCount:state.execCount,armorMaxBonus:player.maxHp,cam:camMode,ng:state.ng}))}catch(e){}}
 function loadGame(){
  try{if(typeof localStorage==='undefined')return null;
   const d=localStorage.getItem('sm40k_save');return d?JSON.parse(d):null}catch(e){return null}}
@@ -1597,13 +1710,18 @@ function applySave(d){
  if(d.kills)state.kills=d.kills;
  if(d.execCount)state.execCount=d.execCount;
  if(d.armorMaxBonus)player.maxHp=d.armorMaxBonus;
+ state.ng=d.ng||0;
  if(d.cam===3&&camMode!==3)toggleCam();
  applyArmorVisuals();refreshWeaponModels();updateHud()}
 
 /* ================= КАМПАНИЯ ================= */
 let holdRing=null;
 const CH=[
- {name:'Глава I — Руины бастиона',gate:'g1',
+ {name:'Глава I — Бастион Аквилы',gate:'g1',
+  intro:[['varok','Астартес, зона высадки «Бастион Аквилы». Твоя капсула — единственная, добившаяся поверхности. Остальные сгорели в атмосфере.'],
+   ['astartes','Понял. Чёрный Карапас, нож и лазер-пистолет. Достаточно, чтобы начать.'],
+   ['xandr','Сканирую: в окопах культисты Варпа, рядом — горящие обломки десантных капсул. В одной может быть снаряжение. Ищи золотой маркер на миникарте.'],
+   ['mora','Инквизиция наблюдает. Очисти бастион, открой ворота и продвигайся к Кузнице. Журнал задания — справа вверху.']],
   stages:[
    {type:'kill',need:5,etype:'cultist',text:'Уничтожьте культистов в бастионе (убито %p/%n)',tx:-110,tz:0,
     spawn:[['cultist',-104,-6],['cultist',-116,10],['cultist',-100,14],['cultist',-118,-12],['cultist',-95,-2],['cultist',-110,18]]},
@@ -1611,7 +1729,10 @@ const CH=[
     caps:{x:-128,z:14,col:0xffd040,onTake(){giveSet('scout');giveWeapon('boltpistol');giveWeapon('chainsword');
      vox('xandr','Капсула десанта вскрыта: болтер-пистолет, цепной меч и броня разведчика. Сервоприводы при парировании смягчают удар — но не надевайте шлем, если хотите видеть небо Вармилла.');},
      spawn:[['traitor',-124,20],['traitor',-132,8],['cultist',-120,22]]}}]},
- {name:'Глава II — Заводские цеха',gate:'g2',
+ {name:'Глава II — Кузница',gate:'g2',
+  intro:[['varok','Мы в Кузнице — сердце мира-кузницы. Орки Гроззгура переваривают здесь металл в оружие против Империума.'],
+   ['xandr','Литейка ещё работает на предателей. Удержи её, взорви генераторы — и заводские линии встанут.'],
+   ['astartes','Слышу грохот прессов. Этот звук я запомню надолго.']],
   stages:[
    {type:'hold',text:'Удерживайте точку «Литейка» (%p с из %n с)',tx:8,tz:0,r:7,need:40,
     wave:{every:7,max:5,types:['cultist','traitor','hound','gretchin','orkboy']},
@@ -1624,9 +1745,14 @@ const CH=[
      spawn:[['raptor',38,6],['marine',44,16]]}},
    {type:'boss',text:'Свергните Вождя Гроззгара в мегаброне',tx:30,tz:-40,
     btype:'warboss',bx:30,bz:-40,
-    intro:['varok','Стоп! На подходе к литейке зафиксирована мегаброня — вождь Гроззгар лично возглавляет орков. Этот сектор не освободить без его гибели. Бей его тяжёлым болтером, оглушённого добивай клинком!'],
+    introD:[['grazgur','СМОТРИ, КТО ПРИЛЕЗ! КРЕПКИЙ СЛУГ ЖЕЛЕЗНЫХ ЛЮДЕЙ В СВОЕЙ БАРХАЛКЕ! Я РАЗДАВЛЮ ТЕБЯ И СДЕЛАЮ ИЗ ТВОЕЙ БАРНИ БАНКУ!'],
+   ['varok','На литейке — вождь Гроззгур в мегаброне, лично возглавляет орков. Бей его тяжёлым болтером, оглушённого добивай клинком!'],
+   ['astartes','Я не бархалка, ксенос. Я — молния Императора.']],
     spawn:[['orkboy',22,-30],['orkboy',40,-50],['gretchin',26,-46],['gretchin',36,-32],['lootas',44,-38]]}]},
  {name:'Глава III — Осквернённый собор',gate:'g3',
+  intro:[['mora','Собор осквернён: витражи перекрашены в цвета Варпа, под сводами — слуги Тысячи Сынов.'],
+   ['varok','Там десантники Хаоса — падшие братья. Не дай им пощады: они своим предательством лишили себя милости.'],
+   ['astartes','Имя Императора вернётся в эти стены. Даже если придётся смывать грехи кровью.']],
   stages:[
    {type:'destroy',need:2,text:'Уничтожьте щитовые пилоны собора (%p/%n)',col:0xa040ff,
     gens:[[98,-2],[138,2]]},
@@ -1638,20 +1764,28 @@ const CH=[
      spawn:[['hound',114,28],['traitor',122,30]]}},
    {type:'boss',text:'Свергните Колдуна Маликхара',tx:118,tz:-30,
     btype:'sorcerer',bx:118,bz:-30,
-    intro:['mora','У собора ждёт Маликхар — колдун Легиона Тысячи Сынов. Он телепортируется и призывает порождения Варпа. Плазма прожжёт его амулеты насквозь!'],
+    introD:[['malikhar','Сын железных людей... Я видел твою смерть в течениях Варпа. Она придет медленно — и я наслаждусь каждой минутой.'],
+   ['mora','Маликхар телепортируется и призывает порождения Варпа. Плазма прожжёт его амулеты насквозь!'],
+   ['astartes','Пусть смотрит. Я покажу ему свой предсказанный клинок.']],
     spawn:[['possessed',108,-20],['possessed',126,-38],['cultist',112,-34],['cultist',122,-24]]}]},
- {name:'Глава IV — Цитадель Хаоса',gate:null,
+ {name:'Глава IV — Площадка «Эвакуация»',gate:null,
+  intro:[['varok','Крепость-платформа. Последний узел спутниковой связи — и единственная полоса, где «Громовой Ястреб» сможет присесть.'],
+   ['mora','Сначала — Калванкар. Пока Демон-Принц жив, ни один борт не сможет подойти к планете.'],
+   ['xandr','После боя активируй маяк на площадке — и готовься удерживать её до посадки челна.']],
   stages:[
    {type:'boss',text:'Свергните Демон-Принца Калванкара на троне цитадели',tx:0,tz:-186,
     btype:'daemonprince',bx:0,bz:-176,
-    intro:['mora','Чемпион принял дар Богов Хаоса — теперь это Демон-Принц Калванкар. Только Громовой молот и твоя ярость могут разбить его суть. Империум надеется на тебя, Астартес!'],
-    spawn:[['cultist',-10,-160],['cultist',12,-158],['hound',0,-172],['obliterator',-18,-170]]}]}];
+    introD:[['kalvankar','СМЕРТНЫЙ... ТЫ ПРИШЕЛ ДАЛЕКО, ЧТОБЫ УМЕРЕТЬ НА МОЕМ ТРОНЕ. Я СОСТУ ТВОЮ ГНЕВ И СДЕЛАЮ ЕГО СВОИМ.'],
+   ['mora','Чемпион принял дар Богов Хаоса — теперь это Демон-Принц Калванкар. Только Громовой молот и твоя ярость могут разбить его суть!'],
+   ['astartes','Империальная кровь не бывает своим. Вставай, предатель — история заканчивается сегодня.']],
+    spawn:[['cultist',-10,-160],['cultist',12,-158],['hound',0,-172],['obliterator',-18,-170]]},
+   {type:'evac',text:'Активируйте маяк эвакуации на площадке и обороняйте до прибытия «Громового Ястреба»',tx:0,tz:-132}]}];
 let chIdx=-1,stageIdx=-1,stage=null,chapter={name:'—'};
 let holdT=0,waveT=0,chKills=0;
 function startChapter(i){
  chIdx=i;stageIdx=-1;chKills=0;
  chapter=CH[i];
- vox('varok','Глава '+(i+1)+': '+chapter.name.replace(/^Глава [IV]+ — /,'')+'. Империум помнит. Выполняй задачи, брат.');
+ if(chapter.intro)for(const[who,text]of chapter.intro)say(who,text);
  nextStage();}
 function nextStage(){
  $('bossbar').style.display='none';
@@ -1664,6 +1798,7 @@ function nextStage(){
  if(stage.type==='destroy'){stage.objects=[];
   for(const[gx,gz]of stage.gens){const o=mkShootable(gx,gz,140,'генератор',stage.col);stage.objects.push(o)}}
  if(stage.type==='hold'){holdT=0;waveT=3;mkHoldRing(stage.tx,stage.tz,stage.r)}
+ if(stage.type==='evac'){evacOn=false;thkLand=false;mkEvacBeacon();say('xandr','Маяк эвакуации размещён на площадке. Подойди и активируй — [E]. Золотой маркер на миникарте укажет путь.')}
  if(stage.type==='boss'){
   $('bossbar').style.display='none';
   const bt=stage.btype||'champion',bx=stage.bx||0,bz=stage.bz||-176;
@@ -1672,13 +1807,101 @@ function nextStage(){
   $('bossName').textContent=b.T.name;
   $('bossFill').style.width='100%';
   $('bossbar').style.display='block';
-  if(stage.intro){vox(stage.intro[0],stage.intro[1])}
+  if(stage.introD){for(const[who,text]of stage.introD)say(who,text)}
+  else if(stage.intro){vox(stage.intro[0],stage.intro[1])}
   else vox('mora','Чемпион Хаоса вышел из тени. Уклоняйся рывком и казни, когда он оглушён!')}
  updateObjective();}
 function mkHoldRing(x,z,r){
  if(holdRing){scene.remove(holdRing)}
  holdRing=new THREE.Mesh(new THREE.RingGeometry(r-.4,r,36),new THREE.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:.5,side:THREE.DoubleSide}));
  holdRing.rotation.x=-Math.PI/2;holdRing.position.set(x,.1,z);scene.add(holdRing)}
+/* ================= ЭВАКУАЦИЯ ================= */
+let evacOn=false,evacT=0,evacWaveT=0,evacNear=null,evacBeacon=null,thk=null,thkLand=false,evacX=0,evacZ=-132;
+function mkEvacBeacon(){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.1,1.2,8),MAT.plate);base.position.y=.6;base.castShadow=true;g.add(base);
+ const pil=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,3.4,8),MAT.metal);pil.position.y=2.6;g.add(pil);
+ const gem=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),new THREE.MeshBasicMaterial({color:0xff3010}));gem.position.y=4.5;g.add(gem);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.5,42,8,1,true),new THREE.MeshBasicMaterial({color:0xff4020,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=24;g.add(beam);
+ const li=new THREE.PointLight(0xff3010,1.3,20);li.position.y=4.6;g.add(li);
+ g.position.set(stage.tx,0,stage.tz);scene.add(g);
+ evacX=stage.tx;evacZ=stage.tz;
+ evacBeacon={g,gem,li,active:false}}
+function activateEvac(){
+ if(evacOn||state.mode!=='play')return;
+ evacOn=true;evacT=75;evacWaveT=2.5;
+ if(evacBeacon){evacBeacon.gem.material.color.setHex(0xffd040);evacBeacon.li.color.setHex(0xffd040);evacBeacon.li.intensity=2.2}
+ say('varok','Маяк активирован. «Громовой Ястреб» вышел с флагмана, расчётное время — 75 секунд. Удерживай площадку любой ценой!');
+ say('mora','Враг почует сигнал — они пойдут со всех сторон. Отбивайся, Астартес. Казни восстановят твою броню.');
+ showMsg('ЭВАКУАЦИЯ ЧЕРЕЗ 75 СЕКУНД — ОБОРОНА!');sfxAlarm()}
+function updateEvac(dt){
+ evacNear=null;
+ if(!evacOn){
+  const d=vlen(player.pos.x-evacX,player.pos.z-evacZ);
+  if(d<3.6)evacNear='[E] — АКТИВИРОВАТЬ МАЯК ЭВАКУАЦИИ';
+  if(stage&&stage.type==='evac')$('objP').textContent=stage.text;return}
+ if(!thkLand){
+  evacT-=dt;
+  $('objP').textContent='ОБОРОНА ПЛОЩАДКИ: '+Math.ceil(Math.max(0,evacT))+' с до прибытия «Громового Ястреба»';
+  evacWaveT-=dt;
+  if(evacWaveT<=0){evacWaveT=9;
+   const types=['cultist','traitor','hound','raptor','marine'];
+   const n=2+rndi(0,3);
+   for(let i=0;i<n;i++){const a=rnd(0,TAU),r=rnd(18,30);
+    const e=spawnEnemy(types[rndi(0,types.length-1)],evacX+Math.cos(a)*r,evacZ+Math.sin(a)*r,{x:evacX,z:evacZ});setAggro(e)}
+   showMsg('НОВАЯ ВОЛНА ПРОТИВНИКА!')}
+  if(evacT<=0&&!thk)spawnThunderhawk()}
+ else{
+  $('objP').textContent='«ГРОМОВОЙ ЯСТРЕБ» НА ПЛОЩАДКЕ — займите место на борту!';
+  if(vlen(player.pos.x-thk.position.x,player.pos.z-thk.position.z)<5.5)finishEvac()}}
+function finishEvac(){
+ if(state.mode!=='play')return;
+ gainReq(10);saveGame();
+ victory()}
+function spawnThunderhawk(){
+ thk=new THREE.Group();
+ const hull=new THREE.Mesh(new THREE.BoxGeometry(4.4,2.4,11),MAT.plate);hull.castShadow=true;thk.add(hull);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(3,1.8,3),MAT.metal);cab.position.set(0,.2,-6.4);thk.add(cab);
+ const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1),new THREE.MeshBasicMaterial({color:0x60c0ff}));glass.position.set(0,.3,-7.92);thk.add(glass);
+ for(const sd of[-1,1]){
+  const w=new THREE.Mesh(new THREE.BoxGeometry(5.5,.5,3.6),MAT.plate);w.position.set(sd*4.4,0,-1);w.rotation.z=sd*.1;thk.add(w);
+  for(const zz of[-2.2,1.6]){
+   const en=new THREE.Mesh(new THREE.CylinderGeometry(.75,.85,3.4,8),MAT.metal);en.rotation.x=Math.PI/2;en.position.set(sd*4.6,0,zz);thk.add(en);
+   const glow=new THREE.Mesh(new THREE.CircleGeometry(.6,10),new THREE.MeshBasicMaterial({color:0x80d0ff}));glow.position.set(sd*4.6,0,zz-1.72);thk.add(glow)}
+  const lp=new THREE.PointLight(0xfff0c0,1.6,26);lp.position.set(sd*1.6,-1.6,-4);thk.add(lp);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(2.6,9,10,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));cone.position.set(sd*1.6,-5.2,-4);thk.add(cone)}
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(.4,3,2.4),MAT.plate);tail.position.set(0,1.6,5.4);thk.add(tail);
+ const ramp=new THREE.Mesh(new THREE.BoxGeometry(2.6,.16,2.6),MAT.metal);ramp.position.set(0,-1.15,5.9);ramp.rotation.x=.5;thk.add(ramp);
+ thk.position.set(evacX,95,evacZ);thk.rotation.y=Math.PI;scene.add(thk);
+ addShake(.15);sfxRumble();
+ showMsg('«ГРОМОВОЙ ЯСТРЕБ» НА ПОДХОДЕ!');
+ effects.push({update(dt){
+  if(!thk)return false;
+  if(!thkLand){thk.position.y=Math.max(2.3,thk.position.y-9.5*dt);
+   if(Math.random()<.4)spawnP(new THREE.Vector3(thk.position.x+rnd(-8,8),.3,thk.position.z+rnd(-8,8)),1,0x8a7a60,2,.3,1);
+   if(thk.position.y<=2.3){thkLand=true;addShake(.5);sfxExpl();
+    spawnP(new THREE.Vector3(thk.position.x,.4,thk.position.z),30,0xa89468,7,.4,3);
+    say('varok','«Громовой Ястреб» совершил посадку! Бегом на борт, брат — уходим до новой волны!')}
+   return true}
+  thk.position.y=2.3+Math.sin(state.time*2)*.05;return true}})}
+function sfxRumble(){if(!AC)return;noise(2.6,.5,'lowpass',140,0,1);tone(60,38,2.4,.45,'sawtooth');noise(2.2,.3,'bandpass',300,0,3)}
+function sfxAlarm(){tone(880,880,.16,.2,'square');tone(660,660,.16,.2,'square',.2);tone(880,880,.16,.2,'square',.4)}
+function resetGates(){for(const g of gates){g.open=false;if(g.wall){g.wall.visible=true;g.wall.material.opacity=.22}g.li.intensity=.8}}
+function startNGPlus(){
+ state.ng=(state.ng||0)+1;
+ enemies.splice(0,enemies.length);
+ for(const pk of pickups)if(pk.g)scene.remove(pk.g);
+ pickups.length=0;
+ resetGates();
+ evacOn=false;evacT=0;thkLand=false;thk=null;
+ if(evacBeacon){scene.remove(evacBeacon.g);evacBeacon=null}
+ $('bossbar').style.display='none';
+ player.hp=player.maxHp;player.armor=armorMaxEff();player.stamina=player.stamMax;
+ $('screens').style.display='none';$('winS').style.display='none';$('ngBtn').style.display='none';
+ state.mode='play';
+ say('varok','НОВАЯ ВОЙНА, брат! Вармилл вновь в руках предателей — на этот раз они сильнее. Вся броня, навыки и реквизиция при тебе.');
+ startChapter(0);
+ updateHud();saveGame();tryLock()}
 function completeChapter(){
  openGate(chapter.gate);gainReq(3);saveGame();
  if(chIdx>=CH.length-1){victory();return}
@@ -1687,9 +1910,11 @@ function completeChapter(){
 function victory(){
  state.mode='win';
  document.exitPointerLock&&document.exitPointerLock();
- $('winTxt').innerHTML='Цитадель Хаоса взята. Чемпион пал от твоего клинка.<br><br>Убито врагов: '+state.kills+'<br>Казней совершено: '+state.execCount+'<br>Броня: '+TIER_NAME[Math.max(pieces.chest,pieces.pauldrons)]+'<br><br>Вармилл будет перековён. Империум вечен.';
+ const mins=Math.floor(state.time/60),secs=Math.floor(state.time%60);
+ $('winTxt').innerHTML='«Громовой Ястреб» покинул Вармилл. Планета-кузница возвращена Императору.<br><br>Убито врагов: '+state.kills+'<br>Казней совершено: '+state.execCount+'<br>Реквизиция: '+state.req+'<br>Броня: '+TIER_NAME[Math.max(pieces.chest,pieces.pauldrons)]+'<br>Время операции: '+mins+' мин '+secs+' с'+(state.ng?'<br>Война №'+(state.ng+1):'')+'<br><br>Империум вечен. Впереди — новые миры.';
  $('screens').style.display='flex';$('winS').style.display='block';
- vox('varok','Так держать, Астартес. Мир-кузница возвращён Императору. Возвращайся на баржу — впереди новая война.')}
+ $('ngBtn').style.display='inline-block';
+ vox('varok','Миссия завершена, Астартес. Капеллан занесёт твои деяния в анналы. Готовься к новой войне — враги станут сильнее, но и ты стал сильнее.')}
 function onEnemyKilled(e){
  if(e.T.boss){gainReq(6);player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25);
   showMsg('РЕЛИКВИЯ: +25 к макс. здоровью, +6 Реквизиции');saveGame()}
@@ -1710,7 +1935,8 @@ function updateObjective(){
  if(!stage){$('objT').textContent='—';$('objP').textContent='';return}
  $('objT').textContent=chapter.name;
  let t=stage.text.replace('%p',stage.progress||0).replace('%n',stage.need||0);
- $('objP').textContent=t;}
+ $('objP').textContent=t;
+ updateJournal();}
 function updateStageLogic(dt){
  if(!stage)return;
  if(stage.type==='hold'){
@@ -1837,6 +2063,7 @@ addEventListener('mousedown',e=>{
  if(state.mode!=='play'||state.menuOpen)return;
  if(e.button===2)e.preventDefault();
  if(!locked&&!plBroken){tryLock();return}
+ if(dlgOpen){nextDlg();return}
  if(e.button===0){firing=true;tryFire()}
  if(e.button===2)meleeAttack();
  if(plBroken){dragBtn=e.button;lastMX=e.clientX;lastMY=e.clientY}});
@@ -1848,13 +2075,16 @@ addEventListener('keydown',e=>{
  keys[e.code]=true;
  if(e.code.indexOf('Arrow')===0)e.preventDefault();
  if(state.mode!=='play'||state.menuOpen)return;
+ if(dlgOpen){
+  if(e.code==='Space'||e.code==='KeyE'||e.code==='Enter'){nextDlg();if(e.code==='Space')e.preventDefault();return}
+  if(e.code==='Escape'){skipDlg();return}}
  if(e.code==='KeyI'){toggleMenu();return}
  if(e.code==='KeyV'){toggleCam();return}
  if(e.code==='KeyR'){tryRage();return}
  if(e.code==='KeyQ'){startReload();return}
  if(e.code==='KeyG'){throwGrenade();return}
  if(e.code==='KeyF')meleeAttack();
- if(e.code==='KeyE'){const t=findExecTarget();if(t)startExec(t);else if(nearArsenal())toggleMenu(true)}
+ if(e.code==='KeyE'){if(evacNear){activateEvac();return}const t=findExecTarget();if(t)startExec(t);else if(nearArsenal())toggleMenu(true)}
  if(e.code==='ControlLeft'||e.code==='ControlRight'){doDash();e.preventDefault()}
  if(e.code==='Digit1')selectWeapon(player.slot1);
  if(e.code==='Digit2')selectWeapon('heavybolter');
@@ -1903,19 +2133,21 @@ function loop(){
   updatePickups(wdt);
   updateParts(wdt);
   updateStageLogic(dt);
+  if(evacOn||(stage&&stage.type==='evac'))updateEvac(dt);
   const zn=curZone();
   if(zn){const zi=ZONES.indexOf(zn);
    if(zi>chIdx){player.pos.copy(lastSafe);player.vel.set(0,0,0);
     showMsg('Сектор запечатан силовым полем — завершите задачи текущей главы')}
    else lastSafe.set(player.pos.x,0,player.pos.z)}
   if(firing){const w=WEAPONS[player.wep];if(w&&w.auto)tryFire()}
-  hudT-=dt;if(hudT<=0){hudT=.12;updateHud();updateCompass();updateRadar()}
+  hudT-=dt;if(hudT<=0){hudT=.12;updateHud();updateCompass();updateRadar();updateJournal();updateMinimap()}
   const et=findExecTarget();
   $('execTip').style.display=et?'block':'none';
   if(sk('t4')&&state.time-lastHurt>6){const am=armorMaxEff();if(am>0&&player.armor<am)player.armor=Math.min(am,player.armor+dt*2.5*sk('t4'))}
   const na=nearArsenal();
-  $('interact').style.display=na?'block':'none';
+  $('interact').style.display=(na||evacNear)?'block':'none';
   if(na)$('interact').textContent='[E] — АРСЕНАЛ: модификация оружия и расцветка брони';
+  else if(evacNear)$('interact').textContent=evacNear;
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
   if(subT>0){subT-=dt;if(subT<=0&&voxT<=0)$('subs').style.display='none'}
  }else{
@@ -1951,6 +2183,7 @@ function init(){
   vox('mora','Помни: оглушённого врага можно казнить [E] — казнь восстанавливает силовую броню. Бей в упор, не отсиживайся.');
   tryLock();};
  $('respBtn').onclick=()=>respawn();
+ $('ngBtn').onclick=()=>startNGPlus();
  const sv=loadGame();
  if(sv&&sv.ch>0&&sv.ch<CH.length){
   const cb=document.createElement('button');cb.className='go';cb.style.marginLeft='12px';
