@@ -56,6 +56,20 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 .eqbtn.on{border-color:#d9b64a;color:#ffe9a8}
 .eqbtn.no{opacity:.42;cursor:not-allowed}
 .eqbtn .tag{float:right;color:#8fa}
+#bossbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(560px,70vw);z-index:9;display:none;text-align:center}
+#bossbar .bn{font-size:13px;letter-spacing:3px;color:#ff6a5a;text-shadow:0 0 8px #400}
+#bossbar .bt{height:12px;border:1px solid #6a2018;background:rgba(20,4,4,.7);margin-top:3px}
+#bossbar .bf{height:100%;width:100%;background:linear-gradient(90deg,#a01515,#ff5030);transition:width .15s}
+#rage{position:fixed;inset:0;z-index:8;pointer-events:none;display:none;box-shadow:inset 0 0 190px 60px rgba(160,20,10,.45)}
+#interact{position:fixed;bottom:22%;left:50%;transform:translateX(-50%);z-index:9;display:none;color:#ffd76a;font-size:14px;letter-spacing:2px;background:rgba(10,10,12,.7);border:1px solid #4a4130;padding:6px 14px}
+#reqhud{color:#d9b64a;font-size:12px;margin-top:6px}
+.eqcard h3 small{display:block;font-size:10px;color:#8d8672;letter-spacing:1px;margin-top:2px}
+.skbtn{display:block;width:100%;text-align:left;margin:4px 0;padding:5px 8px;background:rgba(30,28,22,.6);border:1px solid #4a4130;color:#d5cdb8;cursor:pointer;font-size:12px}
+.skbtn:hover{border-color:#d9b64a}
+.skbtn.on{border-color:#7aa050;background:rgba(50,60,30,.4)}
+.skbtn.max{border-color:#d9b64a;color:#ffd76a}
+.skbtn.no{opacity:.45;cursor:default}
+.skbtn .lvl{float:right;color:#d9b64a}
 #eqstats{margin-top:14px;font-size:13px;color:#b8ab7d;line-height:1.6;border-top:1px solid #3a352c;padding-top:10px}
 .setrow{margin:4px 0}
 #screens{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#14100a 0%,#050403 70%)}
@@ -92,14 +106,22 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div class="hud" id="heats"></div>
 <div id="ch" class="hud"></div><div id="hitmk" class="hud"></div><div id="killmk" class="hud">†</div>
 <div class="hud" id="execTip">[E] — КАЗНЬ</div>
+<div id="bossbar"><div class="bn" id="bossName"></div><div class="bt"><div class="bf" id="bossFill"></div></div></div>
+<div id="rage"></div>
+<div id="interact"></div>
 <div class="hud" id="msg"></div>
-<div class="hud" id="hint">WASD — движение · SHIFT — бег · SPACE — прыжок · CTRL — рывок<br>ЛКМ — огонь · ПКМ/F — удар мечом · R — перезарядка · E — казнь · TAB/I — экипировка</div>
+<div class="hud" id="hint">WASD — движение · SHIFT — бег · SPACE — прыжок · CTRL — рывок<br>ЛКМ — огонь · ПКМ/F — удар · R — перезарядка/Ярость · E — казнь/арсенал · TAB — меню</div>
 <div id="eqmenu"><div class="inner">
-  <h2>ЭКИПИРОВКА</h2><div class="sub">Снаряжение Астартес — надевайте и снимайте компоненты силовой брони. Вся броня влияет на скорость, защиту и шаги.</div>
+  <h2>ЭКИПИРОВКА</h2><div class="sub">Снаряжение, Арсенал и Навыки Астартес. Реквизиция гарантируется за убийства, казни и задачи.</div>
   <div class="eqgrid">
     <div class="eqcard"><h3>КОМПОНЕНТЫ</h3><div id="pieceBtns"></div></div>
     <div class="eqcard"><h3>КОМПЛЕКТЫ</h3><div id="setBtns"></div></div>
     <div class="eqcard"><h3>АРСЕНАЛ</h3><div id="wepBtns"></div></div>
+  </div>
+  <div class="eqgrid">
+    <div class="eqcard" style="grid-column:1/-1"><h3>АРСЕНАЛ И НАВЫКИ <small>Три ветви: Штурмовик · Опустошитель · Тактический десант. Очки Реквизиции за убийства, казни и боссов</small></h3><div id="skillBtns"></div></div>
+    <div class="eqcard"><h3>ЦЕХ КРАСК БРОНИ</h3><div id="colBtns"></div></div>
+    <div class="eqcard"><h3>МОДИФИКАЦИЯ ОРУЖИЯ</h3><div id="upBtns"></div></div>
   </div>
   <div id="eqstats"></div>
   <div style="margin-top:14px;font-size:12px;color:#8d8672">TAB / I / ESC — закрыть · Шлем включает тактический визор: радар и индикацию врагов</div>
@@ -578,8 +600,8 @@ function refreshWeaponModels(){
 function giveWeapon(id){
  if(player.ownedW[id])return;
  player.ownedW[id]=true;
- if(id==='boltpistol'){player.slot1='boltpistol';player.mag.boltpistol=WEAPONS.boltpistol.mag;player.res.boltpistol=WEAPONS.boltpistol.res;player.wep='boltpistol'}
- else{player.mag[id]=WEAPONS[id].mag;player.res[id]=WEAPONS[id].res;player.wep=id}
+ if(id==='boltpistol'){player.slot1='boltpistol';player.mag.boltpistol=magCap('boltpistol');player.res.boltpistol=WEAPONS.boltpistol.res;player.wep='boltpistol'}
+ else{player.mag[id]=magCap(id);player.res[id]=WEAPONS[id].res;player.wep=id}
  if(id==='chainsword')player.melee='chainsword';
  refreshWeaponModels();sfxPick();
  showMsg('Получено оружие: '+WEAPONS[id].name);
@@ -594,12 +616,12 @@ function switchSlot(n){
 function startReload(){
  const w=WEAPONS[player.wep];if(!w||w.type!=='gun')return;
  if(player.reloadT>0)return;
- if(player.mag[player.wep]>=w.mag)return;
+ if(player.mag[player.wep]>=magCap(player.wep))return;
  if(player.res[player.wep]<=0){showMsg('Нет боеприпасов — ищите ящики');return}
- player.reloadT=w.reload;sfxReload()}
+ player.reloadT=w.reload*(1-.3*sk('t2'));sfxReload()}
 function finishReload(){
  const w=WEAPONS[player.wep];if(!w)return;
- const need=w.mag-player.mag[player.wep],take=Math.min(need,player.res[player.wep]);
+ const need=magCap(player.wep)-player.mag[player.wep],take=Math.min(need,player.res[player.wep]);
  player.mag[player.wep]+=take;player.res[player.wep]-=take;updateHud()}
 function tryFire(){
  if(state.mode!=='play'||state.paused||state.menuOpen||player.execT>0)return;
@@ -610,7 +632,7 @@ function tryFire(){
  if(w.proj){firePlasma();return}
  if(player.mag[player.wep]<=0){startReload();return}
  fireCd=w.rate;player.mag[player.wep]--;
- sfxShot(w.heavy);
+ sfxShot(w.heavy);alertNoise(30);
  muzzleLight.intensity=w.heavy?3.2:2.2;muzzleT=.05;
  player.recKick=Math.min(1.2,player.recKick+w.rec);
  player.pitchKick+=w.rec*.35;
@@ -633,8 +655,14 @@ function hitscan(w){
   const perp2=toC.lengthSq()-proj*proj;
   if(perp2<(o.r+0.4)*(o.r+0.4)&&proj<bestD){bestD=proj;best=null;obj=o}}
  tracer(org,org.clone().add(dir.clone().multiplyScalar(Math.min(bestD,120))));
- if(best){const dmg=player.dashBoost>0?w.dmg*1.3:w.dmg;
+ if(best){let dmg=wDmg(w.dmg,player.wep);
+  if(player.dashBoost>0)dmg*=1.3;
+  if(best.T.armored&&sk('d3'))dmg*=1+.25*sk('d3');
   damageEnemy(best,dmg,false,dir);spawnP(org.clone().add(dir.clone().multiplyScalar(bestD)),6,0xffcc66,4,.14,2);
+  if(sk('d4')){const ip=best.g.position.clone().setY(1);
+   spawnP(ip,10,0xffa030,5,.2,3);
+   for(const e2 of enemies){if(e2.dead||e2===best)continue;
+    if(vlen(e2.g.position.x-ip.x,e2.g.position.z-ip.z)<3)damageEnemy(e2,dmg*.4,false,dir)}}
   hitMark();player.dashBoost=0;}
  else if(obj){hitObject(obj,w.dmg,dir)}
  else spawnP(org.clone().add(dir.clone().multiplyScalar(30)),3,0x888888,2,.1,0);}
@@ -643,7 +671,7 @@ function firePlasma(){
  if(overheatT>0)return;
  if(heat>=100){overheatT=2.4;sfxOverheat();showSub('ПЛАЗМЕННЫЙ РЕАКТОР ПЕРЕГРЕТ');return}
  if(player.mag.plasma<=0){startReload();return}
- fireCd=w.rate;player.mag.plasma--;heat=Math.min(100,heat+w.heat);
+ fireCd=w.rate;player.mag.plasma--;heat=Math.min(100,heat+w.heat*(1-.3*sk('d2')));alertNoise(28);
  sfxPlasma();muzzleLight.intensity=2.6;muzzleLight.color.setHex(0x40a0ff);muzzleT=.06;
  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
  const org=camera.position.clone().add(dir.clone().multiplyScalar(.8));
@@ -672,7 +700,9 @@ function meleeHit(w,isHam,dir){
   const facing=Math.abs(angDiff(player.yaw+Math.PI,ey))<w.arc*.5;
   if(d<w.range&&facing){
    hitAny=true;
-   const dmg=w.dmg*boost;
+   const wid=isHam?'hammer':(player.melee||'knife');
+   let dmg=wDmg(w.dmg,wid)*(1+.25*sk('a1'))*boost;
+   if(e.T.armored&&sk('d3'))dmg*=1+.25*sk('d3');
    damageEnemy(e,dmg,true,dir);
    e.stagger=Math.min(100,(e.stagger||0)+w.stg);
    e.g.position.x+=dir.x*.25;e.g.position.z+=dir.z*.25;
@@ -723,7 +753,8 @@ function finishExec(){
  spawnP(e.g.position.clone().setY(1.2),10,0xff4422,5,.2,3);
  sfxBlood();
  const S=armorStats();
- if(S.armorMax>0)player.armor=Math.min(S.armorMax,player.armor+S.armorMax*.28);
+ gainReq(1);
+ const am=armorMaxEff();if(am>0)player.armor=Math.min(am,player.armor+am*.28*(1+.5*sk('a3')));
  player.hp=Math.min(player.maxHp,player.hp+16);
  state.execCount++;
  showSub('КАЗНЬ — броня восстановлена');
@@ -734,7 +765,7 @@ function updateWeaponPose(dt,S,sway,il){
  if(muzzleT>0){muzzleT-=dt;if(muzzleT<=0)muzzleLight.intensity=0}
  if(comboT>0){comboT-=dt;if(comboT<=0)comboN=0}
  if(overheatT>0){overheatT-=dt;heat=Math.max(0,heat-dt*30)}
- else heat=Math.max(0,heat-dt*17);
+ else heat=Math.max(0,heat-dt*17*(1+.5*sk('d2')));
  const plasma=gunModels.plasma;
  if(plasma&&plasma.visible&&plasma.userData.coil)plasma.userData.coil.material.color.setHSL(.58,1,.35+heat/100*.35);
  const cs=meleeModels.chainsword;
@@ -763,7 +794,15 @@ const ETYPES={
  hound:{name:'Демонический пёс',hp:60,speed:6.5,dmg:12,rng:2.0,mar:2.0,cd:1.2,hitY:.7,hitR:.6,xp:1,bar:.7,melee:true,col:0x701818},
  raptor:{name:'Раптор Хаоса',hp:95,speed:5.2,dmg:16,rng:2.2,mar:2.2,cd:1.1,hitY:1.2,hitR:.7,xp:2,bar:1.3,melee:true,col:0x3a1a4a},
  marine:{name:'Десантник Хаоса',hp:170,speed:3.0,dmg:9,rng:22,mar:2.8,cd:2.0,hitY:1.3,hitR:.8,xp:2,bar:1.5,melee:false,col:0x2a2a30},
- champion:{name:'Чемпион Хаоса',hp:750,speed:3.6,dmg:26,rng:3.0,mar:3.0,cd:1.6,hitY:1.8,hitR:1.2,xp:5,bar:2.1,melee:true,boss:true,col:0x4a1020}};
+ champion:{name:'Чемпион Хаоса',hp:750,speed:3.6,dmg:26,rng:3.0,mar:3.0,cd:1.6,hitY:1.8,hitR:1.2,xp:5,bar:2.1,melee:true,boss:true,col:0x4a1020},
+ gretchin:{name:'Гретчин',hp:26,speed:5.8,dmg:5,rng:1.5,mar:1.5,cd:.8,hitY:.7,hitR:.45,xp:1,bar:.7,melee:true,col:0x4a3a10},
+ orkboy:{name:'Орк-рубака',hp:140,speed:4.5,dmg:18,rng:2.2,mar:2.2,cd:1.3,hitY:1.2,hitR:.75,xp:2,bar:1.3,melee:true,col:0x2a4a1a},
+ lootas:{name:'Орк-лута',hp:95,speed:3.2,dmg:8,rng:20,mar:2.2,cd:1.8,hitY:1.15,hitR:.65,xp:2,bar:1.2,melee:false,col:0x3a4a1a},
+ possessed:{name:'Порождение Варпа',hp:120,speed:6.2,dmg:15,rng:2.0,mar:2.0,cd:1.0,hitY:1.1,hitR:.7,xp:2,bar:1.2,melee:true,leap:true,col:0x5a1a5a},
+ obliterator:{name:'Облитератор',hp:420,speed:2.0,dmg:22,rng:24,mar:3.2,cd:2.6,hitY:1.7,hitR:1.1,xp:4,bar:1.9,melee:false,burst:3,armored:true,col:0x3a2a3a},
+ warboss:{name:'ВОЖДЬ ГРОЗЗГАР — МЕГАБРОНЯ',hp:950,speed:3.8,dmg:30,rng:3.2,mar:3.2,cd:1.5,hitY:1.9,hitR:1.25,xp:8,bar:2.3,melee:true,boss:true,armored:true,col:0x2a3a1a},
+ sorcerer:{name:'КОЛДУН МАЛИКХАР',hp:820,speed:3.4,dmg:14,rng:26,mar:2.6,cd:1.7,hitY:1.6,hitR:.9,xp:8,bar:2.1,melee:false,boss:true,col:0x2a1a4a},
+ daemonprince:{name:'ДЕМОН-ПРИНЦ КАЛВАНКАРА',hp:1250,speed:4.0,dmg:30,rng:3.4,mar:3.4,cd:1.5,hitY:2.2,hitR:1.4,xp:10,bar:2.6,melee:true,boss:true,armored:true,col:0x4a1020}};
 function mkBar(){
  const[c,x]=cnv(64);const t=new THREE.CanvasTexture(c);
  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
@@ -819,6 +858,89 @@ function mkEnemyMesh(type){
   const pack=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.26),armorM);pack.position.set(0,1.4,-.36);g.add(pack);
   for(let s=-1;s<=1;s+=2){const leg=new THREE.Mesh(new THREE.BoxGeometry(.22,1.0,.22),MAT.dark);leg.position.set(.22*s,.5,0);g.add(leg)}
   const trim=new THREE.Mesh(new THREE.BoxGeometry(.82,.08,.52),trimM);trim.position.y=.9;g.add(trim);
+ }else if(type==='gretchin'){
+  const body=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,6),new THREE.MeshStandardMaterial({color:0x4a3a10,roughness:.9}));body.position.y=.5;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.16,7,5),new THREE.MeshStandardMaterial({color:0x5a6a20,roughness:.9}));head.position.y=1.05;g.add(head);
+  const eye1=new THREE.Mesh(new THREE.SphereGeometry(.04,5,4),MAT.eye);eye1.position.set(.06,1.07,.13);g.add(eye1);
+  const eye2=eye1.clone();eye2.position.x=-.06;g.add(eye2);
+  const knife=new THREE.Mesh(new THREE.BoxGeometry(.04,.3,.12),new THREE.MeshStandardMaterial({color:0x777777,roughness:.4,metalness:.7}));knife.position.set(.2,.7,.2);g.add(knife);
+  for(let s2=-1;s2<=1;s2+=2){const leg=new THREE.Mesh(new THREE.BoxGeometry(.08,.35,.08),MAT.dark);leg.position.set(.1*s2,.15,0);g.add(leg)}
+ }else if(type==='orkboy'){
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.72,.85,.45),armorM);body.position.y=1.05;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.34,.3,.36),new THREE.MeshStandardMaterial({color:0x4a6a1a,roughness:.85}));head.position.y=1.62;g.add(head);
+  const jaw=new THREE.Mesh(new THREE.BoxGeometry(.3,.08,.1),MAT.bone);jaw.position.set(0,1.52,.16);g.add(jaw);
+  const eye1=new THREE.Mesh(new THREE.SphereGeometry(.045,5,4),MAT.eye);eye1.position.set(.09,1.66,.18);g.add(eye1);
+  const eye2=eye1.clone();eye2.position.x=-.09;g.add(eye2);
+  for(let s2=-1;s2<=1;s2+=2){const pd=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,.4),new THREE.MeshStandardMaterial({color:0x5a4a20,roughness:.6,metalness:.5}));pd.position.set(.45*s2,1.4,0);pd.rotation.z=.3*s2;g.add(pd)}
+  const cleaver=new THREE.Mesh(new THREE.BoxGeometry(.08,.5,.7),new THREE.MeshStandardMaterial({color:0x555a50,roughness:.4,metalness:.8}));cleaver.position.set(.5,1.0,.3);cleaver.rotation.x=.3;g.add(cleaver);
+  for(let s2=-1;s2<=1;s2+=2){const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.62,.2),MAT.dark);leg.position.set(.2*s2,.32,0);g.add(leg)}
+ }else if(type==='lootas'){
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.6,.75,.4),armorM);body.position.y=1.0;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.3,.28,.32),new THREE.MeshStandardMaterial({color:0x4a6a1a,roughness:.85}));head.position.y=1.5;g.add(head);
+  const goggles=new THREE.Mesh(new THREE.BoxGeometry(.26,.06,.06),MAT.glowR);goggles.position.set(0,1.54,.16);g.add(goggles);
+  const shoota=new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.95),MAT.dark);shoota.position.set(.28,1.15,.4);g.add(shoota);
+  const ammo=new THREE.Mesh(new THREE.BoxGeometry(.12,.14,.14),MAT.brass);ammo.position.set(.28,1.05,.15);g.add(ammo);
+  for(let s2=-1;s2<=1;s2+=2){const leg=new THREE.Mesh(new THREE.BoxGeometry(.17,.62,.17),MAT.dark);leg.position.set(.17*s2,.32,0);g.add(leg)}
+ }else if(type==='possessed'){
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),new THREE.MeshStandardMaterial({color:0x5a1a5a,roughness:.6,emissive:0x2a0a2a}));body.position.y=1.0;body.scale.y=1.5;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.ConeGeometry(.2,.55,6),new THREE.MeshStandardMaterial({color:0x3a0c3a,roughness:.6,emissive:0x300a30}));head.position.y=1.75;g.add(head);
+  const eye1=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),new THREE.MeshBasicMaterial({color:0xc040ff}));eye1.position.set(.08,1.68,.16);g.add(eye1);
+  const eye2=eye1.clone();eye2.position.x=-.08;g.add(eye2);
+  for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.06,.3,4),MAT.bone);spike.position.set(rnd(-.3,.3),1.5,-.35+rnd(-.1,.1));spike.rotation.x=rnd(-.6,-.2);g.add(spike)}
+  for(let s2=-1;s2<=1;s2+=2){const claw=new THREE.Mesh(new THREE.ConeGeometry(.06,.5,5),MAT.bone);claw.position.set(.35*s2,1.1,.25);claw.rotation.x=1.8;g.add(claw)}
+ }else if(type==='obliterator'){
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.4,.8),armorM);body.position.y=1.5;body.castShadow=true;g.add(body);
+  const flesh=new THREE.Mesh(new THREE.SphereGeometry(.5,8,6),new THREE.MeshStandardMaterial({color:0x6a1a1a,roughness:.8,emissive:0x200505}));flesh.position.set(.2,1.2,.42);flesh.scale.set(1,.7,.5);g.add(flesh);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.4,.36,.4),new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.5}));head.position.y=2.45;g.add(head);
+  const eye1=new THREE.Mesh(new THREE.BoxGeometry(.09,.05,.02),MAT.eye);eye1.position.set(.11,2.47,.21);g.add(eye1);
+  const eye2=eye1.clone();eye2.position.x=-.11;g.add(eye2);
+  const cannon=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,1.1,8),MAT.dark);cannon.rotation.x=Math.PI/2;cannon.position.set(-.6,1.7,.45);g.add(cannon);
+  const muzz=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.1,8),MAT.glowR);muzz.rotation.x=Math.PI/2;muzz.position.set(-.6,1.7,1.0);g.add(muzz);
+  for(let i=0;i<4;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.42,4),MAT.bone);spike.position.set(rnd(-.4,.4),2.2+i*.06,-.45);g.add(spike)}
+  for(let s2=-1;s2<=1;s2+=2){const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,1.0,.3),MAT.dark);leg.position.set(.3*s2,.5,0);g.add(leg)}
+ }else if(type==='warboss'){
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.6,.95),armorM);body.position.y=2.1;body.castShadow=true;g.add(body);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(1.54,.12,.99),trimM);plate.position.y=1.4;g.add(plate);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.55,.5,.55),new THREE.MeshStandardMaterial({color:0x4a6a1a,roughness:.85}));head.position.y=3.2;g.add(head);
+  const jaw=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.14),MAT.bone);jaw.position.set(0,3.06,.24);g.add(jaw);
+  const eye1=new THREE.Mesh(new THREE.SphereGeometry(.06,5,4),MAT.eye);eye1.position.set(.15,3.26,.28);g.add(eye1);
+  const eye2=eye1.clone();eye2.position.x=-.15;g.add(eye2);
+  for(let s2=-1;s2<=1;s2+=2){const pd=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,.8),new THREE.MeshStandardMaterial({color:0x5a4a20,roughness:.55,metalness:.6}));pd.position.set(.95*s2,2.75,0);pd.rotation.z=.3*s2;pd.castShadow=true;g.add(pd)}
+  const pspike=new THREE.Mesh(new THREE.ConeGeometry(.12,.7,5),MAT.bone);pspike.position.set(.95,3.3,0);g.add(pspike);
+  const powerklaw=new THREE.Group();
+  const kh=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,1.0,6),MAT.dark);powerklaw.add(kh);
+  const kf=new THREE.Mesh(new THREE.BoxGeometry(.3,.7,.35),new THREE.MeshStandardMaterial({color:0x555a50,roughness:.35,metalness:.85}));kf.position.set(.1,.55,0);powerklaw.add(kf);
+  const kg=new THREE.Mesh(new THREE.BoxGeometry(.31,.1,.36),MAT.glowR);kg.position.set(.1,.3,0);powerklaw.add(kg);
+  powerklaw.position.set(1.2,2.2,.2);powerklaw.rotation.x=.4;g.add(powerklaw);
+  const eng=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.5,8),new THREE.MeshStandardMaterial({color:0x2a2a30,roughness:.4,metalness:.7}));eng.position.set(0,2.6,-.6);g.add(eng);
+  const chim=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.8,6),MAT.dark);chim.position.set(.4,3.0,-.55);g.add(chim);
+  for(let s2=-1;s2<=1;s2+=2){const leg=new THREE.Mesh(new THREE.BoxGeometry(.42,1.5,.42),MAT.dark);leg.position.set(.42*s2,.78,0);g.add(leg)}
+ }else if(type==='sorcerer'){
+  const robe=new THREE.Mesh(new THREE.ConeGeometry(.55,2.2,8),new THREE.MeshStandardMaterial({color:0x2a1a4a,roughness:.85,emissive:0x120626}));robe.position.y=1.1;robe.castShadow=true;g.add(robe);
+  const hood=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),new THREE.MeshStandardMaterial({color:0x1a0e30,roughness:.85}));hood.position.y=2.35;g.add(hood);
+  const eye1=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),new THREE.MeshBasicMaterial({color:0x9040ff}));eye1.position.set(.08,2.3,.22);g.add(eye1);
+  const eye2=eye1.clone();eye2.position.x=-.08;g.add(eye2);
+  const staff=new THREE.Group();
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,2.2,6),MAT.dark);staff.add(sh);
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:0x9040ff}));orb.position.y=1.15;staff.add(orb);
+  const sl=new THREE.PointLight(0x9040ff,.8,6);sl.position.y=1.15;staff.add(sl);
+  staff.position.set(.55,1.3,.1);staff.rotation.z=-.15;g.add(staff);
+  const aura=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshBasicMaterial({color:0x9040ff,transparent:true,opacity:.07,blending:THREE.AdditiveBlending}));aura.position.y=1.4;g.add(aura);
+  g.userData.orb=orb;
+ }else if(type==='daemonprince'){
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.7,.9),new THREE.MeshStandardMaterial({color:0x4a1020,roughness:.45,metalness:.5,emissive:0x2a0810}));body.position.y=2.6;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.6,.55,.6),new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.5}));head.position.y=3.85;g.add(head);
+  const horn1=new THREE.Mesh(new THREE.ConeGeometry(.14,.95,5),MAT.bone);horn1.position.set(.3,4.35,0);horn1.rotation.z=-.55;g.add(horn1);
+  const horn2=horn1.clone();horn2.position.x=-.3;horn2.rotation.z=.55;g.add(horn2);
+  const eye1=new THREE.Mesh(new THREE.BoxGeometry(.13,.06,.02),new THREE.MeshBasicMaterial({color:0xff3018}));eye1.position.set(.16,3.9,.31);g.add(eye1);
+  const eye2=eye1.clone();eye2.position.x=-.16;g.add(eye2);
+  for(let s2=-1;s2<=1;s2+=2){const wing=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,1.5),new THREE.MeshStandardMaterial({color:0x2a0a12,roughness:.7}));wing.position.set(1.0*s2,3.2,-.5);wing.rotation.z=.5*s2;wing.rotation.y=.4*s2;g.add(wing)}
+  const sword=new THREE.Group();
+  const sh=new THREE.Mesh(new THREE.BoxGeometry(.14,2.4,.5),new THREE.MeshStandardMaterial({color:0x555a50,roughness:.3,metalness:.9,emissive:0x301010}));sword.add(sh);
+  const sg=new THREE.Mesh(new THREE.BoxGeometry(.15,.08,.51),new THREE.MeshBasicMaterial({color:0xff4020}));sg.position.y=.7;sword.add(sg);
+  sword.position.set(1.25,2.7,.3);sword.rotation.x=.35;g.add(sword);
+  const talon=new THREE.Mesh(new THREE.ConeGeometry(.1,.7,5),MAT.bone);talon.position.set(-.9,2.4,.3);talon.rotation.x=2.2;g.add(talon);
+  for(let s2=-1;s2<=1;s2+=2){const hoof=new THREE.Mesh(new THREE.BoxGeometry(.4,.9,.4),MAT.dark);hoof.position.set(.4*s2,.45,0);hoof.rotation.x=-.2;g.add(hoof)}
  }else{
   const body=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.5,.8),new THREE.MeshStandardMaterial({color:0x3a1420,roughness:.5,metalness:.5}));body.position.y=2.1;body.castShadow=true;g.add(body);
   const head=new THREE.Mesh(new THREE.BoxGeometry(.5,.44,.5),new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.5}));head.position.y=3.1;g.add(head);
@@ -845,6 +967,8 @@ function spawnEnemy(type,x,z,home){
   home:{x,z},wanderT:0,wx:x,wz:z,dead:false,hitY:T.hitY,hitR:T.hitR,barC:bar,
   phase:1,leapT:0,flash:0,thinkT:rnd(0,1)};
  drawBar(e);enemies.push(e);return e}
+function alertNoise(rad){for(const e of enemies){if(e.dead||(e.state!=='idle'&&e.state!=='return'))continue;
+ if(vlen(e.g.position.x-player.pos.x,e.g.position.z-player.pos.z)<rad)setAggro(e)}}
 function setAggro(e){if(e.state==='idle'||e.state==='return'){e.state='alert';e.alertT=.45;
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:alertTex,depthTest:false,transparent:true}));
  s.scale.set(.5,.5,1);s.position.y=e.T.bar+.9;e.g.add(s);e.alertSpr=s}}
@@ -856,14 +980,13 @@ function damageEnemy(e,dmg,isMelee,dir){
  drawBar(e);
  if(e.hp<=0)killEnemy(e);}
 function killEnemy(e){
- if(e.dead)return;e.dead=true;state.kills++;
+ if(e.dead)return;e.dead=true;state.kills++;gainReq(e.T.xp||1);
  spawnP(e.g.position.clone().setY(1),18,0xa01515,5,.2,5);
  onEnemyKilled(e);
  scene.remove(e.g);
  if(e.barC){e.barC.t.dispose()}
  const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);
  if(Math.random()<.65)dropPickup(e.g.position.x,e.g.position.z,Math.random()<.7?'ammo':'stim');}
-function onEnemyKilled(e){}
 function enemyShoot(e,dmg,col){
  const org=e.g.position.clone();org.y+=e.hitY+.2;
  const dir=new THREE.Vector3(player.pos.x-org.x,player.pos.y+1.2-org.y,player.pos.z-org.z).normalize();
@@ -900,10 +1023,12 @@ function updateEnemy(e,dt){
     if(shooty&&dist<T.rng*.9&&dist>5){
      e.shootCd-=dt;
      e.g.rotation.y=Math.atan2(dx,dz);
-     if(e.shootCd<=0){e.shootCd=T.cd;enemyShoot(e,T.dmg)}
+     if(e.shootCd<=0){e.shootCd=T.cd;
+      if(T.burst){for(let bi=0;bi<T.burst;bi++)setTimeout(()=>{if(!e.dead&&state.mode==='play')enemyShoot(e,T.dmg,0xff80ff)},bi*130)}
+      else enemyShoot(e,T.dmg,T.boss&&e.type==='sorcerer'?0x9040ff:undefined)}
      if(dist>6){e.g.position.x+=dx/dist*e.speed*.4*dt;e.g.position.z+=dz/dist*e.speed*.4*dt}
     }else{
-     if(e.type==='hound'&&e.leapT<=0&&dist<7&&dist>2.5){e.leapT=2.2;e.leapVX=dx/dist*11;e.leapVZ=dz/dist*11;e.leapT2=.42}
+     if((T.leap||e.type==='hound')&&e.leapT<=0&&dist<7&&dist>2.5){e.leapT=2.2;e.leapVX=dx/dist*11;e.leapVZ=dz/dist*11;e.leapT2=.42}
      if(e.leapT2>0){e.leapT2-=dt;e.g.position.x+=e.leapVX*dt;e.g.position.z+=e.leapVZ*dt;
       e.g.position.y=Math.sin(clamp(1-e.leapT2/.42,0,1)*Math.PI)*1.2}
      else{e.g.position.x+=dx/dist*e.speed*dt;e.g.position.z+=dz/dist*e.speed*dt}
@@ -917,18 +1042,49 @@ function updateEnemy(e,dt){
       e.atkT=T.cd}}
     if(e.atkT>0)e.atkT-=dt;
     if(e.leapT>0)e.leapT-=dt;
-    if(e.type==='champion')updateBoss(e,dt,dist);
+    if(T.boss)updateBoss(e,dt,dist);
    }}}
  if(e.g.position.y>0&&!e.leapT2){e.g.position.y=Math.max(0,e.g.position.y-dt*4)}
  drawBar(e);}
 function updateBoss(e,dt,dist){
- if(e.phase===1&&e.hp<e.maxHp*.66){e.phase=2;e.speed*=1.25;
-  showSub('ЧЕМПИОН ХАОСА В ЯРОСТИ — он зовёт рапторов!');
-  vox('mora','Осторожно: Champion вызывает подкрепление. Чемпион получает силу от кровопролития — руби быстрее!');
-  for(let i=0;i<2;i++)spawnEnemy('raptor',e.g.position.x+rnd(-4,4),e.g.position.z+rnd(-4,4),{x:e.g.position.x,z:e.g.position.z});
+ if(e.type==='sorcerer'){e.tpT=(e.tpT||5)-dt;
+  if(e.tpT<=0&&dist<30){e.tpT=6.5;
+   spawnP(e.g.position.clone().setY(1.4),20,0x9040ff,5,.22,0);
+   const a=player.yaw+Math.PI+rnd(-.5,.5);
+   e.g.position.set(player.pos.x+Math.sin(a)*4,0,player.pos.z+Math.cos(a)*4);
+   spawnP(e.g.position.clone().setY(1.4),20,0x9040ff,5,.22,0);noise(.3,.3,'lowpass',900,200)}}
+ if(e.type==='warboss'){e.slamT=(e.slamT||4)-dt;
+  if(e.slamT<=0&&dist<9){e.slamT=5.5;shakeT=.4;sfxHammer();
+   const ring=new THREE.Mesh(new THREE.RingGeometry(.3,1.2,26),new THREE.MeshBasicMaterial({color:0x80ff50,transparent:true,opacity:.85,side:THREE.DoubleSide}));
+   ring.rotation.x=-Math.PI/2;ring.position.set(e.g.position.x,.15,e.g.position.z);scene.add(ring);
+   const t0=performance.now();
+   effects.push({update(){const k=(performance.now()-t0)/450;ring.scale.setScalar(1+k*7);ring.material.opacity=.85*(1-k);
+    if(k>=1){scene.remove(ring);ring.geometry.dispose();ring.material.dispose();return false}return true}});
+   if(dist<6.5&&player.iframes<=0)damagePlayer(20,(player.pos.x-e.g.position.x)/dist,(player.pos.z-e.g.position.z)/dist)}}
+ if(e.type==='daemonprince'){e.novaT=(e.novaT||5)-dt;
+  if(e.novaT<=0&&dist<14){e.novaT=6;shakeT=.35;sfxExpl();
+   spawnP(e.g.position.clone().setY(2),34,0xff4020,8,.28,3);
+   const ring=new THREE.Mesh(new THREE.RingGeometry(.3,1.2,26),new THREE.MeshBasicMaterial({color:0xff4020,transparent:true,opacity:.9,side:THREE.DoubleSide}));
+   ring.rotation.x=-Math.PI/2;ring.position.set(e.g.position.x,.15,e.g.position.z);scene.add(ring);
+   const t0=performance.now();
+   effects.push({update(){const k=(performance.now()-t0)/600;ring.scale.setScalar(1+k*9);ring.material.opacity=.9*(1-k);
+    if(k>=1){scene.remove(ring);ring.geometry.dispose();ring.material.dispose();return false}return true}});
+   if(dist<8&&player.iframes<=0)damagePlayer(24,(player.pos.x-e.g.position.x)/dist,(player.pos.z-e.g.position.z)/dist)}}
+ const ph2=e.type==='daemonprince'?.6:.66,ph3=e.type==='daemonprince'?.28:.33;
+ if(e.phase===1&&e.hp<e.maxHp*ph2){e.phase=2;e.speed*=1.25;
+  if(e.type==='warboss'){showSub('ГРОЗЗГАР В ЯРОСТИ — «ВААААГГГГЗ!»');
+   vox('varok','Он зовет орчьих бентог! Держись, брат!');spawnEnemy('orkboy',e.g.position.x+5,e.g.position.z+3,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('gretchin',e.g.position.x-5,e.g.position.z-3,{x:e.g.position.x,z:e.g.position.z})}
+  else if(e.type==='sorcerer'){showSub('МАЛИКХАР ПОЛУЧАЕТ СИЛУ ВАРПА');
+   vox('mora','Колдун призывает порождения Варпа! Беги, Астартес!');spawnEnemy('possessed',e.g.position.x+4,e.g.position.z+4,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('possessed',e.g.position.x-4,e.g.position.z-4,{x:e.g.position.x,z:e.g.position.z})}
+  else if(e.type==='daemonprince'){showSub('ДЕМОН-ПРИНЦ РАСПРЕВОДИРУЕТ КРЫЛЬЯ');
+   vox('mora','Призыв демонов! Это последний рубеж — бей его, пока он не окреп!');spawnEnemy('raptor',e.g.position.x+5,e.g.position.z+3,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('raptor',e.g.position.x-5,e.g.position.z-3,{x:e.g.position.x,z:e.g.position.z})}
+  else{showSub('ЧЕМПИОН ХАОСА В ЯРОСТИ — он зовёт рапторов!');
+   vox('mora','Осторожно: Champion вызывает подкрепление. Чемпион получает силу от кровопролития — руби быстрее!');
+   for(let i=0;i<2;i++)spawnEnemy('raptor',e.g.position.x+rnd(-4,4),e.g.position.z+rnd(-4,4),{x:e.g.position.x,z:e.g.position.z})}
   spawnP(e.g.position.clone().setY(2),24,0xff3020,6,.25,2)}
- if(e.phase===2&&e.hp<e.maxHp*.33){e.phase=3;e.speed*=1.2;e.T.cd=1.1;
-  showSub('ЧЕМПИОН ХАОСА ПОСЛЕДНЯЯ ФАЗА — сокрушите его!');
+ if(e.phase===2&&e.hp<e.maxHp*ph3){e.phase=3;e.speed*=1.2;e.T.cd=Math.max(.8,e.T.cd*.7);
+  if(e.type==='daemonprince'){showSub('ДЕМОН-ПРИНЦ: ПОСЛЕДНЯЯ СИЛА ВАРПА!');e.novaT=1}
+  else showSub((e.T.name.split(' — ')[0])+'— ПОСЛЕДНЯЯ ФАЗА — сокрушите его!');
   spawnP(e.g.position.clone().setY(2),30,0xff3020,7,.3,2)}}
 function updateEnemies(dt){
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(!e.dead)updateEnemy(e,dt)}}
@@ -1048,7 +1204,8 @@ function updatePickups(dt){
 function damagePlayer(dmg,kx,kz){
  if(state.mode!=='play'||player.iframes>0||player.execT>0)return;
  const S=armorStats();
- let eff=dmg*(1-S.prot);
+ let eff=dmg*(1-S.prot)*(1-.13*sk('t3'));
+ lastHurt=state.time;
  if(player.armor>0){const abs=Math.min(player.armor,eff*.75);player.armor-=abs;eff-=abs}
  player.hp-=eff;
  player.iframes=.25;player.hurtT=.3;sfxHurt();
@@ -1125,7 +1282,7 @@ function killMark(){const h=$('killmk');h.style.opacity=1;setTimeout(()=>h.style
 function updateHud(){
  $('hpF').style.width=clamp(player.hp/player.maxHp*100,0,100)+'%';
  const S=armorStats();
- $('arF').style.width=S.armorMax>0?clamp(player.armor/S.armorMax*100,0,100)+'%':'0%';
+ const am=armorMaxEff();$('arF').style.width=am>0?clamp(player.armor/am*100,0,100)+'%':'0%';
  $('stF').style.width=clamp(player.stamina/player.stamMax*100,0,100)+'%';
  const w=WEAPONS[player.wep];
  if(w.type==='gun'){
@@ -1161,6 +1318,89 @@ function updateRadar(){
   const a=Math.atan2(dx,-dz)-player.yaw+Math.PI;
   const rxp=75+Math.sin(a)*d/R*66,rzp=75-Math.cos(a)*d/R*66;
   rx.fillStyle='#ffd76a';rx.beginPath();rx.moveTo(rxp,rzp-4);rx.lineTo(rxp+4,rzp+3);rx.lineTo(rxp-4,rzp+3);rx.fill()}}
+/* ================= РЕКВИЗИЦИЯ И НАВЫКИ ================= */
+state.req=0;
+const skills={a1:0,a2:0,a3:0,a4:0,d1:0,d2:0,d3:0,d4:0,t1:0,t2:0,t3:0,t4:0};
+const wlvl={knife:0,laspistol:0,boltpistol:0,chainsword:0,heavybolter:0,plasma:0,hammer:0};
+const SKILLS=[
+ {id:'a1',br:0,name:'Ярость клинка',desc:'+25% урон меча и молота за уровень',max:2,cost:1},
+ {id:'a2',br:0,name:'Рывок десанта',desc:'Рывок дешевле и чаще (прыжковый ранц)',max:2,cost:1},
+ {id:'a3',br:0,name:'Броня за кровь',desc:'+50% восстановления брони за казнь',max:2,cost:1},
+ {id:'a4',br:0,name:'ЯРОСТЬ [R]',desc:'Режим Ярости: замедление времени и двойной урон на 7 с',max:1,cost:2},
+ {id:'d1',br:1,name:'Расширенные магазины',desc:'+15% магазин болтеров за уровень',max:2,cost:1},
+ {id:'d2',br:1,name:'Охлаждение плазмы',desc:'-30% нагрев, +50% охлаждение за уровень',max:2,cost:1},
+ {id:'d3',br:1,name:'Пробитие брони',desc:'+25% урон по бронированным целям за уровень',max:2,cost:1},
+ {id:'d4',br:1,name:'Взрывные боеприпасы',desc:'Попадания взрываются, задевая врагов рядом',max:1,cost:2},
+ {id:'t1',br:2,name:'Керамит-композит',desc:'+20% прочность силового поля за уровень',max:2,cost:1},
+ {id:'t2',br:2,name:'Быстрая перезарядка',desc:'-30% время перезарядки за уровень',max:2,cost:1},
+ {id:'t3',br:2,name:'Удаляющая прочность',desc:'-13% получаемого урона за уровень',max:2,cost:1},
+ {id:'t4',br:2,name:'Нано-ремонт',desc:'Силовое поле медленно восстанавливается вне боя',max:2,cost:1}];
+const BRANCH_NAMES=['ШТУРМОВИК — ближний бой и Ярость','ОПУСТОШИТЕЛь — тяжёлое вооружение','ТАКТИЧЕСКИЙ — броня и выживаемость'];
+function gainReq(n){state.req+=n;updateHud()}
+function sk(id){return skills[id]||0}
+function magCap(id){return Math.round(WEAPONS[id].mag*(1+.15*sk('d1')))}
+function armorMaxEff(){return Math.round(armorStats().armorMax*(1+.2*sk('t1')))}
+function wDmg(base,wid){let d=base*(1+.2*(wlvl[wid]||0));if(rageT>0)d*=2;return d}
+let rageT=0,rageCd=0,lastHurt=-99;
+function tryRage(){
+ if(!sk('a4')){showMsg('Ярость не изучена — ветка Штурмовика (TAB)');return}
+ if(rageT>0||rageCd>0)return;
+ rageT=7;rageCd=37;
+ showSub('ЯРОСТЬ ДРЕВНИХ — двойной урон, время замедлено');
+ noise(.8,.5,'lowpass',700,120);sfxExec();
+ $('rage').style.display='block'}
+function updateRage(dt){
+ if(rageT>0){rageT-=dt;if(rageT<=0){$('rage').style.display='none';showSub('Ярость угасла')}}
+ if(rageCd>0)rageCd-=dt}
+/* арсенальные станции на карте */
+const arsenals=[];
+function mkArsenal(x,z){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.15,1.0,8),MAT.plate);base.position.y=.5;base.castShadow=true;g.add(base);
+ const anvil=new THREE.Mesh(new THREE.BoxGeometry(.8,.4,.5),MAT.metal);anvil.position.y=1.15;g.add(anvil);
+ const li=new THREE.PointLight(0xffb040,1.1,9);li.position.y=1.8;g.add(li);
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.14,.5,6),new THREE.MeshBasicMaterial({color:0xffa030}));flame.position.y=1.55;g.add(flame);
+ g.position.set(x,0,z);scene.add(g);
+ arsenals.push({g,x,z,flame,li});}
+function nearArsenal(){for(const a of arsenals){if(vlen(a.x-player.pos.x,a.z-player.pos.z)<2.6)return a}return null}
+/* расцветки брони */
+const LIVERY=[
+ {id:'ultra',name:'Ультрамарины',tac:0x1d3a6a,trim:0xc8b040},
+ {id:'blood',name:'Кровавые Ангелы',tac:0x6a1d1d,trim:0xd8b040},
+ {id:'dark',name:'Тёмные Ангелы',tac:0x14301c,trim:0xb8b0a0},
+ {id:'templar',name:'Чёрные Храмовники',tac:0x232326,trim:0xd8d8d8}];
+let livery='ultra';
+function setLivery(id){
+ livery=id;const L=LIVERY.find(l=>l.id===id);if(!L)return;
+ matTac.color.setHex(L.tac);matScout.color.setHex(L.tac);matScout.color.offsetHSL(0,-.08,-.03);
+ matTerm.color.setHex(L.tac);matTerm.color.offsetHSL(0,-.25,.1);
+ if(MAT.trim)MAT.trim.color.setHex(L.trim);
+ showMsg('Расцветка: '+L.name);renderEqMenu();saveGame()}
+/* сохранение прогресса */
+function saveGame(){
+ try{if(typeof localStorage==='undefined')return;
+  localStorage.setItem('sm40k_save',JSON.stringify({ch:chIdx+1,ownedW:player.ownedW,ownedT,skills,wlvl,livery,
+   req:state.req,kills:state.kills,execCount:state.execCount,armorMaxBonus:player.maxHp}))}catch(e){}}
+function loadGame(){
+ try{if(typeof localStorage==='undefined')return null;
+  const d=localStorage.getItem('sm40k_save');return d?JSON.parse(d):null}catch(e){return null}}
+function applySave(d){
+ if(!d)return;
+ for(const k in skills)skills[k]=d.skills&&d.skills[k]||0;
+ for(const k in wlvl)wlvl[k]=d.wlvl&&d.wlvl[k]||0;
+ if(d.ownedW)player.ownedW=d.ownedW;
+ if(d.ownedT)for(const k in ownedT)ownedT[k]=Math.max(ownedT[k],d.ownedT[k]||0);
+ if(d.ownedW)for(const id in d.ownedW){if(d.ownedW[id]){player.mag[id]=magCap(id);player.res[id]=WEAPONS[id].res}}
+ if(d.ownedW&&d.ownedW.boltpistol)player.slot1='boltpistol';
+ if(d.ownedW&&d.ownedW.chainsword)player.melee='chainsword';
+ player.wep=d.ownedW&&d.ownedW.heavybolter?'heavybolter':(d.ownedW&&d.ownedW.boltpistol?'boltpistol':'laspistol');
+ if(d.livery){livery=d.livery;const L=LIVERY.find(l=>l.id===livery);if(L){matTac.color.setHex(L.tac);matScout.color.setHex(L.tac);matScout.color.offsetHSL(0,-.08,-.03);matTerm.color.setHex(L.tac);matTerm.color.offsetHSL(0,-.25,.1)}}
+ if(d.req)state.req=d.req;
+ if(d.kills)state.kills=d.kills;
+ if(d.execCount)state.execCount=d.execCount;
+ if(d.armorMaxBonus)player.maxHp=d.armorMaxBonus;
+ applyArmorVisuals();refreshWeaponModels();updateHud()}
+
 /* ================= КАМПАНИЯ ================= */
 let holdRing=null;
 const CH=[
@@ -1175,14 +1415,18 @@ const CH=[
  {name:'Глава II — Заводские цеха',gate:'g2',
   stages:[
    {type:'hold',text:'Удерживайте точку «Литейка» (%p с из %n с)',tx:8,tz:0,r:7,need:40,
-    wave:{every:7,max:5,types:['cultist','traitor','hound']},
+    wave:{every:7,max:5,types:['cultist','traitor','hound','gretchin','orkboy']},
     spawn:[['traitor',0,14],['cultist',16,-10],['hound',-8,-16]]},
    {type:'destroy',need:3,text:'Взорвите генераторы питания (%p/%n)',col:0xff6020,
     gens:[[34,8],[40,-16],[34,-30]]},
    {type:'capsule',text:'Вскройте оружейную капсулу цехов',tx:42,tz:12,
     caps:{x:42,z:12,col:0x40b0ff,onTake(){giveSet('tac');giveWeapon('heavybolter');
      vox('varok','Отлично, брат! Тактическая броня и тяжёлый болтер — теперь ты видимая сила Империума. К собору: там пилоны щита питают цитадель.');},
-     spawn:[['raptor',38,6],['marine',44,16]]}}]},
+     spawn:[['raptor',38,6],['marine',44,16]]}},
+   {type:'boss',text:'Свергните Вождя Гроззгара в мегаброне',tx:30,tz:-40,
+    btype:'warboss',bx:30,bz:-40,
+    intro:['varok','Стоп! На подходе к литейке зафиксирована мегаброня — вождь Гроззгар лично возглавляет орков. Этот сектор не освободить без его гибели. Бей его тяжёлым болтером, оглушённого добивай клинком!'],
+    spawn:[['orkboy',22,-30],['orkboy',40,-50],['gretchin',26,-46],['gretchin',36,-32],['lootas',44,-38]]}]},
  {name:'Глава III — Осквернённый собор',gate:'g3',
   stages:[
    {type:'destroy',need:2,text:'Уничтожьте щитовые пилоны собора (%p/%n)',col:0xa040ff,
@@ -1192,11 +1436,17 @@ const CH=[
    {type:'capsule',text:'Вскройте реликвийную капсулу собора',tx:126,tz:38,
     caps:{x:126,z:38,col:0xa040ff,onTake(){giveSet('term');giveWeapon('plasma');giveWeapon('hammer');
      vox('mora','Терминаторская броня и Громовой молот... Достойно героя. Помни: казнь павших восстанавливает твою броню. В цитадели тебя ждёт Чемпион — убийца целых отрядов.');},
-     spawn:[['hound',114,28],['traitor',122,30]]}}]},
+     spawn:[['hound',114,28],['traitor',122,30]]}},
+   {type:'boss',text:'Свергните Колдуна Маликхара',tx:118,tz:-30,
+    btype:'sorcerer',bx:118,bz:-30,
+    intro:['mora','У собора ждёт Маликхар — колдун Легиона Тысячи Сынов. Он телепортируется и призывает порождения Варпа. Плазма прожжёт его амулеты насквозь!'],
+    spawn:[['possessed',108,-20],['possessed',126,-38],['cultist',112,-34],['cultist',122,-24]]}]},
  {name:'Глава IV — Цитадель Хаоса',gate:null,
   stages:[
-   {type:'boss',text:'Свергните Чемпиона Хаоса на троне цитадели',tx:0,tz:-186,
-    spawn:[['cultist',-10,-160],['cultist',12,-158],['hound',0,-172]]}]}];
+   {type:'boss',text:'Свергните Демон-Принца Калванкара на троне цитадели',tx:0,tz:-186,
+    btype:'daemonprince',bx:0,bz:-176,
+    intro:['mora','Чемпион принял дар Богов Хаоса — теперь это Демон-Принц Калванкар. Только Громовой молот и твоя ярость могут разбить его суть. Империум надеется на тебя, Астартес!'],
+    spawn:[['cultist',-10,-160],['cultist',12,-158],['hound',0,-172],['obliterator',-18,-170]]}]}];
 let chIdx=-1,stageIdx=-1,stage=null,chapter={name:'—'};
 let holdT=0,waveT=0,chKills=0;
 function startChapter(i){
@@ -1205,6 +1455,7 @@ function startChapter(i){
  vox('varok','Глава '+(i+1)+': '+chapter.name.replace(/^Глава [IV]+ — /,'')+'. Империум помнит. Выполняй задачи, брат.');
  nextStage();}
 function nextStage(){
+ $('bossbar').style.display='none';
  stageIdx++;
  if(stageIdx>=chapter.stages.length){completeChapter();return}
  stage=chapter.stages[stageIdx];
@@ -1215,16 +1466,22 @@ function nextStage(){
   for(const[gx,gz]of stage.gens){const o=mkShootable(gx,gz,140,'генератор',stage.col);stage.objects.push(o)}}
  if(stage.type==='hold'){holdT=0;waveT=3;mkHoldRing(stage.tx,stage.tz,stage.r)}
  if(stage.type==='boss'){
-  const b=spawnEnemy('champion',0,-176,{x:0,z:-176});
+  $('bossbar').style.display='none';
+  const bt=stage.btype||'champion',bx=stage.bx||0,bz=stage.bz||-176;
+  const b=spawnEnemy(bt,bx,bz,{x:bx,z:bz});
   b.state='idle';stage.boss=b;
-  vox('mora','Чемпион Хаоса вышел из тени. Фокус огонь, но помни о его алебарде — уклоняйся рывком и казни, когда он оглушён!')}
+  $('bossName').textContent=b.T.name;
+  $('bossFill').style.width='100%';
+  $('bossbar').style.display='block';
+  if(stage.intro){vox(stage.intro[0],stage.intro[1])}
+  else vox('mora','Чемпион Хаоса вышел из тени. Уклоняйся рывком и казни, когда он оглушён!')}
  updateObjective();}
 function mkHoldRing(x,z,r){
  if(holdRing){scene.remove(holdRing)}
  holdRing=new THREE.Mesh(new THREE.RingGeometry(r-.4,r,36),new THREE.MeshBasicMaterial({color:0xffd040,transparent:true,opacity:.5,side:THREE.DoubleSide}));
  holdRing.rotation.x=-Math.PI/2;holdRing.position.set(x,.1,z);scene.add(holdRing)}
 function completeChapter(){
- openGate(chapter.gate);
+ openGate(chapter.gate);gainReq(3);saveGame();
  if(chIdx>=CH.length-1){victory();return}
  setTimeout(()=>{startChapter(chIdx+1)},2500);
  showMsg('ГЛАВА ЗАВЕРШЕНА: '+chapter.name);}
@@ -1235,9 +1492,11 @@ function victory(){
  $('screens').style.display='flex';$('winS').style.display='block';
  vox('varok','Так держать, Астартес. Мир-кузница возвращён Императору. Возвращайся на баржу — впереди новая война.')}
 function onEnemyKilled(e){
+ if(e.T.boss){gainReq(6);player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25);
+  showMsg('РЕЛИКВИЯ: +25 к макс. здоровью, +6 Реквизиции');saveGame()}
  if(!stage)return;
  if(stage.type==='kill'&&e.type===stage.etype){stage.progress++;checkStage()}
- if(stage.type==='boss'&&e.type==='champion'){stage.progress=1;checkStage()}
+ if(stage.type==='boss'&&stage.boss===e){stage.progress=1;checkStage()}
  if(stage.type==='hold'&&Math.random()<.3)dropPickup(e.g.position.x,e.g.position.z,'ammo');}
 function onObjectDestroyed(o){
  if(!stage||stage.type!=='destroy')return;
@@ -1272,7 +1531,8 @@ function updateStageLogic(dt){
   }else if(holdT>0)holdT=Math.max(0,holdT-dt*.5);
   updateObjectiveHold();}
  if(stage.type==='boss'&&stage.boss&&!stage.boss.dead){
-  $('objP').textContent=stage.text+' — здоровье босса: '+Math.max(0,Math.round(stage.boss.hp/stage.boss.maxHp*100))+'%';}
+  $('objP').textContent=stage.text;
+  $('bossFill').style.width=clamp(stage.boss.hp/stage.boss.maxHp*100,0,100)+'%';}
  if(stage.type==='destroy'){
   $('objP').textContent=stage.text;}
 }
@@ -1321,8 +1581,34 @@ function renderEqMenu(){
   b.innerHTML=w.name+'<span class="tag">'+(player.wep===id?'В РУКАХ':'ВЗЯТЬ')+'</span><br><span style="font-size:11px;color:#8d8672">'+stat+'</span>';
   b.onclick=()=>selectWeapon(id);
   wb.appendChild(b)}
+ const kb=$('skillBtns');kb.innerHTML='';
+ for(let b=0;b<3;b++){
+  const h=document.createElement('div');h.style.cssText='font-size:11px;color:#8d8672;letter-spacing:2px;margin:8px 0 2px';
+  h.textContent=BRANCH_NAMES[b];kb.appendChild(h)}
+ for(const skn of SKILLS){
+  const lv=sk(skn.id),b=document.createElement('button');b.className='skbtn';
+  const maxed=lv>=skn.max,can=state.req>=skn.cost&&!maxed;
+  b.classList.toggle('on',lv>0&&!maxed);b.classList.toggle('max',maxed);b.classList.toggle('no',!can);
+  b.innerHTML=skn.name+'<span class="lvl">'+(maxed?'МАКС':lv+'/'+skn.max)+'</span><br><span style="font-size:11px;color:#8d8672">'+skn.desc+' · цена: '+skn.cost+' РК</span>';
+  if(can)b.onclick=()=>{state.req-=skn.cost;skills[skn.id]++;sfxEquip();
+   showMsg(skn.name+' — уровень '+skills[skn.id]);updateHud();renderEqMenu();saveGame()};
+  kb.appendChild(b)}
+ const cb=$('colBtns');cb.innerHTML='';
+ for(const L of LIVERY){
+  const b=document.createElement('button');b.className='skbtn';b.classList.toggle('on',livery===L.id);
+  b.innerHTML='<span style="display:inline-block;width:12px;height:12px;background:#'+L.tac.toString(16).padStart(6,'0')+';border:1px solid #666;vertical-align:middle"></span> '+L.name;
+  b.onclick=()=>setLivery(L.id);cb.appendChild(b)}
+ const ub=$('upBtns');ub.innerHTML='';
+ for(const id of ['knife','boltpistol','chainsword','heavybolter','plasma','hammer']){
+  if(!player.ownedW[id])continue;
+  const w=WEAPONS[id],lv=wlvl[id]||0,cost=(lv+1)*2,maxed=lv>=3;
+  const b=document.createElement('button');b.className='skbtn';b.classList.toggle('max',maxed);b.classList.toggle('no',!maxed&&state.req<cost);
+  b.innerHTML=w.name+' <span class="lvl">ур. '+(maxed?'МАКС':lv+' → '+(lv+1))+'</span><br><span style="font-size:11px;color:#8d8672">урон '+Math.round(w.dmg*(1+.2*lv))+(maxed?'':' → '+Math.round(w.dmg*(1+.2*(lv+1))))+' · '+(maxed?'предел':'цена: '+cost+' РК')+'</span>';
+  if(!maxed&&state.req>=cost)b.onclick=()=>{state.req-=cost;wlvl[id]=lv+1;sfxEquip();
+   showMsg(w.name+' модернизирован (ур. '+wlvl[id]+')');updateHud();renderEqMenu();saveGame()};
+  ub.appendChild(b)}
  const S=armorStats();
- $('eqstats').innerHTML='Текущая экипировка: <b>'+(S.armorMax>0?('защита '+Math.round(S.prot*100)+'% · силовое поле '+Math.round(S.armorMax)+' ед.'):'Чёрный Карапас (без силовой брони)')+
+ $('eqstats').innerHTML='<span style="color:#d9b64a">ОЧКИ РЕКВИЗИЦИИ: '+state.req+' РК</span> · убийства: '+state.kills+' · казни: '+state.execCount+'<br>Текущая экипировка: <b>'+(S.armorMax>0?('защита '+Math.round(S.prot*100)+'% · силовое поле '+Math.round(S.armorMax)+' ед.'):'Чёрный Карапас (без силовой брони)')+
   '<br>Скорость: '+Math.round(S.speed*100)+'% · Прыжок: '+Math.round(S.jump*100)+'% · Рывок: '+Math.round(S.dash*100)+'% · Шаги: '+(S.heavy?'тяжёлые':'лёгкие')+
   '<br>Визор шлема: '+(visorOn?'активен (радар, индикация врагов)':'выключен')+
   '<br>Убито врагов: '+state.kills+' · Казней: '+state.execCount;}
@@ -1346,9 +1632,9 @@ addEventListener('keydown',e=>{
  keys[e.code]=true;
  if(state.mode!=='play'||state.menuOpen)return;
  if(e.code==='KeyI'){toggleMenu();return}
- if(e.code==='KeyR')startReload();
+ if(e.code==='KeyR'){if(sk('a4')&&rageT<=0&&rageCd<=0){tryRage()}else if(rageT<=0)startReload();return}
  if(e.code==='KeyF')meleeAttack();
- if(e.code==='KeyE'){const t=findExecTarget();if(t)startExec(t)}
+ if(e.code==='KeyE'){const t=findExecTarget();if(t)startExec(t);else if(nearArsenal())toggleMenu(true)}
  if(e.code==='ControlLeft'||e.code==='ControlRight'){doDash();e.preventDefault()}
  if(e.code==='Digit1')selectWeapon(player.slot1);
  if(e.code==='Digit2')selectWeapon('heavybolter');
@@ -1357,7 +1643,8 @@ addEventListener('keydown',e=>{
  if(e.code==='Enter'&&state.mode==='dead'){respawn()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 function doDash(){
- if(player.dashCd>0||player.stamina<15||player.execT>0)return;
+ const dc=15-3*sk('a2');
+ if(player.dashCd>0||player.stamina<dc||player.execT>0)return;
  const S=armorStats();
  const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);
  let ix=0,iz=0;
@@ -1365,12 +1652,12 @@ function doDash(){
  if(keys['KeyA']){ix-=fz;iz+=fx}if(keys['KeyD']){ix+=fz;iz-=fx}
  if(!vlen(ix,iz)){ix=-fx;iz=-fz}
  const l=vlen(ix,iz);player.dashDir.set(ix/l,0,iz/l);
- player.dashT=.22;player.dashCd=.85;player.iframes=.32;player.dashBoost=1.2;
- player.stamina-=15;sfxJump();noise(.15,.2,'bandpass',500,1400,1)}
+ player.dashT=.22;player.dashCd=.85-.15*sk('a2');player.iframes=.32;player.dashBoost=1.2;
+ player.stamina-=dc;sfxJump();noise(.15,.2,'bandpass',500,1400,1)}
 function respawn(){
  state.mode='play';
  player.hp=player.maxHp;player.stamina=player.stamMax;
- const S=armorStats();if(S.armorMax>0)player.armor=S.armorMax;
+ const am=armorMaxEff();if(am>0)player.armor=am;
  const z=ZONES[Math.max(0,chIdx)];
  player.pos.set(z.cx,0,z.cz+6);player.vel.set(0,0,0);
  $('screens').style.display='none';$('deadS').style.display='none';
@@ -1385,9 +1672,11 @@ function loop(){
  const dt=Math.min(clock.getDelta(),.05);
  state.time+=dt;
  if(state.mode==='play'&&!state.menuOpen){
+  updateRage(dt);
+  const dte=rageT>0?dt*.5:dt;
   updatePlayer(dt);
-  updateEnemies(dt);
-  updateProjs(dt);
+  updateEnemies(dte);
+  updateProjs(dte);
   updatePickups(dt);
   updateParts(dt);
   updateStageLogic(dt);
@@ -1400,6 +1689,10 @@ function loop(){
   hudT-=dt;if(hudT<=0){hudT=.12;updateHud();updateCompass();updateRadar()}
   const et=findExecTarget();
   $('execTip').style.display=et?'block':'none';
+  if(sk('t4')&&state.time-lastHurt>6){const am=armorMaxEff();if(am>0&&player.armor<am)player.armor=Math.min(am,player.armor+dt*2.5*sk('t4'))}
+  const na=nearArsenal();
+  $('interact').style.display=na?'block':'none';
+  if(na)$('interact').textContent='[E] — АРСЕНАЛ: модификация оружия и расцветка брони';
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
   if(subT>0){subT-=dt;if(subT<=0&&voxT<=0)$('subs').style.display='none'}
  }else{
@@ -1414,6 +1707,7 @@ function loop(){
 function init(){
  initMats();
  buildWorld();
+ mkArsenal(-104,10);mkArsenal(16,20);mkArsenal(110,26);
  buildFPBody();
  buildWeaponModels();
  refreshWeaponModels();
@@ -1432,6 +1726,15 @@ function init(){
   vox('mora','Помни: оглушённого врага можно казнить [E] — казнь восстанавливает силовую броню. Бей в упор, не отсиживайся.');
   $('c').requestPointerLock();};
  $('respBtn').onclick=()=>respawn();
+ const sv=loadGame();
+ if(sv&&sv.ch>0&&sv.ch<CH.length){
+  const cb=document.createElement('button');cb.className='go';cb.style.marginLeft='12px';
+  cb.textContent='ПРОДОЛЖИТЬ ('+CH[sv.ch].name.split(' — ')[0]+')';
+  cb.onclick=()=>{audio();applySave(sv);
+   $('screens').style.display='none';$('startS').style.display='none';
+   state.mode='play';startChapter(sv.ch);
+   $('c').requestPointerLock()};
+  $('goBtn').parentNode.appendChild(cb)}
  loop()}
 init();
 </script>
