@@ -1406,7 +1406,7 @@ function die(){
 /* вокс-связь */
 const FACES={};
 function makeFaces(){
- FACES.sidonius=drawFace('sidonius');FACES.drogan=drawFace('drogan');FACES.leandrus=drawFace('leandrus');FACES.mira=drawFace('mira');FACES.titus=drawFace('titus');FACES.grimskull=drawFace('grimskull');FACES.malikhar=drawFace('malikhar');FACES.kalvankar=drawFace('kalvankar')}
+ FACES.sidonius=drawFace('sidonius');FACES.drogan=drawFace('drogan');FACES.nemeroth=drawFace('nemeroth');FACES.leandrus=drawFace('leandrus');FACES.mira=drawFace('mira');FACES.titus=drawFace('titus');FACES.grimskull=drawFace('grimskull');FACES.malikhar=drawFace('malikhar');FACES.kalvankar=drawFace('kalvankar')}
 function drawFace(kind){
  const[c,x]=cnv(64);
  if(kind==='sidonius'){
@@ -1472,6 +1472,16 @@ function drawFace(kind){
   x.fillStyle='#e8d0b0';x.fillRect(37,30,3,3);
   x.fillStyle='#8a5a4a';x.fillRect(33,26,2,10);
   x.fillStyle='#2a2836';x.fillRect(22,44,20,3);
+ }else if(kind==='nemeroth'){
+  x.fillStyle='#160a1e';x.fillRect(0,0,64,64);
+  x.fillStyle='#221430';x.fillRect(10,6,44,52);
+  x.fillStyle='#2e1838';x.fillRect(6,0,12,18);x.fillRect(46,0,12,18);
+  x.fillStyle='#c8ab8e';x.fillRect(22,22,20,26);
+  x.fillStyle='#101010';x.fillRect(20,18,24,5);
+  x.fillStyle='#c040ff';x.fillRect(25,28,5,4);
+  x.fillStyle='#ff4020';x.fillRect(36,28,4,4);
+  x.fillStyle='#8a5a4a';x.fillRect(30,26,2,12);
+  x.fillStyle='#3a1a4a';x.fillRect(22,44,20,4);
  }else{
   x.fillStyle='#14141c';x.fillRect(0,0,64,64);
   x.fillStyle='#20202c';x.fillRect(10,0,44,28);
@@ -1489,7 +1499,7 @@ function updateVox(dt){
  if(voxT>0){voxT-=dt;if(voxT<=0){$('vox').style.display='none';$('subs').style.display='none'}return}
  if(voxQ.length===0)return;
  const v=voxQ.shift();
- const names={sidonius:'СЕРЖАНТ СИДОНИЙ',leandrus:'БРАТ ЛЕАНДРУС',mira:'ЛЕЙТЕНАНТ МИРА',titus:'КАПИТАН ТИТ'};
+ const names={sidonius:'СЕРЖАНТ СИДОНИЙ',leandrus:'БРАТ ЛЕАНДРУС',mira:'ЛЕЙТЕНАНТ МИРА',titus:'КАПИТАН ТИТ',nemeroth:'ЛОРД ХАОСА НЕМЕРОТ'};
  $('voxname').textContent=names[v.who]||'ВОКС';
  $('voxtext').textContent=v.text;
  const fx=$('voxFace');const ctx=fx.getContext('2d');
@@ -1506,7 +1516,7 @@ function say(who){for(let i=1;i<arguments.length;i++)dlgQ.push({who,text:argumen
 function nextDlg(){
  if(dlgQ.length===0){dlgOpen=false;$('dlg').style.display='none';if(dlgEnd){const f=dlgEnd;dlgEnd=null;f()}return}
  dlgOpen=true;const v=dlgQ.shift();
- const names={sidonius:'СЕРЖАНТ СИДОНИЙ',leandrus:'БРАТ ЛЕАНДРУС',mira:'ЛЕЙТЕНАНТ МИРА',titus:'КАПИТАН ТИТ',grimskull:'ВАРЛОРД ГРИМСКУЛЛ',drogan:'ИНКВИЗИТОР ДРОГАН',malikhar:'КОЛДУН ХАОСА',kalvankar:'ДЕМОН ХАОСА'};
+ const names={sidonius:'СЕРЖАНТ СИДОНИЙ',leandrus:'БРАТ ЛЕАНДРУС',mira:'ЛЕЙТЕНАНТ МИРА',titus:'КАПИТАН ТИТ',grimskull:'ВАРЛОРД ГРИМСКУЛЛ',drogan:'ИНКВИЗИТОР ДРОГАН',malikhar:'КОЛДУН ХАОСА',kalvankar:'ДЕМОН ХАОСА',nemeroth:'ЛОРД ХАОСА НЕМЕРОТ'};
  $('dlgName').textContent=names[v.who]||'ВОКС';
  $('dlgText').textContent='«'+v.text+'»';
  $('dlgHint').textContent=dlgQ.length>0?'[ПРОБЕЛ / ЛКМ] — далее · [ESC] — пропустить':'[ПРОБЕЛ / ЛКМ] — закрыть';
@@ -1838,14 +1848,61 @@ const CH=[
    ['titus','Ты лишь пешка в чужой игре, ксенос. Но пешку я тоже ломаю.'],
    ['sidonius','Варлорд в мегаброне, капитан. Тяжёлый болтер и молот — твой выбор. Оглуши — и казнь!'],
    ['leandrus','Император даёт силу. Ударь первым, капитан!']],
-    spawn:[['orkboy',-10,-160],['gretchin',12,-158],['lootas',-18,-170],['orkboy',18,-166]]},
-   {type:'evac',text:'Активируйте маяк эвакуации на площадке и обороняйте до прибытия «Громового Ястреба»',tx:0,tz:-132}]}];
+    spawn:[['orkboy',-10,-160],['gretchin',12,-158],['lootas',-18,-170],['orkboy',18,-166]]}]},
+   {name:'Глава VI — Кровавое небо',gate:null,
+    intro:[['mira','Капитан, небо! Оно налилось кровью — приборы зашкаливают. Это Варп-буря, она идёт со стороны шпиля!'],
+     ['sidonius','Гримскулл был лишь молотом, капитан. Кто-то держал эту руку. Орки отступают, а вместо них — чужие знамёна.'],
+     ['leandrus','Знамения Варпа... Император храни нас. На воксах помехи — как будто кто-то шепчет сквозь них.'],
+     ['titus','Строй держать. Что бы ни пришло из этой бури — оно умрёт на земле Грайи.']],
+    stages:[
+     {type:'kill',need:5,etype:'cultist',text:'Уничтожьте культистов Хаоса у руин (5)',tx:0,tz:-146,spawn:[['cultist',-8,-144],['cultist',10,-150],['cultist',-16,-154],['cultist',6,-160],['cultist',-4,-166],['hound',14,-146],['hound',-18,-148]],
+      onStart(){scene.fog.color.setHex(0x2a0a12);if(sky)sky.material.color.setHex(0xff8878);vox('mira','Небо! Небо стало кровавым — это Варп! Сектор наводнён культистами — уничтожьте их!')}},
+     {type:'hold',need:40,tx:0,tz:-150,r:9,text:'Удержите площадку против волн Хаоса (40 с)',wave:{every:7,max:6,types:['cultist','traitor','marine','possessed']}},
+     {type:'capsule',text:'Осмотрите трофей у развалин',tx:18,tz:-168,caps:{x:18,z:-168,col:0xa040ff,onTake(){
+      say('nemeroth','Капитан Тит. Я — Лорд Хаоса Немероф. Твоя планета — мой алтарь, а твоя вера — топливо для разлома.');
+      say('titus','Тогда приди и забери её, отступник. Грайя не станет вратами твоего Варпа.');
+      say('sidonius','Десантники Хаоса по всему периметру, капитан. Это уже не орки — это легион.')}}}]},
+   {name:'Глава VII — Предательство Дрогана',gate:null,
+    intro:[['drogan','Капитан! Слава Императору, вы живы. Немедленно ко мне, в лаборатории — периметр трещит, сил Хаоса всё больше.'],
+     ['leandrus','Инквизитор лжёт, капитан. Я слышу эхо Варпа в его голосе. Что-то в этих лабораториях не так.'],
+     ['sidonius','Приказ есть приказ, брат. Но я прикрою тебе спину. Мне не нравится этот сектор.']],
+    stages:[
+     {type:'kill',need:4,etype:'marine',text:'Прорвитесь через десантников Хаоса у лабораторий (4)',tx:118,tz:20,spawn:[['marine',112,24],['marine',124,16],['marine',118,28],['marine',110,12],['raptor',126,24]]},
+     {type:'hold',need:35,tx:118,tz:8,r:8,text:'Удержите вход в лаборатории (35 с)',wave:{every:6,max:6,types:['cultist','marine','possessed']}},
+     {type:'capsule',text:'Найдите инквизитора Дрогана',tx:126,tz:38,caps:{x:126,z:38,col:0xff4020,onTake(){
+      say('drogan','Ты не понимаешь, Тит! Устройство — это сила, сила против самого Варпа! Эта мощь — моя! МОЯ!');
+      say('leandrus','Инквизитор пал. Слышишь его голос? Это уже не человек — это сосуд.');
+      say('titus','Ты предал всех, кто верил тебе, Дроган. Император простил бы раскаяние — но ты выбрал Варп.')}}},
+     {type:'boss',text:'Уничтожьте одержимого Дрогана — порождение Варпа',tx:118,tz:-30,btype:'daemonprince',bx:118,bz:-30,bname:'ОДЕРЖИМОСТЬ ПОГЛОЩАЕТ ДРОГАНА',introD:[['drogan','ААААГХ! СИЛА... СИЛА ЗАЛИВАЕТ ГЛАЗА... ГРААААА!'],['titus','Дроган поглощён. Он больше не инквизитор — он демон.'],['leandrus','Да будет так. Очистим его огнём Императора.']]}]},
+   {name:'Глава VIII — Штурм шпиля',gate:null,
+    intro:[['nemeroth','Дроган был лишь топливом, капитан. Грайя станет вратами Варпа — и даже твои гены будут петь в моей тени.'],
+     ['titus','Значит, ты играл ордой Гримскулла с самого начала. Империум выместит это на тебе сполна.'],
+     ['sidonius','Варп-узлы питают ритуал, капитан! Рушите их — и шпиль рухнет вместе с его планами!'],
+     ['leandrus','Варп шепчет и тебе, капитан... Ты стоишь в нём и не падаешь. Покажи ему, кто здесь хозяин.']],
+    stages:[
+     {type:'destroy',need:3,text:'Уничтожьте 3 варп-узла, питающих ритуал',col:0xa040ff,gens:[[-24,-146],[26,-158],[0,-176]],
+      after(){
+       say('nemeroth','Ты лишь гасишь свечи в храме, капитан. Пламя уже зажжено — и оно пожрёт твою планету.');
+       say('leandrus','Он не боится нас... или хочет, чтобы мы так думали. Сидоний, держи строй.');
+       say('sidonius','Строй держится, капитан. Но они идут со всех сторон — шпиль скоро падёт!')}},
+     {type:'hold',need:40,tx:0,tz:-150,r:9,text:'Отбейте натиск у подножия шпиля (40 с)',wave:{every:7,max:7,types:['marine','possessed','raptor','cultist']}}]},
+   {name:'Глава IX — Лорд Хаоса Немероф',gate:null,
+    intro:[['nemeroth','Приди, Ультрамарин. Устройство будет моим мечом — им я раскрою небо Грайи.'],
+     ['titus','Приди и возьми его, Немероф. Тебя встретят болтер и цепной меч.'],
+     ['leandrus','Ты стоишь в Варпе и не падаешь, капитан. Докажи всем — и себе — что Император с тобой.'],
+     ['sidonius','Отряд на позиции. Не подведи нас, капитан. За Грайю!']],
+    stages:[
+     {type:'boss',text:'Уничтожьте Лорда Хаоса Немерофа',tx:0,tz:-186,btype:'daemonprince',bx:0,bz:-186,bname:'ЛОРД ХАОСА НЕМЕРОТ',introD:[['nemeroth','Устройство будет моим мечом, Тит. Твои кости станут его рукоятью.'],['titus','Приди и возьми. Грайя не падёт, пока я стою.'],['nemeroth','Тогда умри стоя.']]},
+     {type:'evac',text:'Активируйте маяк и удерживайте площадку до прибытия «Громового Ястреба»',tx:0,tz:-132}]}
+  ];
 let chIdx=-1,stageIdx=-1,stage=null,chapter={name:'—'};
-let holdT=0,waveT=0,chKills=0;
+let holdT=0,waveT=0,chKills=0,chapterDone=false;
 function startChapter(i){
- chIdx=i;stageIdx=-1;chKills=0;
+ chIdx=i;stageIdx=-1;chKills=0;chapterDone=false;
  chapter=CH[i];
  if(chapter.intro)for(const[who,text]of chapter.intro)say(who,text);
+ if(sky)sky.material.color.setHex(0xffffff);
+ scene.fog.color.setHex(0x0e0c0a);
  nextStage();}
 function nextStage(){
  if(stage&&stage.type==='destroy'&&stage.after)stage.after();
@@ -1860,6 +1917,7 @@ function nextStage(){
   for(const[gx,gz]of stage.gens){const o=mkShootable(gx,gz,140,'генератор',stage.col);stage.objects.push(o)}}
  if(stage.type==='hold'){holdT=0;waveT=3;mkHoldRing(stage.tx,stage.tz,stage.r)}
  if(stage.type==='evac'){evacOn=false;thkLand=false;mkEvacBeacon();say('leandrus','Маяк эвакуации размещён на площадке. Подойди и активируй — [E]. Золотой маркер на миникарте укажет путь.')}
+ if(stage.onStart)stage.onStart();
  if(stage.type==='boss'){
   $('bossbar').style.display='none';
   const bt=stage.btype||'champion',bx=stage.bx||0,bz=stage.bz||-176;
@@ -1918,7 +1976,7 @@ function updateEvac(dt){
 function finishEvac(){
  if(state.mode!=='play')return;
  gainReq(10);saveGame();
- victory()}
+ if(chIdx>=CH.length-1)victory();else completeChapter()}
 function spawnThunderhawk(){
  thk=new THREE.Group();
  const hull=new THREE.Mesh(new THREE.BoxGeometry(4.4,2.4,11),MAT.plate);hull.castShadow=true;thk.add(hull);
@@ -1964,19 +2022,21 @@ function startNGPlus(){
  startChapter(0);
  updateHud();saveGame();tryLock()}
 function completeChapter(){
+ if(chapterDone)return;chapterDone=true;
  openGate(chapter.gate);gainReq(3);saveGame();
  if(chIdx>=CH.length-1){victory();return}
- setTimeout(()=>{startChapter(chIdx+1)},2500);
+ const nx=chIdx+1;
+ setTimeout(()=>{if(state.mode==='play'&&chIdx===nx-1)startChapter(nx)},2500);
  showMsg('ГЛАВА ЗАВЕРШЕНА: '+chapter.name);}
 function victory(){
  sfxWin();
  state.mode='win';
  document.exitPointerLock&&document.exitPointerLock();
  const mins=Math.floor(state.time/60),secs=Math.floor(state.time%60);
- $('winTxt').innerHTML='«Громовой Ястреб» покинул Грайю. Планета-кузница возвращена Императору.<br><br>Убито врагов: '+state.kills+'<br>Казней совершено: '+state.execCount+'<br>Реквизиция: '+state.req+'<br>Броня: '+TIER_NAME[Math.max(pieces.chest,pieces.pauldrons)]+'<br>Время операции: '+mins+' мин '+secs+' с'+(state.ng?'<br>Война №'+(state.ng+1):'')+'<br><br>Империум вечен. Впереди — суд над инквизитором и новые войны.';
+ $('winTxt').innerHTML='«Громовой Ястреб» покинул Грайю. Планета-кузница возвращена Императору.<br><br>Убито врагов: '+state.kills+'<br>Казней совершено: '+state.execCount+'<br>Реквизиция: '+state.req+'<br>Броня: '+TIER_NAME[Math.max(pieces.chest,pieces.pauldrons)]+'<br>Время операции: '+mins+' мин '+secs+' с'+(state.ng?'<br>Война №'+(state.ng+1):'')+'<br><br>Дроган мёртв, Немероф низвергнут, разлом Варпа закрыт. Леандр молчит, глядя на капитана: варп больше не шепчет, но подозрение не рассеется сразу. Империум вечен. Впереди — доклад капитану роты и новые войны.';
  $('screens').style.display='flex';$('winS').style.display='block';
  $('ngBtn').style.display='inline-block';
- vox('sidonius','Миссия завершена, капитан. Кодекс и капеллан занесут твои деяния в анналы Ультрамаринов. Готовься к новой войне — враги станут сильнее, но и ты стал сильнее.')}
+ vox('sidonius','Миссия завершена, капитан. Немероф пал, разлом Варпа закрыт. Кодекс и капеллан занесут твои деяния в анналы Ультрамаринов. Готовься к новой войне — враги станут сильнее, но и ты стал сильнее.')}
 function onEnemyKilled(e){
  if(e.T.boss){gainReq(6);player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25);
   showMsg('РЕЛИКВИЯ: +25 к макс. здоровью, +6 Реквизиции');saveGame()}
@@ -2170,7 +2230,7 @@ function respawn(){
  state.mode='play';
  player.hp=player.maxHp;player.stamina=player.stamMax;
  const am=armorMaxEff();if(am>0)player.armor=am;
- const CHZ=[0,1,1,2,3];const z=ZONES[CHZ[clamp(chIdx,0,CHZ.length-1)]]||ZONES[0];
+ const CHZ=[0,1,1,2,3,3,2,3,3];const z=ZONES[CHZ[clamp(chIdx,0,CHZ.length-1)]]||ZONES[0];
  player.pos.set(z.cx,0,z.cz+6);player.vel.set(0,0,0);
  $('screens').style.display='none';$('deadS').style.display='none';
  updateHud();tryLock();
