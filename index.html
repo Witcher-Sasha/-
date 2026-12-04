@@ -101,6 +101,8 @@
     box-shadow:inset 0 0 150px rgba(255,180,90,.3);}
   #speedind{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);color:#8f8668;font-size:11px;text-shadow:0 1px 2px #000;}
   #tradeoverlay{position:fixed;inset:0;z-index:20;background:rgba(3,4,2,.78);display:none;align-items:center;justify-content:center;}
+  #contractoverlay{position:fixed;inset:0;z-index:20;background:rgba(3,4,2,.78);display:none;align-items:center;justify-content:center;}
+  #contractwin{width:min(680px,92vw);max-height:80vh;overflow-y:auto;background:linear-gradient(160deg,#141008,#0b0805);border:1px solid #4a3c22;border-radius:8px;padding:18px 20px;color:#cfc4a6;font-family:Georgia,serif;box-shadow:0 0 40px #000;}
   #tradewin{width:min(980px,96vw);height:min(640px,90vh);background:linear-gradient(#151109,#0a0805);border:2px solid #8a6d3a;border-radius:8px;
     display:flex;flex-direction:column;color:#d8cba0;pointer-events:auto;font-size:13px;overflow:hidden;}
   #tradehead{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid #4a3f2c;color:#e8d8a8;font-size:18px;letter-spacing:2px;}
@@ -155,7 +157,7 @@
     <b>Удержание ЛКМ</b> — силовой удар (пробивает щит, отбрасывает) &nbsp;•&nbsp; <b>ПКМ</b> — блок / парирование<br>
     <b>1–5</b> — Знаки: Игни, Аард, Квен, Ирден, Аксий &nbsp;•&nbsp; <b>E + 1–5</b> — тёмная версия знака<br>
     <b>Q</b> — зелье &nbsp;•&nbsp; <b>F</b> — сундук / торговец &nbsp;•&nbsp; <b>E + 1</b> (удерживать) — огнемёт<br>
-    <b>Tab / K</b> — прокачка и инвентарь &nbsp;•&nbsp; компас и мини-карта — вверху и справа
+    <b>Tab / K</b> — прокачка и инвентарь &nbsp;•&nbsp; <b>J</b> — охотничьи заказы &nbsp;•&nbsp; <b>F</b> у костра в лагере — отдых и восстановление сил
     <span style="color:#7d7458">Парирование (ПКМ прямо перед ударом врага) оглушает чудовище. После переката следующий удар сильнее. Враги бродят по своим угодьям и замечают вас не сразу — подходите из тени</span>
   </div>
   <button class="bigbtn" id="startbtn">НАЧАТЬ ОХОТУ</button>
@@ -169,6 +171,7 @@
 
 <div id="invoverlay"><div id="invwin"></div></div>
 <div id="tradeoverlay"><div id="tradewin"></div></div>
+<div id="contractoverlay"><div id="contractwin"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -378,7 +381,8 @@ moonLight.shadow.camera.far=250; moonLight.shadow.bias=-0.0006;
 scene.add(moonLight);
 scene.add(moonLight.target);
 scene.add(new THREE.HemisphereLight(0x27324a, 0x0c0f08, 0.55));
-scene.add(new THREE.AmbientLight(0x1a2030, 0.5));
+const ambLight=new THREE.AmbientLight(0x1a2030, 0.5);
+scene.add(ambLight);
 
 // луна и звёзды
 const moonSpr = new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex, color:0xdfe8ff, fog:false, transparent:true, opacity:0.95}));
@@ -798,7 +802,7 @@ const player = {
   elixirs: {swallow:1, thunder:1, owl:1},
   elixT: {swallow:0, thunder:0, owl:0},
   stamDelay: 0, dodgeT: 0, dodgeDir: new THREE.Vector3(),
-  comboN: 0, comboT: 0, counterT: 0, dashHitDone: false, poisonT: 0, dashAtkT: 0, dip: 0,
+  comboN: 0, comboT: 0, counterT: 0, dashHitDone: false, poisonT: 0, dashAtkT: 0, dip: 0, oilT: 0,
   iframes: 0, blocking: false, blockTime: 0,
   charging: false, chargeT: 0,
   quen: 0, quenT: 0, quenDomeT: 0,
@@ -1352,6 +1356,48 @@ function buildKnightMesh(){
   return {group:g, arms, legs, shield:towerShield};
 }
 
+const charMat = new THREE.MeshStandardMaterial({color:0x1a130d, roughness:1, flatShading:true});
+const charMat2 = new THREE.MeshStandardMaterial({color:0x0e0a07, roughness:1, flatShading:true});
+const emberMat = new THREE.MeshStandardMaterial({color:0x220a04, emissive:0xff5510, emissiveIntensity:2.4});
+
+function buildAshLordMesh(){
+  const g=new THREE.Group();
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.72,1.8,8), charMat);
+  torso.position.y=2.1; torso.castShadow=true; g.add(torso);
+  const crack=new THREE.Mesh(new THREE.BoxGeometry(0.08,1.2,0.06), emberMat);
+  crack.position.set(0.1,2.1,0.42); g.add(crack);
+  const crack2=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.8,0.06), emberMat);
+  crack2.position.set(-0.16,1.9,0.44); crack2.rotation.z=0.5; g.add(crack2);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.34,8,7), charMat2);
+  head.position.y=3.3; head.castShadow=true; g.add(head);
+  for(const s of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,5), emberMat);
+    eye.position.set(0.14*s,3.34,0.28); g.add(eye);
+  }
+  for(let i=0;i<5;i++){
+    const horn=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.7,5), charMat2);
+    const ha=-1.9+i*0.95;
+    horn.position.set(Math.sin(ha)*0.22,3.62,Math.cos(ha)*0.12);
+    horn.rotation.x=-0.4-Math.cos(ha)*0.3; horn.rotation.z=Math.sin(ha)*0.5;
+    g.add(horn);
+  }
+  const arms=[], legs=[];
+  for(const s of [-1,1]){
+    const arm=new THREE.Group(); arm.position.set(0.72*s,2.7,0);
+    const a1=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.2,1.7,6), charMat);
+    a1.position.y=-0.85; a1.castShadow=true; arm.add(a1);
+    const claw=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.4,5), emberMat);
+    claw.position.y=-1.85; claw.rotation.x=Math.PI; arm.add(claw);
+    g.add(arm); arms.push(arm);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.26,1.6,6), charMat2);
+    leg.position.set(0.34*s,0.8,0); leg.castShadow=true; g.add(leg); legs.push(leg);
+  }
+  const shroud=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.2,8,1,true), charMat2);
+  shroud.position.y=1.1; g.add(shroud);
+  g.scale.setScalar(1.5);
+  return {group:g, arms, legs};
+}
+
 const ETYPES = {
   ghoul: {name:'Утопец',      hp:60,  speed:4.4, dmg:13, xp:40,  radius:0.6, attackRange:2.1, build:buildGhoulMesh},
   ghost: {name:'Полуночница', hp:50,  speed:3.1, dmg:16, xp:55,  radius:0.6, attackRange:2.5, build:buildGhostMesh},
@@ -1362,7 +1408,8 @@ const ETYPES = {
   cultist: {name:'Культист',   hp:60,  speed:3.0, dmg:14, xp:80,  radius:0.6, attackRange:2.4, build:buildCultistMesh},
   leshy: {name:'Леший Древнего Леса', hp:520, speed:2.1, dmg:36, xp:280, radius:1.7, attackRange:5.0, build:buildLeshyMesh, boss:true},
   swamplord: {name:'Болотный Повелитель', hp:760, speed:2.0, dmg:32, xp:380, radius:2.0, attackRange:5.2, build:buildSwampLordMesh, boss:true},
-  knight: {name:'Павший Страж', hp:820, speed:2.6, dmg:34, xp:400, radius:1.5, attackRange:4.6, build:buildKnightMesh, boss:true}
+  knight: {name:'Павший Страж', hp:820, speed:2.6, dmg:34, xp:400, radius:1.5, attackRange:4.6, build:buildKnightMesh, boss:true},
+  ashlord: {name:'Повелитель Пепла', hp:900, speed:2.3, dmg:38, xp:450, radius:1.8, attackRange:5.0, build:buildAshLordMesh, boss:true}
 };
 
 class Enemy {
@@ -1450,14 +1497,24 @@ class Enemy {
     this.dead=true; this.deathT=0;
     sfx('kill');
     state.kills++;
+    for(const c of CONTRACTS){
+      if(!c.done && c.type===this.type){
+        c.p++;
+        if(c.p>=c.need){
+          c.done=true;
+          showMsg('Заказ выполнен: '+c.title+' — награда в окне заказов (J)', '#e0b64f', 3);
+          tone(760,0.2,'sine',0.1);
+        }
+      }
+    }
     if(this.nest) this.nest.alive--;
     gainXp(this.xp);
     const sv=stats();
     if(sv.vamp>0){ player.hp=Math.min(player.maxHp, player.hp+sv.vamp); }
     rollLoot(this.pos.x, this.pos.z, this.boss);
     if(Math.random()<0.45){
-      const tn={ghoul:'Клык утопца', ghost:'Эктоплазма полуночницы', leshy:'Ветвь лешего', wolf:'Клык бестии', rotter:'Гнилой желчный пузырь', skeleton:'Ржавый медальон', harpy:'Перо гарпии', cultist:'Проклятый фолиант', swamplord:'Сердце топей', knight:'Обломок печатей'}[this.type];
-      const tp={ghoul:14, ghost:20, leshy:70, wolf:16, rotter:22, skeleton:24, harpy:20, cultist:30, swamplord:110, knight:120}[this.type];
+      const tn={ghoul:'Клык утопца', ghost:'Эктоплазма полуночницы', leshy:'Ветвь лешего', wolf:'Клык бестии', rotter:'Гнилой желчный пузырь', skeleton:'Ржавый медальон', harpy:'Перо гарпии', cultist:'Проклятый фолиант', swamplord:'Сердце топей', knight:'Обломок печатей', ashlord:'Обугленное сердце'}[this.type];
+      const tp={ghoul:14, ghost:20, leshy:70, wolf:16, rotter:22, skeleton:24, harpy:20, cultist:30, swamplord:110, knight:120, ashlord:130}[this.type];
       player.inventory.push({kind:'trophy', rarity:this.boss?2:0, name:tn, price:tp});
       showMsg('Трофей: '+tn, '#c8b89a', 1.2);
     }
@@ -1499,9 +1556,10 @@ class Enemy {
         spawnParticles(sp, 34, {cols:[[1,0.9,0.5],[1,0.7,0.2],[1,1,1]], speed:7, life:0.7, grav:5, spread:0.2});
         ringBurst(sp, 0xffd870, 2, 0.5);
         this.stun=2.4; this.state='chase';
+        player.counterT=3; player.dashAtkT=1.2;
         if(this.type==='skeleton'||this.type==='knight'){
           this.shieldUp=false; this.shieldCd=6;
-          showSub('Щит сломан!', 1.2);
+          showSub('Щит сломан! Контратака усилена', 1.2);
         }
         showMsg('Идеальное парирование!', '#ffd870', 1.2);
         shake=Math.max(shake,0.3);
@@ -1569,12 +1627,12 @@ class Enemy {
         this.phase=2; this.speed*=1.2;
         showMsg(this.name+': пробуждается тьма!', '#ff7050', 2);
         ringBurst(this.pos, 0xff5030, 7, 0.8); shake=Math.max(shake,0.5); sfx('heavy');
-        this.summon(2, this.type==='knight'?'skeleton':'rotter');
+        this.summon(2, this.type==='knight'?'skeleton':(this.type==='ashlord'?'ghost':'rotter'));
       } else if(this.phase===2 && fr<=0.3){
         this.phase=3; this.speed*=1.25;
         showMsg(this.name+': последняя ярость!', '#ff4030', 2);
         ringBurst(this.pos, 0xff5030, 9, 0.9); shake=Math.max(shake,0.6); sfx('heavy');
-        this.summon(2, this.type==='swamplord'?'ghoul':'skeleton');
+        this.summon(2, this.type==='swamplord'?'ghoul':(this.type==='ashlord'?'ghost':'skeleton'));
       }
     }
     if(!this.shieldUp){
@@ -1815,7 +1873,7 @@ class Enemy {
       if(M.arms) M.arms.forEach(a=>{ a.rotation.x=-2.2+Math.sin(this.anim*24)*0.1; });
       if(this.stateT<=0){
         this.state='chase';
-        if(this.type==='leshy'||this.type==='swamplord'||this.type==='knight'){
+        if(this.type==='leshy'||this.type==='swamplord'||this.type==='knight'||this.type==='ashlord'){
           // удар по площади
           ringBurst(this.pos, 0x88ff44, 5, 0.7);
           spawnParticles(this.pos.clone().setY(this.pos.y+0.5), 40, {cols:[[0.4,0.3,0.15],[0.25,0.2,0.1]], speed:6, life:0.9, grav:9, spread:1.6});
@@ -2087,6 +2145,32 @@ addNest(SWAMP_C.x-5,SWAMP_C.z-45,'ghost',2,50,32,6);
 addNest(RUINS_C.x,RUINS_C.z-16,'leshy',1,30,110,6);
 addNest(RUINS_C.x,RUINS_C.z+22,'knight',1,34,140,7);
 addNest(SWAMP_C.x,SWAMP_C.z,'swamplord',1,50,150,8);
+addNest(0,-170,'ashlord',1,40,160,9);
+
+// ---------------- ОХОТНИЧЬИ ЗАКАЗЫ ----------------
+const CONTRACTS=[];
+function addContract(type, need, title, reward, itemRar){
+  CONTRACTS.push({type, need, p:0, title, reward, itemRar, done:false, claimed:false});
+}
+addContract('ghoul', 6, 'Зачистка гнилых топей: утопцы', 120);
+addContract('wolf', 5, 'Стая бестий у старого тракта', 100);
+addContract('harpy', 4, 'Перья для знамени: гарпии', 130);
+addContract('rotter', 3, 'Ядовитые гнильцы в топях', 150);
+addContract('cultist', 3, 'Еретики-культисты', 170);
+addContract('leshy', 1, 'Леший Древнего Леса', 300, 2);
+addContract('swamplord', 1, 'Болотный Повелитель', 350, 2);
+addContract('knight', 1, 'Павший Страж Руин', 350, 2);
+addContract('ashlord', 1, 'Повелитель Пепла', 400, 3);
+function claimContract(i){
+  const c=CONTRACTS[i];
+  if(!c||!c.done||c.claimed) return;
+  c.claimed=true;
+  player.orens+=c.reward;
+  if(c.itemRar!==undefined) player.inventory.push(genItem(Math.random()<0.6?'sword':'amulet', c.itemRar, player.level));
+  showMsg('Награда получена: '+c.reward+' оренов', '#e0c060', 2);
+  sfx('chest');
+  renderContracts();
+}
 // бестии
 addNest(-30,-40,'wolf',3,34,24,2);
 addNest(90,80,'wolf',3,36,24,4);
@@ -2593,6 +2677,7 @@ const SKILLS=[
   {id:'a4', br:2, name:'Отвар Ласточки', desc:'+3 HP/с постоянной регенерации за ранг', max:2},
   {id:'a5', br:2, name:'Метаболизм', desc:'+50% длительности эликсиров за ранг', max:2},
   {id:'a6', br:2, name:'Яд на клинке', desc:'Удары мечом отравляют чудовищ', max:1},
+  {id:'a7', br:2, name:'Хитрый охотник', desc:'+25% цены трофеев за ранг', max:2},
   {id:'f6', br:1, name:'Комбо-мастер', desc:'Каждый 3-й быстрый удар — комбо ×1.8', max:1},
   {id:'f7', br:1, name:'Раскалённая сталь', desc:'Силовой удар поджигает врагов', max:1},
   {id:'v1', br:3, name:'Ветренистый рывок', desc:'+25% дальности переката за ранг', max:2},
@@ -2618,7 +2703,8 @@ function stats(){
     chain:sk.m4||0, meteor:!!sk.m5, whirl:!!sk.f3, rune:null, maxHpBonus:0,
     dashDist:1+(sk.v1||0)*0.25, dashIfr:0.5+(sk.v2||0)*0.2, counter:!!sk.v3,
     dashDmg:!!sk.v4, stamRegen:1+(sk.v5||0)*0.5, combo:!!sk.f6,
-    heavyBurn:!!sk.f7, poisonBlade:!!sk.a6};
+    heavyBurn:!!sk.f7, poisonBlade:!!sk.a6,
+    trophyMult:1+(sk.a7||0)*0.25};
   s.signDmg+=(sk.m1||0)*0.15;
   s.manaRegen+=(sk.m2||0)*0.4;
   s.costMult-=(sk.m3||0)*0.10;
@@ -2640,6 +2726,7 @@ function stats(){
     else s.maxHpBonus+=20;
   }
   if(player.elixT.thunder>0){ s.swordDmg*=1.3; s.signDmg*=1.3; }
+  if(player.oilT>0) s.swordDmg*=1.25;
   s.costMult=Math.max(0.4, s.costMult);
   return s;
 }
@@ -2922,6 +3009,7 @@ const TRADE_GOODS={
     {id:'swallow', name:'Эликсир «Ласточка»', desc:'регенерация здоровья', price:60},
     {id:'thunder', name:'Эликсир «Гром»', desc:'+30% урона', price:80},
     {id:'owl', name:'Эликсир «Филин»', desc:'знаки без траты маны', price:80},
+    {id:'oil', name:'Масло для меча', desc:'+25% урона мечом на 60 с', price:50},
     {id:'heal', name:'Услуги знахарки', desc:'восстановить всё здоровье', price:20},
   ],
   mage:[
@@ -2935,7 +3023,7 @@ let curTrader=null;
 function whetPrice(){ return 60+(player.equipped.sword?(player.equipped.sword.plus||0)*40:0); }
 function goodPrice(g){ return g.id==='whet'?whetPrice():g.price; }
 function sellPrice(it){
-  if(it.kind==='trophy') return it.price||10;
+  if(it.kind==='trophy') return Math.round((it.price||10)*stats().trophyMult);
   if(it.kind==='mutagen') return 90;
   return [15,45,120,300][it.rarity]+(it.plus?it.plus*20:0);
 }
@@ -2950,6 +3038,7 @@ function buyGood(i){
   else if(g.id==='mana'){ player.mana=player.maxMana; }
   else if(g.id==='xpscroll'){ gainXp(120); }
   else if(g.id==='relic'){ player.inventory.push(genItem(Math.random()<0.5?'amulet':'ring', Math.random()<0.25?2:1, player.level)); }
+  else if(g.id==='oil'){ player.oilT=60; showSub('Клинок смазан: +25% урона мечом', 1.6); spawnParticles(player.pos.clone().setY(player.pos.y+1.3), 14, {cols:[[0.5,0.35,0.1],[0.8,0.6,0.2]], speed:1.5, life:0.7, grav:-1, spread:0.4}); }
   else if(g.id==='forgesword'){ player.inventory.push(genItem('sword', player.level>=10?3:(player.level>=6?2:1), player.level)); }
   else if(g.id==='mutagen'){ player.inventory.push(genItem('mutagen',2,player.level)); }
   else if(g.id==='whet'){
@@ -3014,6 +3103,48 @@ document.getElementById('tradewin').addEventListener('click', (e)=>{
 document.getElementById('tradeoverlay').addEventListener('click', (e)=>{
   if(e.target.id==='tradeoverlay') toggleTrade();
 });
+function renderContracts(){
+  let html='<div id="tradehead">ОХОТНИЧЬИ ЗАКАЗЫ<span style="margin-left:auto;font-size:14px;color:#e0c060">Серебро: <b>'+player.orens+'</b></span>'+
+    '<button class="invbtn" data-act="cclose" style="float:none;margin-left:14px">Закрыть (J)</button></div><div id="tradebody">';
+  html+='<div class="istat" style="margin-bottom:10px">Трактирщик разузнал о чудовищах, досаждающих округе. Выслеживайте их по своим угодьям — за головы назначена награда.</div>';
+  let any=false;
+  CONTRACTS.forEach((c,i)=>{
+    any=true;
+    html+='<div class="invitem"><span>'+(c.done?'<span style="color:#7fd85a">✔</span> ':'')+c.title+
+      ' <span style="color:#8f8668">('+Math.min(c.p,c.need)+'/'+c.need+')</span></span>'+
+      (c.claimed?'<span style="color:#8f8668">награда получена</span>'+
+        ''+
+        '':'<button class="invbtn" data-act="claim" data-i="'+i+'"'+(c.done?'':' disabled')+'>'+(c.done?'Забрать '+c.reward+' оренов':'В работе')+'</button>')+'</div>';
+  });
+  if(!any) html+='<div class="istat">Заказов пока нет.</div>';
+  html+='</div>';
+  document.getElementById('contractwin').innerHTML=html;
+}
+function toggleContracts(){
+  if(state.dead) return;
+  if(state.uiOpen){
+    state.uiOpen=false;
+    document.getElementById('contractoverlay').style.display='none';
+    state.paused=false; lockPointer();
+    return;
+  }
+  if(state.tradeOpen) return;
+  state.uiOpen=true; state.paused=true;
+  for(const k in keys) keys[k]=false;
+  document.exitPointerLock();
+  renderContracts();
+  document.getElementById('contractoverlay').style.display='flex';
+}
+document.getElementById('contractwin').addEventListener('click', (e)=>{
+  const t=e.target.closest('[data-act]');
+  if(!t) return;
+  const act=t.getAttribute('data-act');
+  if(act==='cclose') toggleContracts();
+  else if(act==='claim') claimContract(+t.getAttribute('data-i'));
+});
+document.getElementById('contractoverlay').addEventListener('click', (e)=>{
+  if(e.target.id==='contractoverlay') toggleContracts();
+});
 function interactKey(){
   for(const c of chests){
     if(!c.open && Math.hypot(player.pos.x-c.x, player.pos.z-c.z)<2.4){ tryOpenChest(); return; }
@@ -3023,7 +3154,13 @@ function interactKey(){
     const d=Math.hypot(player.pos.x-t.x, player.pos.z-t.z);
     if(d<bd){ bd=d; best=t; }
   }
-  if(best) toggleTrade(best);
+  if(best){ toggleTrade(best); return; }
+  if(safeAt(player.pos.x,player.pos.z)){
+    player.hp=player.maxHp; player.mana=player.maxMana; player.stam=player.maxStam; player.potionCd=0;
+    showMsg('Вы отдыхаете у костра — силы восстановлены', '#e0a860', 2.2);
+    spawnParticles(player.pos.clone().setY(player.pos.y+1.2), 24, {cols:[[1,0.6,0.2],[1,0.85,0.4]], speed:2, life:1, grav:-1.5, spread:0.6});
+    sfx('potion');
+  }
 }
 
 // ---------------- УПРАВЛЕНИЕ ----------------
@@ -3040,6 +3177,12 @@ document.addEventListener('keydown', (e)=>{
   if(e.code==='KeyF'){
     if(state.tradeOpen){ toggleTrade(); return; }
     if(!state.paused && !state.dead && !state.uiOpen) interactKey();
+    return;
+  }
+  if(e.code==='KeyJ'){
+    e.preventDefault();
+    if(state.tradeOpen){ toggleTrade(); return; }
+    if(!state.dead && (state.uiOpen || document.pointerLockElement===canvas)) toggleContracts();
     return;
   }
   if(state.paused||state.dead) return;
@@ -3228,6 +3371,7 @@ function update(dt){
   if(player.comboT>0) player.comboT-=dt;
   if(player.counterT>0) player.counterT-=dt;
   if(player.dashAtkT>0) player.dashAtkT-=dt;
+  if(player.oilT>0) player.oilT-=dt;
 
   if(player.stamDelay>0) player.stamDelay-=dt;
   else player.stam=Math.min(player.maxStam, player.stam+24*stats().stamRegen*dt);
@@ -3284,8 +3428,14 @@ function update(dt){
   _fogC.setHex(0x0d1218).lerp(_swC,wsw).lerp(_ruC,wru);
   scene.fog.color.lerp(_fogC, Math.min(1,dt*1.5));
   scene.background.lerp(_fogC, Math.min(1,dt*1.5));
-  const fd=0.028+wsw*0.012-wru*0.004;
+  const surge=Math.pow(Math.max(0, Math.sin(state.time*0.017)),3);
+  if(surge>0.65 && !state.surgeOn){ state.surgeOn=true; showMsg('Туман сгущается...', '#8ba39a', 2.5); }
+  if(surge<0.15) state.surgeOn=false;
+  const fd=0.028+wsw*0.012-wru*0.004+surge*0.013;
   scene.fog.density+=(fd-scene.fog.density)*Math.min(1,dt*1.5);
+  const dayK=0.5+0.5*Math.sin(state.time*0.013);
+  moonLight.intensity=0.35+dayK*0.35;
+  ambLight.intensity=0.32+dayK*0.36;
   moonLight.position.set(player.pos.x+60, 90, player.pos.z-40);
   moonLight.target.position.set(player.pos.x, 0, player.pos.z);
 
