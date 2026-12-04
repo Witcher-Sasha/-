@@ -151,12 +151,12 @@
   <h2>— туманный лес —</h2>
   <div class="controls">
     <b>W A S D</b> — движение &nbsp;•&nbsp; <b>Shift</b> — бег &nbsp;•&nbsp; <b>Мышь</b> — обзор<br>
-    <b>Пробел</b> — рывок-уклонение (неуязвимость) &nbsp;•&nbsp; <b>ЛКМ</b> — быстрый удар<br>
-    <b>Удержание ЛКМ</b> — силовой удар &nbsp;•&nbsp; <b>ПКМ</b> — блок / парирование<br>
+    <b>Пробел / Alt</b> — перекат в сторону движения (неуязвимость, без клавиш — отскок назад) &nbsp;•&nbsp; <b>ЛКМ</b> — быстрый удар с выпадом<br>
+    <b>Удержание ЛКМ</b> — силовой удар (пробивает щит, отбрасывает) &nbsp;•&nbsp; <b>ПКМ</b> — блок / парирование<br>
     <b>1–5</b> — Знаки: Игни, Аард, Квен, Ирден, Аксий &nbsp;•&nbsp; <b>E + 1–5</b> — тёмная версия знака<br>
     <b>Q</b> — зелье &nbsp;•&nbsp; <b>F</b> — сундук / торговец &nbsp;•&nbsp; <b>E + 1</b> (удерживать) — огнемёт<br>
     <b>Tab / K</b> — прокачка и инвентарь &nbsp;•&nbsp; компас и мини-карта — вверху и справа
-    <span style="color:#7d7458">Парирование (ПКМ прямо перед ударом врага) оглушает чудовище</span>
+    <span style="color:#7d7458">Парирование (ПКМ прямо перед ударом врага) оглушает чудовище. После переката следующий удар сильнее. Враги бродят по своим угодьям и замечают вас не сразу — подходите из тени</span>
   </div>
   <button class="bigbtn" id="startbtn">НАЧАТЬ ОХОТУ</button>
 </div>
@@ -798,7 +798,7 @@ const player = {
   elixirs: {swallow:1, thunder:1, owl:1},
   elixT: {swallow:0, thunder:0, owl:0},
   stamDelay: 0, dodgeT: 0, dodgeDir: new THREE.Vector3(),
-  comboN: 0, comboT: 0, counterT: 0, dashHitDone: false, poisonT: 0,
+  comboN: 0, comboT: 0, counterT: 0, dashHitDone: false, poisonT: 0, dashAtkT: 0, dip: 0,
   iframes: 0, blocking: false, blockTime: 0,
   charging: false, chargeT: 0,
   quen: 0, quenT: 0, quenDomeT: 0,
@@ -872,7 +872,12 @@ function updateSword(dt, moving, sprinting){
       if(!swordAnim.hitDone && k>0.34 && k<0.6){
         swordAnim.hitDone=true;
         doMeleeHit(2.7, 0.45, playerAttackDamage(1), false);
+        slashArc(false);
         sfx('swing');
+      }
+      if(k>0.25 && k<0.62){
+        const f2=new THREE.Vector3(); camera.getWorldDirection(f2); f2.y=0; f2.normalize();
+        player.pos.x+=f2.x*2.8*dt; player.pos.z+=f2.z*2.8*dt;
       }
     } else {
       if(k<0.25) lerpPose(POSE.windH, POSE.windH, 0, _pose);
@@ -881,8 +886,13 @@ function updateSword(dt, moving, sprinting){
       if(!swordAnim.hitDone && k>0.3 && k<0.55){
         swordAnim.hitDone=true;
         doMeleeHit(3.3, 0.2, playerAttackDamage(2.3), true);
+        slashArc(true);
         sfx('heavy');
         shake=Math.max(shake,0.25);
+      }
+      if(k>0.25 && k<0.55){
+        const f2=new THREE.Vector3(); camera.getWorldDirection(f2); f2.y=0; f2.normalize();
+        player.pos.x+=f2.x*3.6*dt; player.pos.z+=f2.z*3.6*dt;
       }
     }
     if(k>=1) swordAnim=null;
@@ -904,6 +914,27 @@ function playerAttackDamage(mult){
   const s=stats();
   const base=(20 + player.level*3.2)*s.swordDmg + (s.swordFlat||0);
   return base * mult * rnd(0.9,1.15);
+}
+
+function slashArc(heavy){
+  const inner=heavy?1.0:0.7, outer=heavy?2.7:2.0;
+  const geo=new THREE.RingGeometry(inner, outer, 26, 1, Math.PI/2-1.05, 2.1);
+  const mat=new THREE.MeshBasicMaterial({color:heavy?0xffd890:0xbfe8ff, transparent:true, opacity:0.8, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false});
+  const m=new THREE.Mesh(geo, mat);
+  m.rotation.x=-Math.PI/2;
+  const g=new THREE.Group();
+  g.rotation.y=player.yaw;
+  g.add(m);
+  g.position.set(player.pos.x, player.pos.y+1.35, player.pos.z);
+  scene.add(g);
+  let t=0;
+  effects.push({update(dt){
+    t+=dt;
+    m.material.opacity=0.8*(1-t/0.18);
+    g.scale.setScalar(1+t*2.2);
+    if(t>0.18){ scene.remove(g); m.geometry.dispose(); m.material.dispose(); return false; }
+    return true;
+  }});
 }
 
 function doMeleeHit(range, angleCos, dmg, heavy){
@@ -937,14 +968,22 @@ function doMeleeHit(range, angleCos, dmg, heavy){
         if(s.combo && player.comboN%3===0){ dd*=1.8; showSub('Комбо!', 0.8); }
       }
       if(player.counterT>0){ dd*=1.6; player.counterT=0; showSub('Ответный выпад!', 0.8); }
+      if(player.dashAtkT>0){ dd*=1.25; player.dashAtkT=0; }
       if(heavy&&s.heavyBurn) e.burn=Math.max(e.burn,2.5);
       if(s.poisonBlade) e.poison=Math.max(e.poison,2.5);
-      e.takeDamage(dd, false, fwd);
+      e.takeDamage(dd, false, fwd, false, heavy);
+      if(heavy && !e.boss){
+        e.pos.x+=fwd.x*2.2; e.pos.z+=fwd.z*2.2;
+        e.stun=Math.max(e.stun,0.55); e.atkCd=Math.max(e.atkCd,1);
+      }
       hitAny=true;
     }
   }
   if(s.whirl&&heavy&&hitAny) ringBurst(player.pos, 0xd8e8ff, 3.2, 0.4);
-  if(hitAny){ shake=Math.max(shake, heavy?0.3:0.12); }
+  if(hitAny){
+    shake=Math.max(shake, heavy?0.32:0.12);
+    if(heavy) player.pitch=Math.min(1.45, player.pitch+0.035);
+  }
   const sp=new THREE.Vector3(); swordGroup.getWorldPosition(sp);
   spawnParticles(sp, heavy?10:5, {cols:[[0.7,0.85,1]], speed:2, life:0.3, grav:2, spread:0.15});
 }
@@ -952,6 +991,19 @@ function doMeleeHit(range, angleCos, dmg, heavy){
 // ---------------- ВРАГИ ----------------
 const enemies=[];
 
+function makeAlertSprite(){
+  const c=document.createElement('canvas'); c.width=64; c.height=64;
+  const g=c.getContext('2d');
+  g.font='bold 48px Georgia'; g.textAlign='center';
+  g.lineWidth=6; g.strokeStyle='rgba(0,0,0,0.9)';
+  g.strokeText('!', 32, 48);
+  g.fillStyle='#ff4030';
+  g.fillText('!', 32, 48);
+  const tex=new THREE.CanvasTexture(c);
+  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false}));
+  spr.scale.set(0.9,0.9,1);
+  return {c, tex, spr, g};
+}
 function makeBarSprite(){
   const c=document.createElement('canvas'); c.width=128; c.height=34;
   const tex=new THREE.CanvasTexture(c);
@@ -1333,6 +1385,10 @@ class Enemy {
     this.diveCd=rnd(2,4); this.circleA=Math.random()*7; this.diveVx=0; this.diveVz=0;
     this.shootCd=rnd(1.5,3); this.spitCd=rnd(3,5);
     this.atkCd=rnd(0.5,1.5); this.teleCd=rnd(4,8); this.rootCd=6;
+    this.aiState='wander'; this.aggro=false; this.alertT=0; this.loseT=0;
+    this.wanderT=rnd(1,4); this.wx=x; this.wz=z; this.idleT=0;
+    this.sight=this.boss?26:(type==='ghost'?22:(type==='wolf'||type==='harpy'?20:16));
+    this.hearR=(type==='wolf'?7:5);
     this.dead=false; this.deathT=0;
     this.anim=Math.random()*10;
     this.leapT=rnd(2,5); this.leapVel=new THREE.Vector3();
@@ -1343,12 +1399,16 @@ class Enemy {
     this.bar.spr.position.y=(this.boss?10.5:2.3);
     this.mesh.group.add(this.bar.spr);
     drawBar(this);
+    this.alert=makeAlertSprite();
+    this.alert.spr.position.set(0, this.boss?11.6:3.1, 0);
+    this.alert.spr.visible=false;
+    this.mesh.group.add(this.alert.spr);
     if(this.boss){
       this.mesh.group.scale.multiplyScalar(1.5);
     }
     spawnParticles(this.pos.clone().setY(this.pos.y+1), 26, {cols:[[0.5,0.2,0.8],[0.8,0.4,1]], speed:3, life:0.9, grav:-1, spread:0.8});
   }
-  takeDamage(amount, isSign, dir, silent){
+  takeDamage(amount, isSign, dir, silent, heavy){
     if(this.dead) return;
     let d=amount;
     if(isSign && this.type==='ghost') d*=2.2;
@@ -1357,12 +1417,21 @@ class Enemy {
     if(this.shieldUp && !isSign && dir){
       const fx=Math.sin(this.mesh.group.rotation.y), fz=Math.cos(this.mesh.group.rotation.y);
       if(dir.x*fx+dir.z*fz < -0.1){
-        d*=0.15;
-        spawnParticles(this.pos.clone().setY(this.pos.y+1.2), 10, {cols:[[0.9,0.85,0.6],[1,1,0.8]], speed:4, life:0.4, grav:4});
-        tone(180,0.08,'square',0.1);
-        showSub('Щит держит — парируйте или бейте знаками', 1.2);
+        if(heavy){
+          d*=0.6;
+          this.shieldUp=false; this.shieldCd=6;
+          spawnParticles(this.pos.clone().setY(this.pos.y+1.2), 18, {cols:[[0.9,0.85,0.6],[1,1,0.8]], speed:5, life:0.5, grav:4});
+          tone(140,0.14,'square',0.14);
+          showSub('Щит пробит силовым ударом!', 1.2);
+        } else {
+          d*=0.15;
+          spawnParticles(this.pos.clone().setY(this.pos.y+1.2), 10, {cols:[[0.9,0.85,0.6],[1,1,0.8]], speed:4, life:0.4, grav:4});
+          tone(180,0.08,'square',0.1);
+          showSub('Щит держит — парируйте, силовой удар или знаки', 1.2);
+        }
       }
     }
+    if(!this.aggro && this.charmed<=0) this.setAggro();
     this.hp-=d;
     this.stun=Math.max(this.stun, 0.12);
     const pp=this.pos.clone().setY(this.pos.y+(this.boss?2.5:1.2));
@@ -1397,6 +1466,13 @@ class Enemy {
     this.bar.spr.visible=false;
     showMsg(this.name+' повержен!', this.boss?'#e0b64f':'#b3a884', 1.6);
     if(this.boss){ shake=Math.max(shake,0.5); }
+  }
+  setAggro(){
+    if(this.aggro||this.dead) return;
+    this.aggro=true;
+    this.aiState='alert'; this.alertT=this.boss?0.35:0.5;
+    this.alert.spr.visible=true;
+    tone(560,0.12,'square',0.05);
   }
   summon(n,type){
     for(let i=0;i<n;i++){
@@ -1529,21 +1605,54 @@ class Enemy {
       }
     }
     if(!tgt){
-      if(safeAt(player.pos.x,player.pos.z) && !safeAt(this.pos.x,this.pos.z)){
+      const pdx=player.pos.x-this.pos.x, pdz=player.pos.z-this.pos.z;
+      const pdist=Math.hypot(pdx,pdz);
+      const playerSafe=safeAt(player.pos.x,player.pos.z);
+      if(!this.aggro && !playerSafe && !state.dead){
+        const fx=Math.sin(M.group.rotation.y), fz=Math.cos(M.group.rotation.y);
+        const facing=(pdx*fx+pdz*fz)/Math.max(pdist,0.001);
+        if(pdist<this.sight && (facing>0.35 || pdist<this.hearR)) this.setAggro();
+      }
+      if(this.aggro){
+        if(state.dead || playerSafe || pdist>this.sight*1.9) this.loseT+=dt; else this.loseT=0;
+        if(this.loseT>2.5){ this.aggro=false; this.aiState='return'; this.alert.spr.visible=false; }
+      }
+      if(this.aiState==='alert'){
         tx=player.pos.x; tz=player.pos.z;
-        if(this.nest){ tx=this.nest.x; tz=this.nest.z; this.hp=Math.min(this.maxHp, this.hp+this.maxHp*0.1*dt); }
-      } else if(this.nest){
-        const nd=Math.hypot(this.pos.x-this.nest.x, this.pos.z-this.nest.z);
-        if(nd>this.nest.leashR){
-          tx=this.nest.x; tz=this.nest.z;
-          this.hp=Math.min(this.maxHp, this.hp+this.maxHp*0.1*dt);
+        this.alertT-=dt;
+        if(this.alertT<=0){ this.aiState='chase'; this.alert.spr.visible=false; }
+      } else if(this.aiState==='wander'){
+        this.wanderT-=dt;
+        if(this.idleT>0) this.idleT-=dt;
+        if(this.wanderT<=0 || (this.idleT<=0 && Math.hypot(this.wx-this.pos.x,this.wz-this.pos.z)<1.2)){
+          this.wanderT=rnd(3,7);
+          this.idleT=Math.random()<0.35?rnd(1,3):0;
+          const a=rnd(0,Math.PI*2), r=rnd(2,10);
+          const bx=this.nest?this.nest.x:this.pos.x, bz=this.nest?this.nest.z:this.pos.z;
+          this.wx=bx+Math.cos(a)*r; this.wz=bz+Math.sin(a)*r;
+        }
+        tx=this.wx; tz=this.wz;
+      } else if(this.aiState==='return'){
+        this.hp=Math.min(this.maxHp, this.hp+this.maxHp*0.08*dt);
+        if(this.nest){ tx=this.nest.x; tz=this.nest.z; }
+        if(!this.nest || Math.hypot(tx-this.pos.x,tz-this.pos.z)<3){
+          this.aiState='wander'; this.wx=this.pos.x; this.wz=this.pos.z;
+        }
+      } else {
+        tx=player.pos.x; tz=player.pos.z;
+        if(this.nest){
+          const nd=Math.hypot(this.pos.x-this.nest.x, this.pos.z-this.nest.z);
+          if(nd>this.nest.leashR){
+            this.aggro=false; this.aiState='return'; this.alert.spr.visible=false;
+            tx=this.nest.x; tz=this.nest.z;
+          }
         }
       }
     }
     const dx=tx-this.pos.x, dz=tz-this.pos.z;
     const dist=Math.hypot(dx,dz);
     let dirx=dx/Math.max(dist,0.001), dirz=dz/Math.max(dist,0.001);
-    if(this.type==='wolf' && dist>4 && !tgt){
+    if(this.type==='wolf' && dist>4 && !tgt && this.aiState==='chase'){
       const w=this.flankS*(1-Math.min(1,dist/20))*0.9;
       const nx=dirx+(-dirz)*w, nz=dirz+dirx*w;
       const nl=Math.hypot(nx,nz)||1; dirx=nx/nl; dirz=nz/nl;
@@ -1557,7 +1666,7 @@ class Enemy {
     let sp=this.speed*(this.freezeT>0?0.15:(this.slowed>0?0.4:1));
     this.slowed=0;
 
-    if(this.type==='leshy'){
+    if(this.type==='leshy' && (this.aggro||this.charmed>0)){
       this.rootCd-=dt;
       if(this.rootCd<=0 && dist<24){
         this.rootCd=rnd(6,9);
@@ -1570,7 +1679,7 @@ class Enemy {
     }
     if(this.type==='ghost'){
       this.teleCd-=dt;
-      if(this.teleCd<=0 && dist>7 && this.charmed<=0 && this.yrdenMark<=0 && !safeAt(player.pos.x,player.pos.z)){
+      if(this.teleCd<=0 && dist>7 && this.charmed<=0 && this.yrdenMark<=0 && this.aiState==='chase' && !safeAt(player.pos.x,player.pos.z)){
         this.teleCd=rnd(5,8);
         const fwd=new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize();
         const tx=player.pos.x-fwd.x*2.8, tz=player.pos.z-fwd.z*2.8;
@@ -1579,7 +1688,7 @@ class Enemy {
         spawnParticles(this.pos.clone().setY(this.pos.y+1.4), 16, {cols:[[0.6,0.8,1],[0.9,0.5,1]], speed:3, life:0.6, grav:-1, spread:0.6});
       }
     }
-    if(this.type==='swamplord'){
+    if(this.type==='swamplord' && (this.aggro||this.charmed>0)){
       this.spitCd-=dt;
       if(this.spitCd<=0 && dist<18 && dist>4 && !safeAt(player.pos.x,player.pos.z)){
         this.spitCd=rnd(4,6);
@@ -1612,6 +1721,31 @@ class Enemy {
       return;
     }
 
+    if(this.type==='harpy' && this.aiState!=='chase' && this.charmed<=0){
+      const gx=tx-this.pos.x, gz=tz-this.pos.z, gd=Math.hypot(gx,gz);
+      if(gd>1 && this.aiState!=='alert'){ this.pos.x+=gx/gd*sp*0.5*dt; this.pos.z+=gz/gd*sp*0.5*dt; }
+      if(M.wings) M.wings.forEach(wg=>{ wg.rotation.z=Math.sin(this.anim*10)*0.5; });
+      this.pos.y=terrainHeight(this.pos.x,this.pos.z)+2.4+Math.sin(this.anim*2)*0.4;
+      const bh=Math.hypot(this.pos.x,this.pos.z);
+      if(bh>WORLD_R+6){ this.pos.x*=(WORLD_R+6)/bh; this.pos.z*=(WORLD_R+6)/bh; }
+      M.group.position.copy(this.pos);
+      if(this.hp<this.maxHp) drawBar(this);
+      return;
+    }
+    if(this.type==='cultist' && this.aiState!=='chase' && this.charmed<=0){
+      const gx=tx-this.pos.x, gz=tz-this.pos.z, gd=Math.hypot(gx,gz);
+      if(gd>1 && this.aiState!=='alert'){
+        this.pos.x+=gx/gd*sp*0.5*dt; this.pos.z+=gz/gd*sp*0.5*dt;
+        if(M.arms) M.arms.forEach((a,ai)=>{ a.rotation.x=Math.sin(this.anim*5+ai*Math.PI)*0.4; });
+        if(M.legs) M.legs.forEach((l,li)=>{ l.rotation.x=Math.sin(this.anim*5+li*Math.PI)*0.4; });
+      }
+      this.pos.y=terrainHeight(this.pos.x,this.pos.z);
+      const bc=Math.hypot(this.pos.x,this.pos.z);
+      if(bc>WORLD_R+6){ this.pos.x*=(WORLD_R+6)/bc; this.pos.z*=(WORLD_R+6)/bc; }
+      M.group.position.copy(this.pos);
+      if(this.hp<this.maxHp) drawBar(this);
+      return;
+    }
     if(this.type==='harpy'){
       this.diveCd-=dt;
       const gy=terrainHeight(this.pos.x,this.pos.z);
@@ -1714,18 +1848,29 @@ class Enemy {
       return;
     }
 
-    if(dist>this.attackRange || this.atkCd>0){
-      if(dist>this.attackRange*0.85){
-        this.pos.x+=dirx*sp*dt;
-        this.pos.z+=dirz*sp*dt;
-        const w=this.anim*(this.type==='ghost'?3:8);
-        if(M.arms) M.arms.forEach((a,i)=>{ a.rotation.x=Math.sin(w+i*Math.PI)*(this.type==='leshy'?0.4:0.9); });
-        if(M.legs) M.legs.forEach((l,i)=>{ l.rotation.x=Math.sin(w+i*Math.PI)*0.7; });
+    if(this.aiState==='alert'){
+      // тревога: стоит и смотрит на игрока
+    } else if(this.aiState==='chase'||this.charmed>0){
+      if(dist>this.attackRange || this.atkCd>0){
+        if(dist>this.attackRange*0.85){
+          this.pos.x+=dirx*sp*dt;
+          this.pos.z+=dirz*sp*dt;
+          const w=this.anim*(this.type==='ghost'?3:8);
+          if(M.arms) M.arms.forEach((a,i)=>{ a.rotation.x=Math.sin(w+i*Math.PI)*(this.type==='leshy'?0.4:0.9); });
+          if(M.legs) M.legs.forEach((l,i)=>{ l.rotation.x=Math.sin(w+i*Math.PI)*0.7; });
+        }
+      } else if(this.atkCd<=0 && this.freezeT<=0){
+        this.state='windup';
+        this.stateT=(this.type==='leshy'||this.type==='swamplord')?0.95:(this.type==='knight'?0.85:(this.type==='rotter'?0.8:(this.type==='ghost'?0.6:0.42)));
+        ringBurst(this.pos.clone().setY(this.pos.y+0.1), 0xff6030, this.boss?3.5:1.6, 0.45);
       }
-    } else if(this.atkCd<=0 && this.freezeT<=0){
-      this.state='windup';
-      this.stateT=(this.type==='leshy'||this.type==='swamplord')?0.95:(this.type==='knight'?0.85:(this.type==='rotter'?0.8:(this.type==='ghost'?0.6:0.42)));
-      ringBurst(this.pos.clone().setY(this.pos.y+0.1), 0xff6030, this.boss?3.5:1.6, 0.45);
+    } else if(dist>0.8){
+      const wsp=sp*(this.aiState==='return'?0.8:0.45);
+      this.pos.x+=dirx*wsp*dt;
+      this.pos.z+=dirz*wsp*dt;
+      const w=this.anim*5;
+      if(M.arms) M.arms.forEach((a,i)=>{ a.rotation.x=Math.sin(w+i*Math.PI)*0.5; });
+      if(M.legs) M.legs.forEach((l,i)=>{ l.rotation.x=Math.sin(w+i*Math.PI)*0.45; });
     }
 
     if(!this.boss){
@@ -2885,6 +3030,7 @@ function interactKey(){
 document.addEventListener('keydown', (e)=>{
   keys[e.code]=true;
   if(e.code==='Space') e.preventDefault();
+  if(e.code==='AltLeft'||e.code==='AltRight') e.preventDefault();
   if(e.code==='Tab'||e.code==='KeyK'){
     e.preventDefault();
     if(state.tradeOpen){ toggleTrade(); return; }
@@ -3042,13 +3188,13 @@ function update(dt){
     }
   }
   // рывок-уклонение
-  if(keys['Space'] && player.dodgeT<=0 && player.stam>=25 && !state.dead){
-    keys['Space']=false;
+  if((keys['Space']||keys['AltLeft']||keys['AltRight']) && player.dodgeT<=0 && player.stam>=25 && !state.dead){
+    keys['Space']=false; keys['AltLeft']=false; keys['AltRight']=false;
     player.stam-=25; player.stamDelay=1;
     player.dodgeT=0.42; player.iframes=stats().dashIfr;
     player.dashHitDone=false;
     player.dodgeDir.set(_fwd.x*mz+_right.x*mx, 0, _fwd.z*mz+_right.z*mx);
-    if(player.dodgeDir.lengthSq()<0.01) player.dodgeDir.copy(_fwd);
+    if(player.dodgeDir.lengthSq()<0.01) player.dodgeDir.set(-_fwd.x, 0, -_fwd.z);
     player.dodgeDir.normalize();
     sfx('swing');
     spawnParticles(player.pos.clone().setY(player.pos.y+0.4), 12, {cols:[[0.5,0.5,0.55]], speed:2.5, life:0.4, grav:3, spread:0.4});
@@ -3056,9 +3202,11 @@ function update(dt){
   if(player.dodgeT>0){
     player.dodgeT-=dt;
     const dp=Math.max(0,player.dodgeT/0.42);
+    const ease=Math.pow(dp,0.62);
     const ddst=15*stats().dashDist;
-    player.pos.x+=player.dodgeDir.x*ddst*dp*dt;
-    player.pos.z+=player.dodgeDir.z*ddst*dp*dt;
+    player.pos.x+=player.dodgeDir.x*ddst*ease*dt;
+    player.pos.z+=player.dodgeDir.z*ddst*ease*dt;
+    player.dip=Math.sin((1-dp)*Math.PI)*0.55;
     player.roll=Math.sin((1-dp)*Math.PI)*0.35*((mx<0||mz<0)?-1:1);
     if(stats().dashDmg && !player.dashHitDone){
       for(const e of enemies){
@@ -3071,11 +3219,15 @@ function update(dt){
         }
       }
     }
-    if(player.dodgeT<=0 && stats().counter) player.counterT=3;
-  } else player.roll*=Math.max(0,1-dt*10);
+    if(player.dodgeT<=0){
+      player.dashAtkT=1.2;
+      if(stats().counter) player.counterT=3;
+    }
+  } else { player.roll*=Math.max(0,1-dt*10); player.dip*=Math.max(0,1-dt*12); }
   if(player.iframes>0) player.iframes-=dt;
   if(player.comboT>0) player.comboT-=dt;
   if(player.counterT>0) player.counterT-=dt;
+  if(player.dashAtkT>0) player.dashAtkT-=dt;
 
   if(player.stamDelay>0) player.stamDelay-=dt;
   else player.stam=Math.min(player.maxStam, player.stam+24*stats().stamRegen*dt);
@@ -3137,7 +3289,7 @@ function update(dt){
   moonLight.position.set(player.pos.x+60, 90, player.pos.z-40);
   moonLight.target.position.set(player.pos.x, 0, player.pos.z);
 
-  camera.position.set(player.pos.x, player.pos.y+player.eyeH, player.pos.z);
+  camera.position.set(player.pos.x, player.pos.y+player.eyeH-player.dip, player.pos.z);
   camera.rotation.y=player.yaw;
   camera.rotation.x=player.pitch;
   camera.rotation.z=player.roll;
