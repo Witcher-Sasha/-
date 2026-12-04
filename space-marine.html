@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>АСТАРТЕС: ТЁМНАЯ КУЗНИЦА</title>
+<title>КОСМОДЕСАНТ: ВОЙНА ЗА ГРАЙЮ</title>
 <style>
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#050505;font-family:'Segoe UI',Arial,sans-serif;user-select:none}
 #c{position:fixed;inset:0;display:block}
@@ -143,16 +143,16 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </div></div>
 <div id="screens">
   <div class="box" id="startS">
-    <h1>АСТАРТЕС</h1><h2>ТЁМНАЯ КУЗНИЦА · ГЛАВА КАМПАНИИ</h2>
-    <p>Мир-кузница Вармилл пал. Предатели из Легионов Хаоса захватили бастион, заводские цеха, собор и цитадель, обращая фабрики Империума на производство проклятого оружия.<br><br>
-    Ты — десантник Астартес, высаженный в руинах бастиона почти без снаряжения: только Чёрный Карапас под телом, боевой нож и лазерный пистолет. Найди капсулы со снаряжением, верни себе силовую броню по частям, отвоюй сектора и снеси Чемпиона Хаоса с его трона.<br><br>
+    <h1>КАПИТАН ТИТ</h1><h2>ВОЙНА ЗА ГРАЙЮ · КАМПАНИЯ</h2>
+    <p>Планета-кузница Грайя захвачена ордой Варлорда Гримскулла. Орбитальная связь подавлена, силы обороны зажаты в уцелевших цехах, а Инквизиция скрывает истинную цель операции. Капитан Деметриан Тит, 2-я рота Ультрамаринов, высаживается прямо в гущу боя вместе с сержантом Сидонием и братом Леандром.<br><br>
+    Пробейся к выжившим защитникам и лейтенанту Мире, отбей реле-станцию «Аврора» и разбуди спящий Титан, доберись до тайных лабораторий инквизитора Дрогана — и останови Варлорда Гримскулла любой ценой.<br><br>
     Руби цепным мечом, казни оглушённых врагов — казнь восстанавливает силовую броню. Агрессия — твоя защита.</p>
     <div style="margin:12px 0 8px;padding:10px 12px;border:1px solid #3a352c;background:rgba(8,8,10,.6);font-size:12px;color:#9a917d;line-height:1.8;text-align:left"><b style="color:#c9b96a;letter-spacing:2px">УПРАВЛЕНИЕ:</b><br>WASD — движение · SHIFT — бег · ПРОБЕЛ — прыжок (выше и дальше) · ПРОБЕЛ/SHIFT в воздухе — прыжковый ранец · CTRL — рывок<br>ЛКМ — огонь · ПКМ/F — цепной меч · R — перезарядка / Ярость Императора · E — казнь / арсенал / маяк · G — светошумовой заряд · V — вид 1/3-го лица · TAB — снаряжение, навыки и камера<br>Если захват мыши недоступен: зажмите кнопку мыши и ведите для обзора или используйте стрелки. На низкие уступы можно запрыгивать и заходить по ступенькам; ранец доставает до крыш. Прогресс сохраняется автоматически.</div>
     <div style="margin:6px 0 10px"><button class="eqbtn" id="camBtn2" style="display:inline-block;width:auto;padding:7px 14px"></button></div>
     <button class="go" id="goBtn">НАЧАТЬ ВЫСАДКУ</button>
   </div>
   <div class="box" id="deadS"><h1>ВЫ ПОГИБЛИ</h1><h2>ПАМЯТЬ О ГЕРОЕ ЖИВЁТ В ИМПЕРИУМЕ</h2><p id="deadTxt"></p><button class="go" id="respBtn">ВЕРНУТЬСЯ В БОЙ [ENTER]</button></div>
-  <div class="box" id="winS"><h1>СЕКТОР ОЧИЩЕН</h1><h2>ИМПЕРИУМ ПОМНИТ СВОИХ ГЕРОЕВ</h2><p id="winTxt"></p><button class="go" id="ngBtn" style="display:none;margin-top:10px">НОВАЯ ИГРА+ — НОВАЯ ВОЙНА</button></div>
+  <div class="box" id="winS"><h1>ГРАЙЯ ОЧИЩЕНА</h1><h2>ИМПЕРИУМ ПОМНИТ СВОИХ ГЕРОЕВ</h2><p id="winTxt"></p><button class="go" id="ngBtn" style="display:none;margin-top:10px">НОВАЯ ИГРА+ — НОВАЯ ВОЙНА</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -296,10 +296,10 @@ function initMats(){MAT.ground=new THREE.MeshStandardMaterial({map:texGround(),r
  MAT.gate=new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:.22,side:THREE.DoubleSide});}
 /* ================= МИР ================= */
 const ZONES=[
- {name:'БАСТИОН АКВИЛЫ',cx:-110,cz:0,r:52,fog:0.013},
- {name:'КУЗНИЦА',cx:0,cz:0,r:58,fog:0.012},
- {name:'ОСКВЕРНЁННЫЙ СОБОР',cx:118,cz:8,r:52,fog:0.010},
- {name:'КРЕПОСТЬ-ПЛАТФОРМА «ЭВАКУАЦИЯ»',cx:0,cz:-150,r:62,fog:0.014}];
+ {name:'РУИНЫ БАСТИОНА — ВЫСАДКА',cx:-110,cz:0,r:52,fog:0.013},
+ {name:'КУЗНИЦА ГРАЙИ',cx:0,cz:0,r:58,fog:0.012},
+ {name:'ЛАБОРАТОРИИ ДРОГАНА',cx:118,cz:8,r:52,fog:0.010},
+ {name:'СТАНЦИЯ «АВРОРА» — ПЛАТФОРМА',cx:0,cz:-150,r:62,fog:0.014}];
 const worldColliders=[];  // {x,z,r} круговые коллайдеры
 const boxes=[];           // {minx,maxx,minz,maxz} прямоугольные
 function addBox(x,z,w,d,h){boxes.push({minx:x-w/2,maxx:x+w/2,minz:z-d/2,maxz:z+d/2,h:h||99})}
@@ -406,7 +406,7 @@ function openGate(key){const g=gates.find(g=>g.key===key);if(!g||g.open)return;g
   g.wall.material.opacity=.22*(1-k);g.li.intensity=.8*(1-k);
   if(k>=1){g.wall.visible=false;g.li.intensity=0;return false}return true}};
  effects.push(anim);sfxGate();showMsg('Врата сектора открыты');
- vox('varok','Врата разблокированы. Продвигайся к следующему сектору, брат. Империум наблюдает за тобой.')}
+ vox('sidonius','Врата разблокированы. Продвигайся к следующему сектору, капитан. Империум наблюдает за тобой.')}
 /* ================= ИГРОК И ТЕЛО ОТ 1-ГО ЛИЦА ================= */
 const effects=[]; // {update(dt)->bool}
 const state={mode:'start',time:0,paused:false,menuOpen:false,kills:0,shotFired:0,execCount:0};
@@ -521,7 +521,7 @@ function giveSet(setId){
  for(const k in s.pieces){if(s.pieces[k]>0){ownedT[k]=Math.max(ownedT[k],s.pieces[k]);pieces[k]=Math.max(pieces[k],s.pieces[k])}}
  applyArmorVisuals();sfxEquip();
  showMsg('Получен комплект: '+s.name);
- vox('xandr','Нейролинки синхронизированы. Силовая броня активна: сервоприводы, хемосканеры, реактор на спине. Сражайся, Астартес.');}
+ vox('leandrus','Нейролинки синхронизированы. Силовая броня активна: сервоприводы, хемосканеры, реактор на спине. Сражайся, капитан.');}
 function equipSet(setId){
  const s=SETS.find(s=>s.id===setId);if(!s)return false;
  let ok=true;for(const k in s.pieces){if(s.pieces[k]>ownedT[k]){ok=false}}
@@ -973,9 +973,9 @@ const ETYPES={
  lootas:{name:'Орк-лута',hp:95,speed:3.2,dmg:8,rng:20,mar:2.2,cd:1.8,hitY:1.15,hitR:.65,xp:2,bar:1.2,melee:false,col:0x3a4a1a},
  possessed:{name:'Порождение Варпа',hp:120,speed:6.2,dmg:15,rng:2.0,mar:2.0,cd:1.0,hitY:1.1,hitR:.7,xp:2,bar:1.2,melee:true,leap:true,col:0x5a1a5a},
  obliterator:{name:'Облитератор',hp:420,speed:2.0,dmg:22,rng:24,mar:3.2,cd:2.6,hitY:1.7,hitR:1.1,xp:4,bar:1.9,melee:false,burst:3,armored:true,col:0x3a2a3a},
- warboss:{name:'ВОЖДЬ ГРОЗЗГАР — МЕГАБРОНЯ',hp:950,speed:3.8,dmg:30,rng:3.2,mar:3.2,cd:1.5,hitY:1.9,hitR:1.25,xp:8,bar:2.3,melee:true,boss:true,armored:true,col:0x2a3a1a},
- sorcerer:{name:'КОЛДУН МАЛИКХАР',hp:820,speed:3.4,dmg:14,rng:26,mar:2.6,cd:1.7,hitY:1.6,hitR:.9,xp:8,bar:2.1,melee:false,boss:true,col:0x2a1a4a},
- daemonprince:{name:'ДЕМОН-ПРИНЦ КАЛВАНКАРА',hp:1250,speed:4.0,dmg:30,rng:3.4,mar:3.4,cd:1.5,hitY:2.2,hitR:1.4,xp:10,bar:2.6,melee:true,boss:true,armored:true,col:0x4a1020}};
+ warboss:{name:'ВАРЛОРД ГРИМСКУЛЛ — МЕГАБРОНЯ',hp:950,speed:3.8,dmg:30,rng:3.2,mar:3.2,cd:1.5,hitY:1.9,hitR:1.25,xp:8,bar:2.3,melee:true,boss:true,armored:true,col:0x2a3a1a},
+ sorcerer:{name:'КОЛДУН ХАОСА',hp:820,speed:3.4,dmg:14,rng:26,mar:2.6,cd:1.7,hitY:1.6,hitR:.9,xp:8,bar:2.1,melee:false,boss:true,col:0x2a1a4a},
+ daemonprince:{name:'ДЕМОН-ПРИНЦ ХАОСА',hp:1250,speed:4.0,dmg:30,rng:3.4,mar:3.4,cd:1.5,hitY:2.2,hitR:1.4,xp:10,bar:2.6,melee:true,boss:true,armored:true,col:0x4a1020}};
 function mkBar(){
  const[c,x]=cnv(64);const t=new THREE.CanvasTexture(c);
  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
@@ -1246,14 +1246,14 @@ function updateBoss(e,dt,dist){
    if(dist<8&&player.iframes<=0)damagePlayer(24,(player.pos.x-e.g.position.x)/dist,(player.pos.z-e.g.position.z)/dist)}}
  const ph2=e.type==='daemonprince'?.6:.66,ph3=e.type==='daemonprince'?.28:.33;
  if(e.phase===1&&e.hp<e.maxHp*ph2){e.phase=2;e.speed*=1.25;
-  if(e.type==='warboss'){showSub('ГРОЗЗГАР В ЯРОСТИ — «ВААААГГГГЗ!»');
-   vox('varok','Он зовет орчьих бентог! Держись, брат!');spawnEnemy('orkboy',e.g.position.x+5,e.g.position.z+3,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('gretchin',e.g.position.x-5,e.g.position.z-3,{x:e.g.position.x,z:e.g.position.z})}
-  else if(e.type==='sorcerer'){showSub('МАЛИКХАР ПОЛУЧАЕТ СИЛУ ВАРПА');
-   vox('mora','Колдун призывает порождения Варпа! Беги, Астартес!');spawnEnemy('possessed',e.g.position.x+4,e.g.position.z+4,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('possessed',e.g.position.x-4,e.g.position.z-4,{x:e.g.position.x,z:e.g.position.z})}
+  if(e.type==='warboss'){showSub('ГРИМСКУЛЛ В ЯРОСТИ — «ВААААГГГГЗ!»');
+   vox('sidonius','Ноб зовёт орков! Держись, капитан!');spawnEnemy('orkboy',e.g.position.x+5,e.g.position.z+3,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('gretchin',e.g.position.x-5,e.g.position.z-3,{x:e.g.position.x,z:e.g.position.z})}
+  else if(e.type==='sorcerer'){showSub('КОЛДУН ХАОСА ПОЛУЧАЕТ СИЛУ ВАРПА');
+   vox('mira','Колдун Хаоса призывает порождения Варпа! Держись, капитан!');spawnEnemy('possessed',e.g.position.x+4,e.g.position.z+4,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('possessed',e.g.position.x-4,e.g.position.z-4,{x:e.g.position.x,z:e.g.position.z})}
   else if(e.type==='daemonprince'){showSub('ДЕМОН-ПРИНЦ РАСПРЕВОДИРУЕТ КРЫЛЬЯ');
-   vox('mora','Призыв демонов! Это последний рубеж — бей его, пока он не окреп!');spawnEnemy('raptor',e.g.position.x+5,e.g.position.z+3,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('raptor',e.g.position.x-5,e.g.position.z-3,{x:e.g.position.x,z:e.g.position.z})}
+   vox('mira','Призыв демонов! Это последний рубеж — бей его, пока он не окреп!');spawnEnemy('raptor',e.g.position.x+5,e.g.position.z+3,{x:e.g.position.x,z:e.g.position.z});spawnEnemy('raptor',e.g.position.x-5,e.g.position.z-3,{x:e.g.position.x,z:e.g.position.z})}
   else{showSub('ЧЕМПИОН ХАОСА В ЯРОСТИ — он зовёт рапторов!');
-   vox('mora','Осторожно: Champion вызывает подкрепление. Чемпион получает силу от кровопролития — руби быстрее!');
+   vox('mira','Осторожно: Чемпион Хаоса получает силу от кровопролития — руби быстрее!');
    for(let i=0;i<2;i++)spawnEnemy('raptor',e.g.position.x+rnd(-4,4),e.g.position.z+rnd(-4,4),{x:e.g.position.x,z:e.g.position.z})}
   spawnP(e.g.position.clone().setY(2),24,0xff3020,6,.25,2)}
  if(e.phase===2&&e.hp<e.maxHp*ph3){e.phase=3;e.speed*=1.2;e.T.cd=Math.max(.8,e.T.cd*.7);
@@ -1406,10 +1406,10 @@ function die(){
 /* вокс-связь */
 const FACES={};
 function makeFaces(){
- FACES.varok=drawFace('varok');FACES.xandr=drawFace('xandr');FACES.mora=drawFace('mora');FACES.astartes=drawFace('astartes');FACES.grazgur=drawFace('grazgur');FACES.malikhar=drawFace('malikhar');FACES.kalvankar=drawFace('kalvankar')}
+ FACES.sidonius=drawFace('sidonius');FACES.drogan=drawFace('drogan');FACES.leandrus=drawFace('leandrus');FACES.mira=drawFace('mira');FACES.titus=drawFace('titus');FACES.grimskull=drawFace('grimskull');FACES.malikhar=drawFace('malikhar');FACES.kalvankar=drawFace('kalvankar')}
 function drawFace(kind){
  const[c,x]=cnv(64);
- if(kind==='varok'){
+ if(kind==='sidonius'){
   x.fillStyle='#1a2a40';x.fillRect(0,0,64,64);
   x.fillStyle='#b08a60';x.fillRect(18,20,28,30);
   x.fillStyle='#3a2a1a';x.fillRect(16,12,32,12);
@@ -1419,7 +1419,7 @@ function drawFace(kind){
   x.fillStyle='#c0aa80';x.fillRect(0,50,64,14);
   x.fillStyle='#8a6d1d';x.fillRect(0,50,64,3);
   x.fillStyle='#a02020';x.fillRect(30,36,6,10);
- }else if(kind==='xandr'){
+ }else if(kind==='leandrus'){
   x.fillStyle='#2a1a10';x.fillRect(0,0,64,64);
   x.fillStyle='#8a2010';x.fillRect(14,8,36,50);
   x.fillStyle='#c05030';x.fillRect(20,14,24,10);
@@ -1428,7 +1428,7 @@ function drawFace(kind){
   x.fillStyle='#e8c090';x.fillRect(36,32,4,4);
   x.fillStyle='#5a2a10';x.fillRect(24,40,16,3);
   for(let i=0;i<4;i++){x.fillStyle='#c0c0c8';x.fillRect(44,22+i*8,10,3)}
- }else if(kind==='astartes'){
+ }else if(kind==='titus'){
   x.fillStyle='#0e1420';x.fillRect(0,0,64,64);
   x.fillStyle='#1d3a6a';x.fillRect(12,10,40,44);
   x.fillStyle='#2a4a7a';x.fillRect(16,6,32,10);
@@ -1436,7 +1436,7 @@ function drawFace(kind){
   x.fillStyle='#50e090';x.fillRect(21,26,8,4);x.fillRect(36,26,8,4);
   x.fillStyle='#c8b040';x.fillRect(28,40,8,6);
   x.fillStyle='#101828';x.fillRect(0,52,64,12);
- }else if(kind==='grazgur'){
+ }else if(kind==='grimskull'){
   x.fillStyle='#2a1a10';x.fillRect(0,0,64,64);
   x.fillStyle='#4a6a2a';x.fillRect(14,8,36,50);
   x.fillStyle='#3a5220';x.fillRect(18,4,28,8);
@@ -1463,6 +1463,15 @@ function drawFace(kind){
   x.fillStyle='#ffd020';x.fillRect(22,29,7,4);x.fillRect(37,29,7,4);
   x.fillStyle='#5a1010';x.fillRect(24,42,16,3);
   x.fillStyle='#ff4020';x.fillRect(28,50,8,4);
+ }else if(kind==='drogan'){
+  x.fillStyle='#1c1a24';x.fillRect(0,0,64,64);
+  x.fillStyle='#141220';x.fillRect(6,0,52,30);
+  x.fillStyle='#c8ab8e';x.fillRect(22,24,20,24);
+  x.fillStyle='#101010';x.fillRect(20,20,24,4);
+  x.fillStyle='#40b0ff';x.fillRect(25,30,5,4);
+  x.fillStyle='#e8d0b0';x.fillRect(37,30,3,3);
+  x.fillStyle='#8a5a4a';x.fillRect(33,26,2,10);
+  x.fillStyle='#2a2836';x.fillRect(22,44,20,3);
  }else{
   x.fillStyle='#14141c';x.fillRect(0,0,64,64);
   x.fillStyle='#20202c';x.fillRect(10,0,44,28);
@@ -1480,12 +1489,12 @@ function updateVox(dt){
  if(voxT>0){voxT-=dt;if(voxT<=0){$('vox').style.display='none';$('subs').style.display='none'}return}
  if(voxQ.length===0)return;
  const v=voxQ.shift();
- const names={varok:'КОМАНДИР ВАРОК',xandr:'ТЕХНОЖРЕЦ КСАНДР',mora:'ИНКВИЗИТОРА МОРА'};
+ const names={sidonius:'СЕРЖАНТ СИДОНИЙ',leandrus:'БРАТ ЛЕАНДРУС',mira:'ЛЕЙТЕНАНТ МИРА',titus:'КАПИТАН ТИТ'};
  $('voxname').textContent=names[v.who]||'ВОКС';
  $('voxtext').textContent=v.text;
  const fx=$('voxFace');const ctx=fx.getContext('2d');
  const img=new Image();img.onload=()=>{ctx.clearRect(0,0,26,26);ctx.drawImage(img,0,0,26,26)};
- img.src=FACES[v.who]||FACES.varok;
+ img.src=FACES[v.who]||FACES.sidonius;
  $('vox').style.display='block';
  $('subs').textContent='«'+v.text+'»';$('subs').style.display='block';
  sfxVox();
@@ -1497,12 +1506,12 @@ function say(who){for(let i=1;i<arguments.length;i++)dlgQ.push({who,text:argumen
 function nextDlg(){
  if(dlgQ.length===0){dlgOpen=false;$('dlg').style.display='none';if(dlgEnd){const f=dlgEnd;dlgEnd=null;f()}return}
  dlgOpen=true;const v=dlgQ.shift();
- const names={varok:'КОМАНДИР ВАРОК',xandr:'ТЕХНОЖРЕЦ КСАНДР',mora:'ИНКВИЗИТОРА МОРА',astartes:'АСТАРТЕС',grazgur:'ВОЖДЬ ГРОЗЗГУР',malikhar:'КОЛДУН МАЛИКХАР',kalvankar:'ДЕМОН-ПРИНЦ КАЛВАНКАР'};
+ const names={sidonius:'СЕРЖАНТ СИДОНИЙ',leandrus:'БРАТ ЛЕАНДРУС',mira:'ЛЕЙТЕНАНТ МИРА',titus:'КАПИТАН ТИТ',grimskull:'ВАРЛОРД ГРИМСКУЛЛ',drogan:'ИНКВИЗИТОР ДРОГАН',malikhar:'КОЛДУН ХАОСА',kalvankar:'ДЕМОН ХАОСА'};
  $('dlgName').textContent=names[v.who]||'ВОКС';
  $('dlgText').textContent='«'+v.text+'»';
  $('dlgHint').textContent=dlgQ.length>0?'[ПРОБЕЛ / ЛКМ] — далее · [ESC] — пропустить':'[ПРОБЕЛ / ЛКМ] — закрыть';
  const fx=$('dlgFace');const ctx=fx.getContext('2d');
- const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0,64,64)};img.src=FACES[v.who]||FACES.varok;
+ const img=new Image();img.onload=()=>{ctx.clearRect(0,0,64,64);ctx.drawImage(img,0,0,64,64)};img.src=FACES[v.who]||FACES.sidonius;
  $('dlg').style.display='block';sfxVox()}
 function skipDlg(){dlgQ.length=0;nextDlg()}
 function showMsg(t){$('msg').textContent=t;$('msg').style.opacity=1;msgT=3}
@@ -1523,7 +1532,7 @@ function updateHud(){
  $('abil').textContent='ЯРОСТЬ [R]: '+(rageT>0?'АКТИВНА':(rageCd>0?Math.ceil(rageCd)+' с':'ГОТОВА'))+' · РАНЕЦ [ПРОБЕЛ в воздухе]: '+player.jetN+'/2 · ЗАРЯД [G]: '+(nadeCd>0?Math.ceil(nadeCd)+' с':'ГОТОВ');}
 function updateCompass(){
  const z=curZone();
- $('zone').textContent=z?z.name:'ПУСТОШИ ВАРМИЛЛА';
+ $('zone').textContent=z?z.name:'ПОВЕРХНОСТЬ ГРАЙИ';
  let a=-player.yaw;let dirs=['С','СВ','В','ЮВ','Ю','ЮЗ','З','ЮЗ'];
  const idx=Math.round(((a%TAU)+TAU)%TAU/(TAU/8))%8;
  $('compass').textContent=dirs[idx]+'  ·  '+Math.round(player.pos.x)+' : '+Math.round(player.pos.z);}
@@ -1743,68 +1752,93 @@ function applySave(d){
 /* ================= КАМПАНИЯ ================= */
 let holdRing=null;
 const CH=[
- {name:'Глава I — Бастион Аквилы',gate:'g1',
-  intro:[['varok','Астартес, зона высадки «Бастион Аквилы». Твоя капсула — единственная, добившаяся поверхности. Остальные сгорели в атмосфере.'],
-   ['astartes','Понял. Чёрный Карапас, нож и лазер-пистолет. Достаточно, чтобы начать.'],
-   ['xandr','Сканирую: в окопах культисты Варпа, рядом — горящие обломки десантных капсул. В одной может быть снаряжение. Ищи золотой маркер на миникарте.'],
-   ['mora','Инквизиция наблюдает. Очисти бастион, открой ворота и продвигайся к Кузнице. Журнал задания — справа вверху.']],
+ {name:'Глава I — Высадка на Грайю',gate:'g1',
+  intro:[
+   ['sidonius','Капитан Тит, канал связи открыт. Планета-кузница Грайя захвачена ордой Варлорда Гримскулла. Орбитальная связь подавлена — мы высаживаемся вслепую, прямо в гущу боя.'],
+   ['leandrus','Капитан, ударная группа рассеяна. Наши капсулы сбиты — я вижу их обломки в дыму. Мы одни.'],
+   ['titus','Тогда начнём с того, что есть. Пробиваемся к защитникам Грайи и выясняем, что здесь происходит. Император защищает.'],
+   ['mira','...ш-ш... приём... Это лейтенант Мира, Силы обороны Грайи! Мы держим кузницу... нас зажимают! Кто-нибудь, ответьте!'],
+   ['sidonius','Сигнал слабый, но настоящий. Капитан, курс на кузницу — прорвёмся к выжившим.']],
   stages:[
-   {type:'kill',need:5,etype:'cultist',text:'Уничтожьте культистов в бастионе (убито %p/%n)',tx:-110,tz:0,
-    spawn:[['cultist',-104,-6],['cultist',-116,10],['cultist',-100,14],['cultist',-118,-12],['cultist',-95,-2],['cultist',-110,18]]},
+   {type:'kill',need:4,etype:'orkboy',text:'Прорвитесь через орочий передовой отряд (убито %p/%n)',tx:-110,tz:0,
+    spawn:[['orkboy',-104,-6],['gretchin',-116,10],['orkboy',-100,14],['gretchin',-118,-12],['orkboy',-95,-2],['gretchin',-110,18],['orkboy',-92,8]]},
    {type:'capsule',text:'Найдите капсулу со снаряжением Астартес',tx:-128,tz:14,
     caps:{x:-128,z:14,col:0xffd040,onTake(){giveSet('scout');giveWeapon('boltpistol');giveWeapon('chainsword');
-     vox('xandr','Капсула десанта вскрыта: болтер-пистолет, цепной меч и броня разведчика. Сервоприводы при парировании смягчают удар — но не надевайте шлем, если хотите видеть небо Вармилла.');},
-     spawn:[['traitor',-124,20],['traitor',-132,8],['cultist',-120,22]]}}]},
- {name:'Глава II — Кузница',gate:'g2',
-  intro:[['varok','Мы в Кузнице — сердце мира-кузницы. Орки Гроззгура переваривают здесь металл в оружие против Империума.'],
-   ['xandr','Литейка ещё работает на предателей. Удержи её, взорви генераторы — и заводские линии встанут.'],
-   ['astartes','Слышу грохот прессов. Этот звук я запомню надолго.']],
+     vox('leandrus','Капсула десанта вскрыта: болтер-пистолет, цепной меч и броня разведчика. Сервоприводы смягчают удары при парировании.');},
+     spawn:[['gretchin',-124,20],['gretchin',-132,8],['orkboy',-120,22]]}}]},
+ {name:'Глава II — Силы обороны',gate:null,
+  intro:[
+   ['mira','Капитан! Слышали? Орки ищут что-то в недрах кузницы — копают к старым машинам. Мои бойцы держат литейку, но это ненадолго!'],
+   ['sidonius','Гвардия не сдаёт позиций. Капитан, зачистим баррикады и удержим литейку вместе с бойцами Миры.'],
+   ['leandrus','Гвардейцы храбры, но их мало. Надеюсь, капитан знает, что мы делаем.']],
   stages:[
-   {type:'hold',text:'Удерживайте точку «Литейка» (%p с из %n с)',tx:8,tz:0,r:7,need:40,
-    wave:{every:7,max:5,types:['cultist','traitor','hound','gretchin','orkboy']},
-    spawn:[['traitor',0,14],['cultist',16,-10],['hound',-8,-16]]},
-   {type:'destroy',need:3,text:'Взорвите генераторы питания (%p/%n)',col:0xff6020,
-    gens:[[34,8],[40,-16],[34,-30]]},
+   {type:'kill',need:4,etype:'orkboy',text:'Снимите орочьи баррикады у литейки (убито %p/%n)',tx:0,tz:0,
+    spawn:[['orkboy',10,12],['orkboy',-14,8],['lootas',18,-8],['gretchin',-6,-14],['gretchin',12,-16],['orkboy',-4,18],['orkboy',20,4]]},
+   {type:'hold',text:'Удерживайте позиции вместе с бойцами Миры (%p с из %n с)',tx:8,tz:0,r:7,need:40,
+    wave:{every:7,max:5,types:['gretchin','orkboy','lootas','gretchin','orkboy']},
+    spawn:[['orkboy',0,14],['gretchin',16,-10],['gretchin',-8,-16]]},
    {type:'capsule',text:'Вскройте оружейную капсулу цехов',tx:42,tz:12,
     caps:{x:42,z:12,col:0x40b0ff,onTake(){giveSet('tac');giveWeapon('heavybolter');
-     vox('varok','Отлично, брат! Тактическая броня и тяжёлый болтер — теперь ты видимая сила Империума. К собору: там пилоны щита питают цитадель.');},
-     spawn:[['raptor',38,6],['marine',44,16]]}},
-   {type:'boss',text:'Свергните Вождя Гроззгара в мегаброне',tx:30,tz:-40,
-    btype:'warboss',bx:30,bz:-40,
-    introD:[['grazgur','СМОТРИ, КТО ПРИЛЕЗ! КРЕПКИЙ СЛУГ ЖЕЛЕЗНЫХ ЛЮДЕЙ В СВОЕЙ БАРХАЛКЕ! Я РАЗДАВЛЮ ТЕБЯ И СДЕЛАЮ ИЗ ТВОЕЙ БАРНИ БАНКУ!'],
-   ['varok','На литейке — вождь Гроззгур в мегаброне, лично возглавляет орков. Бей его тяжёлым болтером, оглушённого добивай клинком!'],
-   ['astartes','Я не бархалка, ксенос. Я — молния Императора.']],
-    spawn:[['orkboy',22,-30],['orkboy',40,-50],['gretchin',26,-46],['gretchin',36,-32],['lootas',44,-38]]}]},
- {name:'Глава III — Осквернённый собор',gate:'g3',
-  intro:[['mora','Собор осквернён: витражи перекрашены в цвета Варпа, под сводами — слуги Тысячи Сынов.'],
-   ['varok','Там десантники Хаоса — падшие братья. Не дай им пощады: они своим предательством лишили себя милости.'],
-   ['astartes','Имя Императора вернётся в эти стены. Даже если придётся смывать грехи кровью.']],
+     vox('sidonius','Отлично, капитан! Тактическая броня и тяжёлый болтер — теперь ты видимая сила Империума. Орки копают к реле-станции «Аврора» — там их и встретим.');},
+     spawn:[['orkboy',38,6],['lootas',44,16]]}}]},
+ {name:'Глава III — Реле-станция «Аврора»',gate:'g2',
+  intro:[
+   ['mira','Реле-станция «Аврора» — старый орбитальный маяк. Гримскулл вскрыл её шлюзы и лезет к реакторам. Если орки запитают станцию, их вардред пробьётся к орбите!'],
+   ['sidonius','У «Авроры» есть подарок: в её ангарах спит законсервированный имперский Титан. Эвакуаторы не успели поднять его.'],
+   ['titus','Тогда разбудим его. Активируем системы управления — и Титан проломит орочью оборону.']],
   stages:[
-   {type:'destroy',need:2,text:'Уничтожьте щитовые пилоны собора (%p/%n)',col:0xa040ff,
+   {type:'destroy',need:3,text:'Активируйте системы управления Титана (%p/%n)',col:0x40b0ff,
+    gens:[[34,8],[40,-16],[34,-30]],
+    after(){sfxExpl();say('mira','Титан оживает! Реактор поёт... Пусть орки теперь попробуют копать!');say('sidonius','Гром шагохода слышно даже отсюда. Оборона Гримскулла пойдёт трещинами. Вперёд — к ядру станции.')}},
+   {type:'hold',text:'Оборона: орки идут отбивать станцию (%p с из %n с)',tx:8,tz:0,r:8,need:35,
+    wave:{every:6,max:6,types:['orkboy','lootas','gretchin','orkboy']},
+    spawn:[['orkboy',-10,16],['lootas',20,-12]]},
+   {type:'capsule',text:'Вскройте техножреческую капсулу станции',tx:42,tz:12,
+    caps:{x:42,z:12,col:0xa040ff,onTake(){giveWeapon('plasma');
+     vox('leandrus','Плазменная винтовка... Кодекс осуждает её ненадёжность, капитан. Но выглядит внушительно. Следите за перегревом!');},
+     spawn:[['gretchin',38,6],['orkboy',44,16]]}},
+   {type:'boss',text:'Свергните Ноб-Громилу Гримскулла в мегаброне',tx:30,tz:-40,
+    btype:'warboss',bx:30,bz:-40,bname:'НОБ-ГРОМИЛА В МЕГАБРОНЕ',
+    introD:[['grimskull','СМОТРИ, КТО ПРИЛЕЗ! КРЕПКИЙ СЛУГА ЖЕЛЕЗНЫХ ЛЮДЕЙ В СВОЕЙ БАРХАЛКЕ! Я РАЗДАВЛЮ ТЕБЯ И СДЕЛАЮ ИЗ ТВОЕЙ БАРНИ БАНКУ!'],
+   ['sidonius','Это лишь вожак Гримскулла, капитан. Сам Варлорд сидит глубже — в цитадели. Сначала — стража.'],
+   ['titus','Я не бархалка, ксенос. Я — молния Императора.']],
+    spawn:[['orkboy',22,-30],['orkboy',40,-50],['gretchin',26,-46],['gretchin',36,-32],['lootas',44,-38]]}]},
+ {name:'Глава IV — Тайное устройство',gate:'g3',
+  intro:[
+   ['drogan','Капитан Тит. Наконец-то. Инквизитор Дроган, ордо Ксенос. Не утруждай себя вопросами — ответы тебе не понравятся.'],
+   ['sidonius','Инквизитор? Здесь? Его «экспедиция» превратила Грайю в приманку для орков...'],
+   ['drogan','В недрах Грайи спит устройство древних. Я разбудил его энергию, и Варп потянулся к планете. Гримскулл копает к нему, не понимая, что открывает. Удержи лаборатории, Тит.'],
+   ['leandrus','Капитан... это запрещённые знания. Мы должны сжечь лаборатории, а не защищать их!'],
+   ['titus','Сначала — выжившие и Империум. С инквизитором мы разберёмся позже.']],
+  stages:[
+   {type:'destroy',need:2,text:'Уничтожьте варп-пилоны у лабораторий (%p/%n)',col:0xa040ff,
     gens:[[98,-2],[138,2]]},
-   {type:'kill',need:3,etype:'marine',text:'Сразите десантников Хаоса у собора (%p/%n)',tx:118,tz:36,
+   {type:'kill',need:3,etype:'marine',text:'Сразите десантников Хаоса у лабораторий (%p/%n)',tx:118,tz:36,
     spawn:[['marine',100,36],['marine',134,34],['marine',118,40],['raptor',112,-20]]},
    {type:'capsule',text:'Вскройте реликвийную капсулу собора',tx:126,tz:38,
-    caps:{x:126,z:38,col:0xa040ff,onTake(){giveSet('term');giveWeapon('plasma');giveWeapon('hammer');
-     vox('mora','Терминаторская броня и Громовой молот... Достойно героя. Помни: казнь павших восстанавливает твою броню. В цитадели тебя ждёт Чемпион — убийца целых отрядов.');},
-     spawn:[['hound',114,28],['traitor',122,30]]}},
-   {type:'boss',text:'Свергните Колдуна Маликхара',tx:118,tz:-30,
-    btype:'sorcerer',bx:118,bz:-30,
-    introD:[['malikhar','Сын железных людей... Я видел твою смерть в течениях Варпа. Она придет медленно — и я наслаждусь каждой минутой.'],
-   ['mora','Маликхар телепортируется и призывает порождения Варпа. Плазма прожжёт его амулеты насквозь!'],
-   ['astartes','Пусть смотрит. Я покажу ему свой предсказанный клинок.']],
+    caps:{x:126,z:38,col:0xa040ff,onTake(){giveSet('term');giveWeapon('hammer');
+     vox('sidonius','Терминаторская броня и Громовой молот... Достойно героя. Помни: казнь павших восстанавливает твою броню.');},
+     spawn:[['raptor',114,28],['cultist',122,30]]}},
+   {type:'boss',text:'Свергните Одержимого Чемпиона Хаоса',tx:118,tz:-30,
+    btype:'champion',bx:118,bz:-30,bname:'ОДЕРЖИМЫЙ ЧЕМПИОН ХАОСА',
+    introD:[['mira','Капитан, к лабораториям прорвался Чемпион Хаоса — он охотится за устройством Дрогана! Чемпион получает силу от кровопролития — руби быстрее!'],
+   ['drogan','Нежданный гость. Убей его, Тит, — устройство не должно достаться Хаосу.'],
+   ['titus','Твоё устройство и его хозяева пойдут в одну пропасть, чемпион.']],
     spawn:[['possessed',108,-20],['possessed',126,-38],['cultist',112,-34],['cultist',122,-24]]}]},
- {name:'Глава IV — Площадка «Эвакуация»',gate:null,
-  intro:[['varok','Крепость-платформа. Последний узел спутниковой связи — и единственная полоса, где «Громовой Ястреб» сможет присесть.'],
-   ['mora','Сначала — Калванкар. Пока Демон-Принц жив, ни один борт не сможет подойти к планете.'],
-   ['xandr','После боя активируй маяк на площадке — и готовься удерживать её до посадки челна.']],
+ {name:'Глава V — Варлорд Гримскулл',gate:null,
+  intro:[
+   ['sidonius','Крепость-платформа. Последний узел связи — и единственная полоса, где «Громовой Ястреб» сможет сесть.'],
+   ['mira','Гримскулл вылез на платформу сам! Варлорд хочет покончить с тобой лично, капитан!'],
+   ['drogan','Убей его. После смерти Варлорда орчья орда рассыплется, а устройство мы унесём с Грайи.'],
+   ['leandrus','Инквизитор слишком хочет заполучить эту штуку... Капитан, я прикрою тебя. Что бы ни ждало нас в этих глубинах.']],
   stages:[
-   {type:'boss',text:'Свергните Демон-Принца Калванкара на троне цитадели',tx:0,tz:-186,
-    btype:'daemonprince',bx:0,bz:-176,
-    introD:[['kalvankar','СМЕРТНЫЙ... ТЫ ПРИШЕЛ ДАЛЕКО, ЧТОБЫ УМЕРЕТЬ НА МОЕМ ТРОНЕ. Я СОСТУ ТВОЮ ГНЕВ И СДЕЛАЮ ЕГО СВОИМ.'],
-   ['mora','Чемпион принял дар Богов Хаоса — теперь это Демон-Принц Калванкар. Только Громовой молот и твоя ярость могут разбить его суть!'],
-   ['astartes','Империальная кровь не бывает своим. Вставай, предатель — история заканчивается сегодня.']],
-    spawn:[['cultist',-10,-160],['cultist',12,-158],['hound',0,-172],['obliterator',-18,-170]]},
+   {type:'boss',text:'Свергните Варлорда Гримскулла в мегаброне',tx:0,tz:-186,
+    btype:'warboss',bx:0,bz:-176,
+    introD:[['grimskull','ЖЕЛЕЗНЫЙ ЧЕЛОВЕШКА ПРИПЕРСЯ НА МОЮ ПЛАТФОРМУ! Я ГРИМСКУЛЛ! Я ЗАБРАЛ ЭТУ ПЛАНЕТУ, А ТЕПЕРЬ ЗАБЕРУ ТВОЙ ЧЕРЕП! ВААААГХ!'],
+   ['titus','Ты лишь пешка в чужой игре, ксенос. Но пешку я тоже ломаю.'],
+   ['sidonius','Варлорд в мегаброне, капитан. Тяжёлый болтер и молот — твой выбор. Оглуши — и казнь!'],
+   ['leandrus','Император даёт силу. Ударь первым, капитан!']],
+    spawn:[['orkboy',-10,-160],['gretchin',12,-158],['lootas',-18,-170],['orkboy',18,-166]]},
    {type:'evac',text:'Активируйте маяк эвакуации на площадке и обороняйте до прибытия «Громового Ястреба»',tx:0,tz:-132}]}];
 let chIdx=-1,stageIdx=-1,stage=null,chapter={name:'—'};
 let holdT=0,waveT=0,chKills=0;
@@ -1814,6 +1848,7 @@ function startChapter(i){
  if(chapter.intro)for(const[who,text]of chapter.intro)say(who,text);
  nextStage();}
 function nextStage(){
+ if(stage&&stage.type==='destroy'&&stage.after)stage.after();
  $('bossbar').style.display='none';
  stageIdx++;
  if(stageIdx>=chapter.stages.length){completeChapter();return}
@@ -1824,18 +1859,18 @@ function nextStage(){
  if(stage.type==='destroy'){stage.objects=[];
   for(const[gx,gz]of stage.gens){const o=mkShootable(gx,gz,140,'генератор',stage.col);stage.objects.push(o)}}
  if(stage.type==='hold'){holdT=0;waveT=3;mkHoldRing(stage.tx,stage.tz,stage.r)}
- if(stage.type==='evac'){evacOn=false;thkLand=false;mkEvacBeacon();say('xandr','Маяк эвакуации размещён на площадке. Подойди и активируй — [E]. Золотой маркер на миникарте укажет путь.')}
+ if(stage.type==='evac'){evacOn=false;thkLand=false;mkEvacBeacon();say('leandrus','Маяк эвакуации размещён на площадке. Подойди и активируй — [E]. Золотой маркер на миникарте укажет путь.')}
  if(stage.type==='boss'){
   $('bossbar').style.display='none';
   const bt=stage.btype||'champion',bx=stage.bx||0,bz=stage.bz||-176;
   const b=spawnEnemy(bt,bx,bz,{x:bx,z:bz});
   b.state='idle';stage.boss=b;
-  $('bossName').textContent=b.T.name;
+  $('bossName').textContent=stage.bname||b.T.name;
   $('bossFill').style.width='100%';
   $('bossbar').style.display='block';
   if(stage.introD){for(const[who,text]of stage.introD)say(who,text)}
   else if(stage.intro){vox(stage.intro[0],stage.intro[1])}
-  else vox('mora','Чемпион Хаоса вышел из тени. Уклоняйся рывком и казни, когда он оглушён!')}
+  else vox('mira','Чемпион Хаоса вышел из тени. Уклоняйся рывком и казни, когда он оглушён!')}
  updateObjective();}
 function mkHoldRing(x,z,r){
  if(holdRing){scene.remove(holdRing)}
@@ -1857,8 +1892,8 @@ function activateEvac(){
  if(evacOn||state.mode!=='play')return;
  evacOn=true;evacT=75;evacWaveT=2.5;
  if(evacBeacon){evacBeacon.gem.material.color.setHex(0xffd040);evacBeacon.li.color.setHex(0xffd040);evacBeacon.li.intensity=2.2}
- say('varok','Маяк активирован. «Громовой Ястреб» вышел с флагмана, расчётное время — 75 секунд. Удерживай площадку любой ценой!');
- say('mora','Враг почует сигнал — они пойдут со всех сторон. Отбивайся, Астартес. Казни восстановят твою броню.');
+ say('sidonius','Маяк активирован. «Громовой Ястреб» вышел с флагмана, расчётное время — 75 секунд. Удерживай площадку любой ценой!');
+ say('mira','Враг почует сигнал — они пойдут со всех сторон. Отбивайся, Астартес. Казни восстановят твою броню.');
  showMsg('ЭВАКУАЦИЯ ЧЕРЕЗ 75 СЕКУНД — ОБОРОНА!');sfxAlarm()}
 function updateEvac(dt){
  evacNear=null;
@@ -1907,7 +1942,7 @@ function spawnThunderhawk(){
    if(Math.random()<.4)spawnP(new THREE.Vector3(thk.position.x+rnd(-8,8),.3,thk.position.z+rnd(-8,8)),1,0x8a7a60,2,.3,1);
    if(thk.position.y<=2.3){thkLand=true;addShake(.5);sfxExpl();
     spawnP(new THREE.Vector3(thk.position.x,.4,thk.position.z),30,0xa89468,7,.4,3);
-    say('varok','«Громовой Ястреб» совершил посадку! Бегом на борт, брат — уходим до новой волны!')}
+    say('sidonius','«Громовой Ястреб» совершил посадку! Бегом на борт, брат — уходим до новой волны!')}
    return true}
   thk.position.y=2.3+Math.sin(state.time*2)*.05;return true}})}
 function sfxRumble(){if(!AC)return;noise(2.6,.5,'lowpass',140,0,1);tone(60,38,2.4,.45,'sawtooth');noise(2.2,.3,'bandpass',300,0,3)}
@@ -1925,7 +1960,7 @@ function startNGPlus(){
  player.hp=player.maxHp;player.armor=armorMaxEff();player.stamina=player.stamMax;
  $('screens').style.display='none';$('winS').style.display='none';$('ngBtn').style.display='none';
  state.mode='play';
- say('varok','НОВАЯ ВОЙНА, брат! Вармилл вновь в руках предателей — на этот раз они сильнее. Вся броня, навыки и реквизиция при тебе.');
+ say('sidonius','НОВАЯ ВОЙНА, капитан! Грайя вновь в руках врага — на этот раз они сильнее. Вся броня, навыки и реквизиция при тебе.');
  startChapter(0);
  updateHud();saveGame();tryLock()}
 function completeChapter(){
@@ -1938,10 +1973,10 @@ function victory(){
  state.mode='win';
  document.exitPointerLock&&document.exitPointerLock();
  const mins=Math.floor(state.time/60),secs=Math.floor(state.time%60);
- $('winTxt').innerHTML='«Громовой Ястреб» покинул Вармилл. Планета-кузница возвращена Императору.<br><br>Убито врагов: '+state.kills+'<br>Казней совершено: '+state.execCount+'<br>Реквизиция: '+state.req+'<br>Броня: '+TIER_NAME[Math.max(pieces.chest,pieces.pauldrons)]+'<br>Время операции: '+mins+' мин '+secs+' с'+(state.ng?'<br>Война №'+(state.ng+1):'')+'<br><br>Империум вечен. Впереди — новые миры.';
+ $('winTxt').innerHTML='«Громовой Ястреб» покинул Грайю. Планета-кузница возвращена Императору.<br><br>Убито врагов: '+state.kills+'<br>Казней совершено: '+state.execCount+'<br>Реквизиция: '+state.req+'<br>Броня: '+TIER_NAME[Math.max(pieces.chest,pieces.pauldrons)]+'<br>Время операции: '+mins+' мин '+secs+' с'+(state.ng?'<br>Война №'+(state.ng+1):'')+'<br><br>Империум вечен. Впереди — суд над инквизитором и новые войны.';
  $('screens').style.display='flex';$('winS').style.display='block';
  $('ngBtn').style.display='inline-block';
- vox('varok','Миссия завершена, Астартес. Капеллан занесёт твои деяния в анналы. Готовься к новой войне — враги станут сильнее, но и ты стал сильнее.')}
+ vox('sidonius','Миссия завершена, капитан. Кодекс и капеллан занесут твои деяния в анналы Ультрамаринов. Готовься к новой войне — враги станут сильнее, но и ты стал сильнее.')}
 function onEnemyKilled(e){
  if(e.T.boss){gainReq(6);player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25);
   showMsg('РЕЛИКВИЯ: +25 к макс. здоровью, +6 Реквизиции');saveGame()}
@@ -2135,7 +2170,7 @@ function respawn(){
  state.mode='play';
  player.hp=player.maxHp;player.stamina=player.stamMax;
  const am=armorMaxEff();if(am>0)player.armor=am;
- const z=ZONES[Math.max(0,chIdx)];
+ const CHZ=[0,1,1,2,3];const z=ZONES[CHZ[clamp(chIdx,0,CHZ.length-1)]]||ZONES[0];
  player.pos.set(z.cx,0,z.cz+6);player.vel.set(0,0,0);
  $('screens').style.display='none';$('deadS').style.display='none';
  updateHud();tryLock();
@@ -2208,8 +2243,8 @@ function init(){
   $('startS').style.display='none';
   state.mode='play';
   startChapter(0);
-  vox('varok','Десантник, ты на поверхности Вармилла. Канал связи работает. Начинаем с зачистки бастиона — Император защищает.');
-  vox('mora','Помни: оглушённого врага можно казнить [E] — казнь восстанавливает силовую броню. Бей в упор, не отсиживайся.');
+  vox('sidonius','Капитан Тит, вы на поверхности Грайи. Сержант Сидоний и брат Леандр при вас. Пробиваемся к кузнице — Император защищает.');
+  vox('mira','Лейтенант Мира, Силы обороны Грайи. Оглушённого врага можно казнить [E] — казнь восстанавливает силовую броню. Пробивайтесь к нам!');
   tryLock();};
  $('respBtn').onclick=()=>{sfxUi();respawn()};
  $('ngBtn').onclick=()=>{sfxUi();startNGPlus()};
