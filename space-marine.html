@@ -110,7 +110,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div id="rage"></div>
 <div id="interact"></div>
 <div class="hud" id="msg"></div>
-<div class="hud" id="hint">WASD — движение · SHIFT — бег · SPACE — прыжок · CTRL — рывок<br>ЛКМ — огонь · ПКМ/F — удар · R — перезарядка/Ярость · E — казнь/арсенал · TAB — меню</div>
+<div class="hud" id="hint">WASD — движение · SHIFT — бег · SPACE — прыжок · CTRL — рывок<br>ЛКМ — огонь · ПКМ/F — удар · R — перезарядка/Ярость · E — казнь/арсенал · V — вид 1/3-го лица · TAB — меню<br>Если захват мыши недоступен: зажмите кнопку мыши и ведите для обзора или используйте стрелки</div>
 <div id="eqmenu"><div class="inner">
   <h2>ЭКИПИРОВКА</h2><div class="sub">Снаряжение, Арсенал и Навыки Астартес. Реквизиция гарантируется за убийства, казни и задачи.</div>
   <div class="eqgrid">
@@ -121,6 +121,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   <div class="eqgrid">
     <div class="eqcard" style="grid-column:1/-1"><h3>АРСЕНАЛ И НАВЫКИ <small>Три ветви: Штурмовик · Опустошитель · Тактический десант. Очки Реквизиции за убийства, казни и боссов</small></h3><div id="skillBtns"></div></div>
     <div class="eqcard"><h3>ЦЕХ КРАСК БРОНИ</h3><div id="colBtns"></div></div>
+    <div class="eqcard"><h3>КАМЕРА</h3><button class="eqbtn" id="camBtn"></button><div style="font-size:11px;color:#8d8672;margin-top:6px">V — мгновенное переключение: вид из-за плеча (модель целиком) / вид от 1-го лица. Прицел и стрельба всегда по центру экрана.</div></div>
     <div class="eqcard"><h3>МОДИФИКАЦИЯ ОРУЖИЯ</h3><div id="upBtns"></div></div>
   </div>
   <div id="eqstats"></div>
@@ -146,7 +147,8 @@ function vlen(x,z){return Math.sqrt(x*x+z*z)}
 function angDiff(a,b){let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d}
 /* ================= АУДИО ================= */
 let AC=null,master=null,musicG=null;
-function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
+function audio(){try{return audioImpl()}catch(e){return null}}
+function audioImpl(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
  const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.connect(master);
  musicG=AC.createGain();musicG.gain.value=.16;musicG.connect(comp);
  noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
@@ -214,6 +216,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x0a0908);
 scene.fog=new THREE.FogExp2(0x0e0c0a,0.011);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,0.05,900);
+scene.add(camera);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const hemi=new THREE.HemisphereLight(0x2a2620,0x0a0906,0.55);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0x8a8a9a,0.5);moon.position.set(60,120,-40);moon.castShadow=true;
@@ -379,6 +382,8 @@ function armorStats(){
   heavy:w>.55}}
 /* --- построение видимого тела --- */
 let bodyYaw,legL,legR,chestG,carapaceMesh,chestPlate,pauldL,pauldR,backpack,armRG,armLG,gunMount,armLGroup,elbowL;
+let armRoot,headG,headMesh,helmMesh,visMesh;
+let camMode=1,camBlend=0;const TP_DIST=3.6,TP_SIDE=.85,TP_UP=.35;
 let matScout,matTac,matTerm,visorOn=false;
 function buildFPBody(){
  matScout=new THREE.MeshStandardMaterial({color:0x54513a,roughness:.6,metalness:.45});
@@ -396,6 +401,13 @@ function buildFPBody(){
  pauldL=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8,0,TAU,0,Math.PI/2),matTac);pauldL.position.set(-.34,.12,0);pauldL.rotation.z=.35;pauldL.castShadow=true;chestG.add(pauldL);
  pauldR=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8,0,TAU,0,Math.PI/2),matTac);pauldR.position.set(.34,.12,0);pauldR.rotation.z=-.35;pauldR.castShadow=true;chestG.add(pauldR);
  backpack=new THREE.Mesh(new THREE.BoxGeometry(.4,.44,.18),matTac);backpack.position.set(0,1.3,.24);backpack.castShadow=true;chestG.add(backpack);
+ headG=new THREE.Group();headG.position.set(0,1.66,0);bodyYaw.add(headG);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.12,7),ca);neck.position.y=-.03;headG.add(neck);
+ headMesh=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,.17),new THREE.MeshStandardMaterial({color:0x8a6a52,roughness:.7}));headMesh.position.y=.09;headG.add(headMesh);
+ helmMesh=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.24),matTac);helmMesh.position.y=.1;helmMesh.castShadow=true;headG.add(helmMesh);
+ visMesh=new THREE.Mesh(new THREE.BoxGeometry(.18,.06,.02),new THREE.MeshBasicMaterial({color:0x66e0a0}));visMesh.position.set(0,.11,.125);headG.add(visMesh);
+ bodyYaw.rotation.order='YXZ';
+ armRoot=new THREE.Group();armRoot.position.set(0,1.42,0);armRoot.rotation.order='YXZ';armRoot.rotation.y=Math.PI;bodyYaw.add(armRoot);
  const pw=new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.9});
  legL=new THREE.Group();legL.position.set(-.13,1.0,0);bodyYaw.add(legL);
  const lm=new THREE.Mesh(new THREE.BoxGeometry(.15,.95,.17),pw);lm.position.y=-.5;lm.castShadow=true;legL.add(lm);
@@ -432,6 +444,7 @@ function applyArmorVisuals(){
  armRG.children.forEach(c=>{if(c.geometry&&c.geometry.type==='BoxGeometry'&&c.geometry.parameters.height===.2)c.material=gm});
  armLG.children.forEach(c=>{if(c.geometry&&c.geometry.type==='BoxGeometry'&&c.geometry.parameters.height===.2)c.material=gm});
  visorOn=pieces.helmet>0;
+ if(headG){helmMesh.visible=pieces.helmet>0;headMesh.visible=!pieces.helmet;visMesh.visible=pieces.helmet>0}
  $('visor').style.display=visorOn?'block':'none';
  $('radar').style.display=visorOn?'block':'none';
  if(state.mode==='play'&&!state.menuOpen)renderEqMenu();}
@@ -455,11 +468,27 @@ function togglePiece(piece){
  if(pieces[piece]>0){pieces[piece]=0;showMsg(PIECE_NAME[piece]+': снято');sfxEquip()}
  else{if(ownedT[piece]===0){showMsg('Этот компонент ещё не найден');return}pieces[piece]=ownedT[piece];showMsg(PIECE_NAME[piece]+': надето — '+TIER_NAME[ownedT[piece]]);sfxEquip()}
  applyArmorVisuals();renderEqMenu();updateHud();}
+/* --- камера: 1-е/3-е лицо --- */
+function toggleCam(){
+ camMode=camMode===1?3:1;
+ if(armRG&&armRoot){
+  if(camMode===3){armRoot.add(armRG);armRoot.add(armLG)}
+  else{camera.add(armRG);camera.add(armLG)}}
+ if(headG)headG.visible=camMode===3;
+ sfxEquip();
+ showMsg(camMode===3?'Камера: 3-Е ЛИЦО — вид из-за плеча. [V] — обратно в визор':'Камера: 1-Е ЛИЦО — визор шлема. [V] — вид из-за плеча');
+ updateCamBtn();}
+function updateCamBtn(){const b=$('camBtn');if(b)b.textContent=camMode===3?'СЕЙЧАС: 3-Е ЛИЦО — ПЕРЕКЛЮЧИТЬ [V]':'СЕЙЧАС: 1-Е ЛИЦО — ПЕРЕКЛЮЧИТЬ [V]';}
 /* --- движение --- */
 const keys={};
 function updatePlayer(dt){
  const S=armorStats();
  if(player.execT>0){player.execT-=dt;if(player.execT<=0&&player.execTarget){finishExec()}camera.updateProjectionMatrix();return}
+ if(!locked){
+  if(keys['ArrowLeft'])player.yaw+=2.4*dt;
+  if(keys['ArrowRight'])player.yaw-=2.4*dt;
+  if(keys['ArrowUp'])player.pitch=clamp(player.pitch+1.8*dt,-1.35,1.45);
+  if(keys['ArrowDown'])player.pitch=clamp(player.pitch-1.8*dt,-1.35,1.45);}
  const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);
  let ix=0,iz=0;
  if(keys['KeyW']){ix-=fx;iz-=fz}if(keys['KeyS']){ix+=fx;iz+=fz}
@@ -495,14 +524,32 @@ function updatePlayer(dt){
  else if(!player.onGround)player.walkPhase+=dt*4;
  const bobA=player.onGround?Math.min(mv/9,1)*.045:0;
  player.bob+=dt*mv*1.7;
- camera.position.set(player.pos.x,player.pos.y+player.eyeH+Math.abs(Math.sin(player.bob))*bobA,player.pos.z);
+ camBlend+=((camMode===3?1:0)-camBlend)*Math.min(1,dt*8);
+ if(camBlend<.001)camBlend=0;else if(camBlend>.999)camBlend=1;
  camera.rotation.order='YXZ';
  camera.rotation.y=player.yaw;
  camera.rotation.x=player.pitch+player.pitchKick;
+ let fpx=player.pos.x,fpy=player.pos.y+player.eyeH+Math.abs(Math.sin(player.bob))*bobA,fpz=player.pos.z;
+ if(camBlend>0){
+  const pk=player.pitch+player.pitchKick,cpk=Math.cos(pk),spk=Math.sin(pk);
+  const fx2=-Math.sin(player.yaw),fz2=-Math.cos(player.yaw),rx2=Math.cos(player.yaw),rz2=-Math.sin(player.yaw);
+  let d=TP_DIST*cpk,tx=0,tz=0;
+  for(let i=0;i<5;i++){tx=fpx-fx2*d+rx2*TP_SIDE;tz=fpz-fz2*d+rz2*TP_SIDE;
+   const cn=collide(tx,tz,.35);
+   if(Math.abs(cn[0]-tx)<.03&&Math.abs(cn[1]-tz)<.03)break;d*=.68}
+  tx=fpx-fx2*d+rx2*TP_SIDE;tz=fpz-fz2*d+rz2*TP_SIDE;
+  const ty=Math.max(.4,player.pos.y+player.eyeH+TP_UP-spk*TP_DIST);
+  const eb=camBlend*camBlend*(3-2*camBlend);
+  fpx+=(tx-fpx)*eb;fpy+=(ty-fpy)*eb;fpz+=(tz-fpz)*eb;}
+ camera.position.set(fpx,fpy,fpz);
  player.pitchKick*=Math.pow(.001,dt);
  if(player.recKick>0)player.recKick=Math.max(0,player.recKick-dt*30);
  bodyYaw.position.set(player.pos.x,player.pos.y,player.pos.z);
  bodyYaw.rotation.y=player.yaw+Math.PI;
+ headG.visible=camMode===3;
+ if(armRoot)armRoot.rotation.x=player.pitch+player.pitchKick;
+ const lean=player.dashT>0?Math.sin(clamp(player.dashT/.22,0,1)*Math.PI)*.3:(mv>8?.06:.02);
+ bodyYaw.rotation.x+=(lean-bodyYaw.rotation.x)*Math.min(1,dt*7);
  const sw=player.onGround?Math.sin(player.walkPhase)*clamp(mv/6,0,1)*.55:0;
  legL.rotation.x=sw;legR.rotation.x=-sw;
  carapaceMesh.rotation.y=0;
@@ -654,7 +701,8 @@ function hitscan(w){
   const toC=c.clone().sub(org);const proj=toC.dot(dir);if(proj<0)continue;
   const perp2=toC.lengthSq()-proj*proj;
   if(perp2<(o.r+0.4)*(o.r+0.4)&&proj<bestD){bestD=proj;best=null;obj=o}}
- tracer(org,org.clone().add(dir.clone().multiplyScalar(Math.min(bestD,120))));
+ const tOrg=camBlend>0?org.clone().addScaledVector(dir,TP_DIST*camBlend*.85):org;
+ tracer(tOrg,org.clone().add(dir.clone().multiplyScalar(Math.min(bestD,120))));
  if(best){let dmg=wDmg(w.dmg,player.wep);
   if(player.dashBoost>0)dmg*=1.3;
   if(best.T.armored&&sk('d3'))dmg*=1+.25*sk('d3');
@@ -675,6 +723,7 @@ function firePlasma(){
  sfxPlasma();muzzleLight.intensity=2.6;muzzleLight.color.setHex(0x40a0ff);muzzleT=.06;
  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
  const org=camera.position.clone().add(dir.clone().multiplyScalar(.8));
+ if(camBlend>0)org.addScaledVector(dir,TP_DIST*camBlend*.85);
  projs.push({p:org,v:dir.clone().multiplyScalar(46),life:2.2,dmg:w.dmg,from:'player',col:0x40b0ff,r:.3});
  player.recKick=Math.min(1.2,player.recKick+.3);updateHud();}
 function meleeAttack(){
@@ -1119,12 +1168,20 @@ function updateParts(dt){
   p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt;
   if(p.s.position.y<0.02){p.s.position.y=0.02;p.vy*=-.3;p.vx*=.7;p.vz*=.7}
   const k=p.life/p.ttl;p.s.material.opacity=k;p.s.scale.setScalar(p.size*(0.5+k*.8))}}
+const projPool=[];
+function getProjMesh(r,col){
+ let m=projPool.pop();
+ if(!m){m=new THREE.Mesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:col}));
+  const li=new THREE.PointLight(col,.9,7);m.add(li);m.userData.li=li}
+ m.scale.setScalar(r);m.material.color.setHex(col);
+ if(m.userData.li)m.userData.li.color.setHex(col);
+ m.visible=true;scene.add(m);return m}
+function freeProjMesh(m){m.visible=false;scene.remove(m);if(projPool.length<24)projPool.push(m)}
+const _bpv=new THREE.Vector3();
 function updateProjs(dt){
  for(let i=projs.length-1;i>=0;i--){const pr=projs[i];
   pr.life-=dt;pr.p.addScaledVector(pr.v,dt);
-  if(!pr.mesh){pr.mesh=new THREE.Mesh(new THREE.SphereGeometry(pr.r,6,5),new THREE.MeshBasicMaterial({color:pr.col}));
-   scene.add(pr.mesh);
-   const li=new THREE.PointLight(pr.col,0.9,7);pr.mesh.add(li)}
+  if(!pr.mesh)pr.mesh=getProjMesh(pr.r,pr.col);
   pr.mesh.position.copy(pr.p);
   spawnP(pr.p,1,pr.col,1.2,.12,0);
   let kill=pr.life<=0||pr.p.y<0;
@@ -1136,10 +1193,10 @@ function updateProjs(dt){
    if(!kill)for(const o of shootables){if(o.dead)continue;
     if(pr.p.distanceTo(o.mesh.position.clone().setY(o.mesh.position.y*.6))<o.r+.6){hitObject(o,pr.dmg,pr.v.clone().normalize());kill=true;break}}}
   if(!kill&&pr.from==='enemy'){
-   const d=pr.p.distanceTo(camera.position);
+   const d=pr.p.distanceTo(_bpv.set(player.pos.x,player.pos.y+player.eyeH,player.pos.z));
    if(d<.9&&player.iframes<=0&&player.execT<=0){damagePlayer(pr.dmg,pr.v.x,pr.v.z);kill=true}
    if(pr.p.distanceTo(player.pos.clone().setY(player.pos.y+1.2))<1.0&&player.iframes<=0){damagePlayer(pr.dmg,pr.v.x,pr.v.z);kill=true}}
-  if(kill){if(pr.mesh){scene.remove(pr.mesh)}projs.splice(i,1)}}}
+  if(kill){if(pr.mesh)freeProjMesh(pr.mesh);projs.splice(i,1)}}}
 /* подбираемое */
 function dropPickup(x,z,kind){
  const g=new THREE.Group();
@@ -1380,7 +1437,7 @@ function setLivery(id){
 function saveGame(){
  try{if(typeof localStorage==='undefined')return;
   localStorage.setItem('sm40k_save',JSON.stringify({ch:chIdx+1,ownedW:player.ownedW,ownedT,skills,wlvl,livery,
-   req:state.req,kills:state.kills,execCount:state.execCount,armorMaxBonus:player.maxHp}))}catch(e){}}
+   req:state.req,kills:state.kills,execCount:state.execCount,armorMaxBonus:player.maxHp,cam:camMode}))}catch(e){}}
 function loadGame(){
  try{if(typeof localStorage==='undefined')return null;
   const d=localStorage.getItem('sm40k_save');return d?JSON.parse(d):null}catch(e){return null}}
@@ -1399,6 +1456,7 @@ function applySave(d){
  if(d.kills)state.kills=d.kills;
  if(d.execCount)state.execCount=d.execCount;
  if(d.armorMaxBonus)player.maxHp=d.armorMaxBonus;
+ if(d.cam===3&&camMode!==3)toggleCam();
  applyArmorVisuals();refreshWeaponModels();updateHud()}
 
 /* ================= КАМПАНИЯ ================= */
@@ -1548,9 +1606,10 @@ function toggleMenu(force){
  state.menuOpen=open;
  m.style.display=open?'block':'none';
  if(open){document.exitPointerLock&&document.exitPointerLock();renderEqMenu()}
- else if(state.mode==='play'){$('c').requestPointerLock()}}
+ else if(state.mode==='play'){tryLock()}}
 function renderEqMenu(){
  if(state.menuOpen!==true)return;
+ updateCamBtn();
  const pb=$('pieceBtns');pb.innerHTML='';
  for(const k in PIECE_NAME){
   const b=document.createElement('button');b.className='eqbtn';
@@ -1613,25 +1672,43 @@ function renderEqMenu(){
   '<br>Визор шлема: '+(visorOn?'активен (радар, индикация врагов)':'выключен')+
   '<br>Убито врагов: '+state.kills+' · Казней: '+state.execCount;}
 /* ================= УПРАВЛЕНИЕ ================= */
-let firing=false,locked=false;
+let firing=false,locked=false,plBroken=false,dragBtn=-1,lastMX=0,lastMY=0;
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===$('c')});
+document.addEventListener('pointerlockerror',()=>{failLock()});
+function failLock(){if(plBroken)return;plBroken=true;
+ showMsg('Захват мыши недоступен: зажмите кнопку мыши и ведите для обзора или используйте стрелки. Клик — выстрел.')}
+function tryLock(){
+ try{const p=$('c').requestPointerLock();
+  if(p&&typeof p.catch==='function')p.catch(()=>failLock());
+  setTimeout(()=>{if(!locked)failLock()},700);}
+ catch(e){failLock()}}
 addEventListener('mousemove',e=>{
- if(!locked||state.mode!=='play'||state.menuOpen)return;
- player.yaw-=e.movementX*.0022;
- player.pitch=clamp(player.pitch-e.movementY*.0022,-1.35,1.45)});
+ if(state.mode!=='play'||state.menuOpen)return;
+ if(locked){player.yaw-=e.movementX*.0022;
+  player.pitch=clamp(player.pitch-e.movementY*.0022,-1.35,1.45);return}
+ if(plBroken&&dragBtn>=0){
+  const dx=e.movementX!==undefined?e.movementX:e.clientX-lastMX;
+  const dy=e.movementY!==undefined?e.movementY:e.clientY-lastMY;
+  lastMX=e.clientX;lastMY=e.clientY;
+  player.yaw-=dx*.0032;
+  player.pitch=clamp(player.pitch-dy*.0032,-1.35,1.45)}});
 addEventListener('mousedown',e=>{
  if(state.mode!=='play'||state.menuOpen)return;
- if(!locked){$('c').requestPointerLock();return}
+ if(e.button===2)e.preventDefault();
+ if(!locked&&!plBroken){tryLock();return}
  if(e.button===0){firing=true;tryFire()}
- if(e.button===2)meleeAttack()});
-addEventListener('mouseup',e=>{if(e.button===0)firing=false});
+ if(e.button===2)meleeAttack();
+ if(plBroken){dragBtn=e.button;lastMX=e.clientX;lastMY=e.clientY}});
+addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(dragBtn===e.button)dragBtn=-1});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
  if(e.code==='Tab'){e.preventDefault();if(state.mode==='play')toggleMenu();return}
  if(state.menuOpen&&(e.code==='KeyI'||e.code==='Escape')){e.preventDefault();toggleMenu(false);return}
  keys[e.code]=true;
+ if(e.code.indexOf('Arrow')===0)e.preventDefault();
  if(state.mode!=='play'||state.menuOpen)return;
  if(e.code==='KeyI'){toggleMenu();return}
+ if(e.code==='KeyV'){toggleCam();return}
  if(e.code==='KeyR'){if(sk('a4')&&rageT<=0&&rageCd<=0){tryRage()}else if(rageT<=0)startReload();return}
  if(e.code==='KeyF')meleeAttack();
  if(e.code==='KeyE'){const t=findExecTarget();if(t)startExec(t);else if(nearArsenal())toggleMenu(true)}
@@ -1661,7 +1738,7 @@ function respawn(){
  const z=ZONES[Math.max(0,chIdx)];
  player.pos.set(z.cx,0,z.cz+6);player.vel.set(0,0,0);
  $('screens').style.display='none';$('deadS').style.display='none';
- updateHud();$('c').requestPointerLock();
+ updateHud();tryLock();
  showMsg('Силовое поле восстановлено — продолжай миссию');}
 /* ================= ЦИКЛ ================= */
 const clock=new THREE.Clock();
@@ -1701,7 +1778,7 @@ function loop(){
  for(let i=effects.length-1;i>=0;i--){if(!effects[i].update(dt))effects.splice(i,1)}
  muzzleLight.position.copy(camera.position);
  const fz=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
- muzzleLight.position.add(fz.multiplyScalar(1.2));
+ muzzleLight.position.add(fz.multiplyScalar(1.2+TP_DIST*camBlend*.85));
  renderer.render(scene,camera);}
 /* ================= ИНИЦИАЛИЗАЦИЯ ================= */
 function init(){
@@ -1712,6 +1789,8 @@ function init(){
  buildWeaponModels();
  refreshWeaponModels();
  makeFaces();
+ const ccb=$('camBtn');if(ccb)ccb.onclick=()=>{if(state.mode==='play')toggleCam()};
+ updateCamBtn();
  camera.position.set(player.pos.x,player.eyeH,player.pos.z);
  camera.rotation.order='YXZ';camera.rotation.y=player.yaw;
  updateHud();updateCompass();
@@ -1724,7 +1803,7 @@ function init(){
   startChapter(0);
   vox('varok','Десантник, ты на поверхности Вармилла. Канал связи работает. Начинаем с зачистки бастиона — Император защищает.');
   vox('mora','Помни: оглушённого врага можно казнить [E] — казнь восстанавливает силовую броню. Бей в упор, не отсиживайся.');
-  $('c').requestPointerLock();};
+  tryLock();};
  $('respBtn').onclick=()=>respawn();
  const sv=loadGame();
  if(sv&&sv.ch>0&&sv.ch<CH.length){
@@ -1733,10 +1812,17 @@ function init(){
   cb.onclick=()=>{audio();applySave(sv);
    $('screens').style.display='none';$('startS').style.display='none';
    state.mode='play';startChapter(sv.ch);
-   $('c').requestPointerLock()};
+   tryLock()};
   $('goBtn').parentNode.appendChild(cb)}
  loop()}
-init();
+addEventListener('error',function(ev){try{const m=document.getElementById('msg');
+ if(m){m.textContent='Сбой: '+((ev&&ev.message)||'неизвестно');m.style.opacity=1}}catch(e){}});
+try{init()}catch(err){
+ try{const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:99;background:#08080a;color:#d5cdb8;display:flex;align-items:center;justify-content:center;font:14px monospace;text-align:center;padding:30px';
+  d.textContent='Ошибка запуска: '+((err&&err.message)||err)+'. Обновите страницу или откройте файл в другом браузере.';
+  document.body.appendChild(d)}catch(e2){}
+ throw err}
 </script>
 </body>
 </html>
