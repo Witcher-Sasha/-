@@ -62,6 +62,19 @@ body.touch #mob{display:block}
 .pnode.done{border-color:#4a8a5a;background:rgba(60,140,90,.12)}
 .pnode.locked{opacity:.4}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0d12;color:#e8e6df;font-size:18px;text-align:center;z-index:99;padding:20px}
+#auth input,#netCode{background:#1a2136;border:1px solid #3a4666;border-radius:8px;color:#e8e6df;padding:8px 10px;font-size:14px;width:220px}
+.shopIt{background:rgba(255,255,255,.04);border:1px solid #262d40;border-radius:10px;padding:10px 12px;width:210px;display:flex;flex-direction:column;gap:5px;font-size:13px;text-align:left}
+.shopIt b{color:#f0d78c}
+.shopIt span{font-size:11px;opacity:.75;line-height:1.3}
+.shopIt .pr{color:#ffd75a;font-weight:bold}
+.shopIt.owned{border-color:#4a8a5a;background:rgba(60,140,90,.1)}
+.shopIt .btn{margin-top:2px}
+.sw.lock{opacity:.28;cursor:not-allowed;box-shadow:inset 0 0 0 2px #552}
+#confirm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,7,12,.78);z-index:60}
+#confirm.hidden{display:none}
+#confBox{background:#12151f;border:1px solid #3a4666;border-radius:14px;padding:22px 26px;max-width:440px;text-align:center;color:#e8e6df;font-size:14px;line-height:1.45}
+#confTxt{margin-bottom:14px;text-transform:none;letter-spacing:0}
+#netHud{position:fixed;top:8px;right:10px;z-index:11;font-size:12px;color:#9fd8ff;background:rgba(10,14,24,.6);border:1px solid #26304a;border-radius:8px;padding:3px 8px;display:none}
 </style>
 </head>
 <body>
@@ -78,14 +91,30 @@ body.touch #mob{display:block}
  <div class="mbtn" id="mA">◀</div><div class="mbtn" id="mD">▶</div>
  <div class="mbtn" id="mJ">ПРЫЖОК</div><div class="mbtn" id="mE">ВРАЩ</div><div class="mbtn" id="mK">УДАР</div><div class="mbtn" id="mS">РЫВОК</div><div class="mbtn" id="mF">МАГИЯ</div>
 </div>
-<div class="panel" id="menu">
+<div class="panel" id="auth">
+ <div id="menuBox">
+  <h1>⚔ СТИКМЕНЫ: НАСЛЕДИЕ ПРОТОСОВ ⚔</h1>
+  <div class="sub">Войдите в аккаунт — прогресс кампании, монеты и покупки сохраняются под никнеймом. Пароли хранятся только в виде SHA-256-хэша.</div>
+  <div class="modeBtns"><button class="btn on" id="aLogin">ВХОД</button><button class="btn" id="aReg">РЕГИСТРАЦИЯ</button><button class="btn" id="aGuest">ГОСТЬ</button></div>
+  <div class="lbl" style="text-align:left">Никнейм</div><input id="aName" maxlength="16" placeholder="Имя бойца" autocomplete="off">
+  <div id="aPassRow"><div class="lbl" style="text-align:left">Пароль</div><input id="aPass" type="password" maxlength="32" placeholder="Пароль (мин. 4 символа)"></div>
+  <div id="aMsg" class="lbl" style="color:#ff9080;min-height:18px"></div>
+  <button class="btn go" id="aGo">ВОЙТИ</button>
+  <div class="lbl" style="font-size:11px;opacity:.7">«Гость» — быстрый вход без пароля: прогресс такого аккаунта привязан к нику и этому браузеру.</div>
+ </div>
+</div>
+<div class="panel hidden" id="menu">
  <div id="menuBox">
   <h1>⚔ СТИКМЕНЫ: НАСЛЕДИЕ ПРОТОСОВ ⚔</h1>
   <div class="sub">Сюжетная кампания о забытой расе протосов и людях · физические дуэли в духе Supreme Duelist: 7 огромных арен над смертельной бездной, 16 видов оружия, выбивание оружия из рук, вращение (E), высокие прыжки и мощные отбросы. Блоков нет — спасают движение, прыжки, рывки и контрудары!</div>
-  <div class="modeBtns"><button class="btn" id="mCamp">📜 КАМПАНИЯ</button><button class="btn" id="mBot">🤖 ДУЭЛЬ С БОТОМ</button><button class="btn" id="mPvp">👥 ЛОКАЛЬНАЯ ДУЭЛЬ</button></div>
+  <div class="row" id="profRow" style="justify-content:space-between;align-items:center">
+   <div class="lbl" id="profLbl" style="text-transform:none;letter-spacing:0"></div>
+   <div><button class="btn" id="mShop">🛒 МАГАЗИН</button><button class="btn" id="profOut">Выйти</button></div></div>
+  <div class="modeBtns"><button class="btn" id="mCamp">📜 КАМПАНИЯ</button><button class="btn" id="mBot">🤖 ДУЭЛЬ С БОТОМ</button><button class="btn" id="mPvp">👥 ДРУГ ПРОТИВ ДРУГА</button><button class="btn" id="mNet">🌐 СЕТЬ</button></div>
   <div id="secCamp" class="hidden">
    <div class="col"><div class="lbl">Путь протоса · Ранг: <span id="rankLbl" style="color:#8fd0ff;text-transform:none;letter-spacing:0"></span></div>
-    <div id="chaps"></div></div>
+    <div id="chaps"></div>
+    <button class="btn" id="cReset">💸 Сбросить кампанию за монеты</button></div>
    <div class="col"><div class="lbl">Ветвление силы — на каждом ранге выбирай ответвление (действует у Игрока 1 во всех режимах)</div>
     <div id="pathSel"></div>
    <div class="col"><div class="lbl">Техники протосов — открываются в кампании, действуют у Игрока 1 во всех режимах (базовое вращение E доступно всем)</div>
@@ -119,7 +148,20 @@ body.touch #mob{display:block}
     <div class="col"><div class="lbl">Путь протосов — Игрок 1 (F/G/C)</div><div id="p1Bld" class="brow"></div></div>
     <div class="col"><div class="lbl">Путь протосов — Игрок 2 (I/O/P)</div><div id="p2Bld" class="brow"></div></div>
    </div>
-   <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">Игрок 1: A/D, W/Пробел — прыжок, мышь — прицел, ЛКМ — удар, Shift, E — вращение · Игрок 2: ←/→, ↑ — прыжок, K — удар, L — вращение, правый Shift — рывок (прицел — по направлению взгляда)</div>
+   <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">Игрок 1: A/D, W/Пробел — прыжок, мышь — прицел, ЛКМ — удар, Shift, E — вращение · Игрок 2: ←/→, ↑ — прыжок, Enter или K — удар, / или L — вращение, правый Shift — рывок (прицел — по направлению взгляда)</div>
+  </div>
+  <div id="secNet" class="hidden">
+   <div class="lbl">Сетевая дуэль P2P без сервера: соединение по коду комнаты между вкладками/окнами этого браузера. Откройте игру во втором окне, создайте комнату в первом и введите код во втором.</div>
+   <div class="row" style="justify-content:center;align-items:center">
+    <button class="btn" id="netCreate">➕ Создать комнату</button>
+    <input id="netCode" maxlength="6" placeholder="КОД КОМНАТЫ" style="text-transform:uppercase;text-align:center">
+    <button class="btn" id="netJoin">↗ Войти</button>
+    <button class="btn" id="netLeave">✖ Отключиться</button></div>
+   <div class="lbl" id="netStat" style="text-align:center;color:#9fd8ff">Offline</div>
+  </div>
+  <div id="secShop" class="hidden">
+   <div class="lbl">Монеты: <span id="shopCoins" style="color:#ffd75a"></span> · Монеты даются за главы кампании, победы над ботом и в сетевых дуэлях</div>
+   <div id="shopGrid"></div>
   </div>
   <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">A/D — движение · W/Пробел — прыжок ×2 · мышь — прицел · ЛКМ — атака (лук — удерживай и отпусти) · Shift или ПКМ/S — рывок · E — вращение оружием · Q — Взгляд Виртуоза (в кампании) · F/G/C — способности Пути протосов · Esc — пауза</div>
   <button class="btn go" id="go">В БОЙ!</button>
@@ -134,6 +176,8 @@ body.touch #mob{display:block}
  <div style="flex:1 1 auto"><div id="dlgName"></div><div id="dlgText"></div></div>
  <button class="btn" id="dlgNext">Далее ▸</button>
 </div>
+<div id="confirm" class="hidden"><div id="confBox"><div id="confTxt"></div><div><button class="btn" id="confYes">Подтвердить</button><button class="btn" id="confNo">Отмена</button></div></div></div>
+<div id="netHud"></div>
 <div id="err">Не удалось загрузить физический движок Matter.js с CDN.<br>Проверьте подключение к интернету и обновите страницу.</div>
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
 <script>
@@ -177,7 +221,8 @@ const sfx={
  ui(){tone(600,.05,'square',.08)}
 };
 /* ---------- ДАННЫЕ ---------- */
-const PAL=['#e04a3a','#3a7be0','#38b25f','#e0962e','#9a4ae0','#2cc5c5','#e3d33c','#e03a9a','#e8e8e8','#5a6474'];
+const PAL=['#e04a3a','#3a7be0','#38b25f','#e0962e','#9a4ae0','#2cc5c5','#e3d33c','#e03a9a','#e8e8e8','#5a6474','#d8d8e8','#ffd75a','#c81f3a','#3a2a5e'];
+const PALFREE=10;
 const WEAPONS={
  fists:{name:'Кулаки',type:'melee',range:42,arc:1.0,dmg:4,kb:.05,cd:.42,mob:1.15,lunge:3},
  katana:{name:'Катана',type:'melee',range:86,arc:1.0,dmg:14,kb:.18,cd:.28,combo:1,mob:1.1,lunge:5},
@@ -195,9 +240,12 @@ const WEAPONS={
  chain:{name:'Гарпун-крюк',type:'chain',cd:1.05,speed:24,range:420,dmg:10,pull:1},
  gravi:{name:'Грави-пушка',type:'wave',cd:1.5,speed:17,range:500,dmg:4,kb:2.2},
  flame:{name:'Плазменный резак',type:'flame',cd:.045,dmg:2.5,range:230,speed:12,auto:1,burn:2.2},
- disc:{name:'Энерго-диск',type:'disc',cd:.95,speed:16,dmg:13,kb:.3,life:120}
+ disc:{name:'Энерго-диск',type:'disc',cd:.95,speed:16,dmg:13,kb:.3,life:120},
+ ritblade:{name:'Ритуальный клинок',type:'melee',range:84,arc:2.1,dmg:30,kb:.6,cd:.32,mob:1.06,lunge:3,stun:.08,combo:1},
+ psistaff:{name:'Пси-посох',type:'beam',cd:1.4,dmg:16,range:640,kb:.05,mob:.92},
+ voidedge:{name:'Клинок Бездны',type:'disc',cd:1.15,speed:19,dmg:18,kb:.45,life:130}
 };
-const WLIST=['katana','hammer','spear','daggers','staff','smg','shotgun','revolver','rocket','bow','crossbow','laser','chain','gravi','flame','disc'];
+const WLIST=['katana','hammer','spear','daggers','staff','smg','shotgun','revolver','rocket','bow','crossbow','laser','chain','gravi','flame','disc','ritblade','psistaff','voidedge'];
 const DIFFS=[
  {name:'Новичок',react:.55,err:.22,dodge:.06,spd:.8,park:.1,aggro:.7},
  {name:'Боец',react:.35,err:.11,dodge:.22,spd:1,park:.35,aggro:1},
@@ -333,7 +381,57 @@ const CAMP=[
   outro:[['nokt','Я... помню себя... Простите... братья...'],
    ['ain','Ночь Пепла окончена. Ранг Виртуоза теперь со мной — и он будет защищать, а не истреблять.']]}
 ];
-function saveCamp(){try{localStorage.setItem('proto_camp_v1',JSON.stringify({ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build}))}catch(e){}}
+function saveCamp(){if(ACC){ACC.data.camp={ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build};persistAcc()}
+ try{localStorage.setItem('proto_camp_v1',JSON.stringify({ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build}))}catch(e){}}
+/* ---------- АККАУНТЫ, МОНЕТЫ, МАГАЗИН ---------- */
+async function sha256(str){try{const b=new TextEncoder().encode(str);const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){h1=((h1<<5)+h1+str.charCodeAt(i))|0;h2=((h2<<7)+h2+str.charCodeAt(i)*31)|0}return 'fb'+(h1>>>0).toString(16)+(h2>>>0).toString(16)}}
+function accLoad(){try{return JSON.parse(localStorage.getItem('proto_accounts_v2')||'{}')}catch(e){return{}}}
+function accSaveReg(reg){try{localStorage.setItem('proto_accounts_v2',JSON.stringify(reg))}catch(e){}}
+function newAccData(){return{coins:60,camp:{ch:0,techs:{},rank:0,build:[]},shop:[],wins:0}}
+let ACC=null,authMode='login';
+function persistAcc(){if(!ACC)return;const reg=accLoad();const old=reg[ACC.name]||{};reg[ACC.name]={salt:old.salt||'',hash:old.hash||'',guest:ACC.guest?1:0,data:ACC.data};accSaveReg(reg)}
+function addCoins(n){if(!ACC)return;ACC.data.coins=Math.max(0,(ACC.data.coins||0)+n);persistAcc();updProf()}
+function hasShop(id){return !!(ACC&&ACC.data.shop&&ACC.data.shop.includes(id))}
+function hasTech(id){return !!(camp.techs&&camp.techs[id])||hasShop('tech_'+id)}
+function myName(){return ACC?ACC.name:'Игрок'}
+function updProf(){if(!ACC)return;$('profLbl').innerHTML='Боец: <b style="color:#8fd0ff">'+ACC.name+(ACC.guest?' (гость)':'')+'</b> · Монеты: <b style="color:#ffd75a">'+(ACC.data.coins||0)+'</b>';
+ const sc=$('shopCoins');if(sc)sc.textContent=ACC.data.coins||0}
+function findAcc(name){const reg=accLoad();const k=Object.keys(reg).find(x=>x.toLowerCase()===name.toLowerCase());return k?{key:k,acc:reg[k]}:null}
+function importLegacy(){try{const d=JSON.parse(localStorage.getItem('proto_camp_v1')||'null');if(d&&Array.isArray(d.build))return{ch:d.ch||0,techs:d.techs||{},rank:d.rank||0,build:d.build}}catch(e){}return null}
+async function doAuth(){
+ const name=$('aName').value.trim(),pass=$('aPass').value;const msg=$('aMsg');msg.style.color='#ff9080';
+ if(authMode==='guest'){
+  let g=name||('Гость-'+(1000+Math.floor(Math.random()*9000)));
+  if(findAcc(g)){msg.textContent='Такой ник уже занят аккаунтом. Выберите другой.';return}
+  const reg=accLoad();const legacy=importLegacy();
+  const data=newAccData();if(legacy){data.camp=legacy;data.coins+=50}
+  reg[g]={salt:'',hash:'',guest:1,data:data};accSaveReg(reg);
+  ACC={name:g,guest:true,data:data};finishAuth();return}
+ if(name.length<2){msg.textContent='Никнейм — минимум 2 символа.';return}
+ if(authMode==='reg'&&pass.length<4){msg.textContent='Пароль — минимум 4 символа.';return}
+ const h=await sha256(pass+'|protos');
+ const ex=findAcc(name);
+ if(authMode==='reg'){
+  if(ex){msg.textContent='Никнейм «'+name+'» уже занят. Придумайте другой.';return}
+  const reg=accLoad();
+  for(const k in reg){if(!reg[k].hash)continue;const hh=await sha256(pass+'|'+(reg[k].salt||'')+'|protos');
+   if(hh===reg[k].hash){msg.textContent='Этот пароль уже используется другим игроком. Придумайте другой.';return}}
+  const salt=(''+Math.random()).slice(2,10);const hh=await sha256(pass+'|'+salt+'|protos');
+  const reg2=accLoad();const legacy=importLegacy();const data=newAccData();if(legacy){data.camp=legacy;data.coins+=50}
+  reg2[name]={salt:salt,hash:hh,guest:0,data:data};accSaveReg(reg2);
+  ACC={name:name,guest:false,data:data};finishAuth();return}
+ if(!ex){msg.textContent='Аккаунт «'+name+'» не найден. Зарегистрируйтесь.';return}
+ const hh2=await sha256(pass+'|'+(ex.acc.salt||'')+'|protos');
+ if(!ex.acc.hash||hh2!==ex.acc.hash){msg.textContent='Неверный пароль.';return}
+ ACC={name:ex.key,guest:!!ex.acc.guest,data:ex.acc.data};finishAuth()}
+function finishAuth(){
+ Object.assign(camp,ACC.data.camp||{ch:0,techs:{},rank:0,build:[]});
+ if(!camp.techs)camp.techs={};if(!Array.isArray(camp.build))camp.build=[];
+ try{localStorage.setItem('proto_cur',JSON.stringify({name:ACC.name,guest:ACC.guest?1:0}))}catch(e){}
+ $('auth').classList.add('hidden');$('menu').classList.remove('hidden');
+ updProf();renderCampSel();showSec();refreshUnlocks();showMsg('Добро пожаловать, '+ACC.name+'!')}
+function logout(){if(ACC)persistAcc();ACC=null;try{localStorage.removeItem('proto_cur')}catch(e){}
+ netClose();$('menu').classList.add('hidden');$('auth').classList.remove('hidden')}
 function loadCamp(){try{const d=JSON.parse(localStorage.getItem('proto_camp_v1')||'{}');return{ch:Math.min(d.ch||0,CAMP.length-1),techs:d.techs||{},rank:d.rank||0,build:Array.isArray(d.build)?d.build:[]}}catch(e){return{ch:0,techs:{},rank:0,build:[]}}}
 const camp=loadCamp();
 const MAPS=[
@@ -483,6 +581,16 @@ function spawnFighters(){
  for(const f of fighters){Composite.remove(world,f.torso);Composite.remove(world,f.head);Composite.remove(world,f.neck)}
  fighters=[];
  const sp=map.spawns;
+ if(mode==='net'&&NET.on){
+  const hs=NET.role==='guest'?1:0,ps=1-hs;
+  player=makeFighter({x:sp[hs][0],y:sp[hs][1],color:NET.myCol,accent:NET.myAcc,wep:NET.myWep,name:myName()});
+  bot=makeFighter({x:sp[ps][0],y:sp[ps][1],color:NET.peerCol,accent:NET.peerAcc,wep:NET.peerWep,name:NET.peerName,bot:true,left:true});
+  fighters=[player,bot];
+  applyBuild(player,NET.myBuild||[]);applyBuild(bot,NET.peerBuild||[]);
+  if(ACC){if(hasShop('b_hp')){player.maxHp=Math.max(player.maxHp,115);player.hp=player.maxHp}
+   if(hasShop('b_dmg'))player.pas.melee*=1.1;
+   if(hasShop('b_cd'))player.pas.cdm*=.85}
+  return}
  const ch=mode==='camp'?CAMP[camp.ch]:null;
  const p1n=mode==='pvp'?'ИГРОК 1':(mode==='camp'?'АЙН':'ИГРОК');
  const e2n=mode==='pvp'?'ИГРОК 2':(mode==='camp'&&ch?ch.ename:'БОТ');
@@ -496,8 +604,9 @@ function spawnFighters(){
  if(mode==='pvp'){applyBuild(player,cfg.pb1||[]);applyBuild(bot,cfg.pb2||[])}
  else if(mode==='bot'){applyBuild(player,cfg.pbb===null?(camp.build||[]):(cfg.pbb||[]));applyBuild(bot,(cfg.bbb&&cfg.bbb.length)?cfg.bbb:[])}
  else{applyBuild(player,camp.build||[]);applyBuild(bot,[])}
- if(camp.techs.ironBody){player.maxHp=Math.max(player.maxHp,125);player.hp=player.maxHp}
-}
+ if(hasTech('ironBody')){player.maxHp=Math.max(player.maxHp,125);player.hp=player.maxHp}
+ if(mode==='bot'&&ACC){if(hasShop('b_hp')){player.maxHp=Math.max(player.maxHp,115);player.hp=player.maxHp}
+  if(hasShop('b_dmg'))player.pas.melee*=1.1;if(hasShop('b_cd'))player.pas.cdm*=.85}}
 function other(f){return f===player?bot:player}
 function applyBuild(f,chain){
  f.build=(chain||[]).slice();f.pas={melee:1,kb:1,spd:1,hp:0,dash:1,cdm:1};f.abils=[];f.hist=[];f.histT=0;
@@ -534,7 +643,7 @@ function tryAttack(f){
   let dmg=w.dmg*(f.pas?f.pas.melee:1),kb=w.kb*(f.pas?f.pas.kb:1);
   if(f.critT>0){dmg*=1.6;f.critT=0;floatTxt(e.torso.position.x,e.torso.position.y-64,'КРИТ!','#ffd070')}
   if(w.combo){f.comboT=.9;f.combo=(f.combo+1)%3;if(f.combo===0){dmg*=1.7;kb*=1.5;floatTxt(e.torso.position.x,e.torso.position.y-48,'КОМБО!','#ffd070');
-   if(f===player&&camp.techs.burnEdge){e.burnT=Math.max(e.burnT,2.5);floatTxt(e.torso.position.x,e.torso.position.y-64,'ПЛАМЯ ПРЕДКОВ!','#ff9040')}}}
+   if(f===player&&hasTech('burnEdge')){e.burnT=Math.max(e.burnT,2.5);floatTxt(e.torso.position.x,e.torso.position.y-64,'ПЛАМЯ ПРЕДКОВ!','#ff9040')}}}
   applyHit(e,f,dmg,kb,a,w.stun||0,w.shock||0);
  }else if(w.type==='gun')fireGun(f,w);
  else if(w.type==='grenade')fireGrenade(f,w);
@@ -550,6 +659,7 @@ function startReload(f){const w=WEAPONS[f.wep];if(!w.mag||f.reloadT>0||f.ammo>=w
 function fireGun(f,w){f.cd=w.cd;
  if(w.mag){if(f.ammo<=0){startReload(f);return}f.ammo--}
  sfx.shot();
+ if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});
  const m=muzzle(f);const n=w.pellets||1;
  for(let i=0;i<n;i++){const a=f.aim+rnd(-1,1)*(w.spread||0);
   bullets.push({x:m.x,y:m.y,vx:Math.cos(a)*w.speed,vy:Math.sin(a)*w.speed,dmg:w.dmg,owner:f,life:w.life,type:'bullet',col:'#ffe8a0'})}
@@ -558,24 +668,24 @@ function fireGun(f,w){f.cd=w.cd;
  f.torso.angularVelocity+=rnd(-1,1)*w.recoil*.8;
  if(w.recoil>.3)shake=Math.min(14,shake+6);
 }
-function fireGrenade(f,w){f.cd=w.cd;sfx.heavy();const m=muzzle(f);
+function fireGrenade(f,w){f.cd=w.cd;sfx.heavy();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});const m=muzzle(f);
  bullets.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed,vy:Math.sin(f.aim)*w.speed-1.5,dmg:w.dmg,owner:f,life:w.life,type:'grenade',col:'#a0b070',r:w.radius,fuse:w.fuse});
  Body.setVelocity(f.torso,{x:f.torso.velocity.x-Math.cos(f.aim)*w.recoil*14,y:f.torso.velocity.y-Math.sin(f.aim)*w.recoil*8});
  shake=Math.min(14,shake+5);
 }
-function fireArrow(f,w,pw){f.cd=w.cd;sfx.melee();const m=muzzle(f);const p=pw||1;
+function fireArrow(f,w,pw){f.cd=w.cd;sfx.melee();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:pw||1});const m=muzzle(f);const p=pw||1;
  bullets.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed*p,vy:Math.sin(f.aim)*w.speed*p,dmg:w.dmg*(0.6+0.6*p),owner:f,life:w.life,type:'arrow',col:'#d8d0c0',blast:w.blast});
  Body.setVelocity(f.torso,{x:f.torso.velocity.x-Math.cos(f.aim)*w.recoil*10,y:f.torso.velocity.y});
  if(w.charge)addP(m.x,m.y,3,'#d8d0c0',2,.2)}
-function fireWave(f,w){f.cd=w.cd;sfx.heavy();const m=muzzle(f);
+function fireWave(f,w){f.cd=w.cd;sfx.heavy();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});const m=muzzle(f);
  bullets.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed,vy:Math.sin(f.aim)*w.speed,dmg:w.dmg,owner:f,life:w.range/w.speed,type:'wave'});
  Body.setVelocity(f.torso,{x:f.torso.velocity.x-Math.cos(f.aim)*3,y:f.torso.velocity.y});
  shake=Math.min(14,shake+4)}
-function fireFlame(f,w){f.cd=w.cd;if(Math.random()<.3)noiseS(.1,.06,900);
+function fireFlame(f,w){f.cd=w.cd;if(Math.random()<.3)noiseS(.1,.06,900);if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});
  const m=muzzle(f);const a=f.aim+rnd(-.13,.13);
  bullets.push({x:m.x,y:m.y,vx:Math.cos(a)*(w.speed+rnd(-2,2)),vy:Math.sin(a)*(w.speed+rnd(-2,2))+rnd(-.8,.8),dmg:w.dmg,owner:f,life:w.range/w.speed,type:'flame',burn:w.burn});
  Body.setVelocity(f.torso,{x:f.torso.velocity.x-Math.cos(f.aim)*.25,y:f.torso.velocity.y})}
-function fireDisc(f,w){f.cd=w.cd;sfx.chain();const m=muzzle(f);
+function fireDisc(f,w){f.cd=w.cd;sfx.chain();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});const m=muzzle(f);
  bullets.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed,vy:Math.sin(f.aim)*w.speed,dmg:w.dmg,owner:f,life:w.life,type:'disc',kb:w.kb})}
 function waveBlast(x,y,owner){
  sfx.boom();shake=Math.min(16,shake+8);
@@ -589,7 +699,7 @@ function waveBlast(x,y,owner){
   if(d<190){const a=Math.atan2(c.position.y-y-20,c.position.x-x);
    Body.setVelocity(c,{x:c.velocity.x+Math.cos(a)*14,y:c.velocity.y+Math.sin(a)*14-5})}}
 }
-function fireBeam(f,w){f.cd=w.cd;sfx.laser();
+function fireBeam(f,w){f.cd=w.cd;sfx.laser();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});
  const m=muzzle(f),e=other(f);
  const ex=m.x+Math.cos(f.aim)*w.range,ey=m.y+Math.sin(f.aim)*w.range;
  const bodies=hittables.concat((e&&!e.dead)?[e.torso,e.head]:[]);
@@ -601,11 +711,14 @@ function fireBeam(f,w){f.cd=w.cd;sfx.laser();
  }else beams.push({x1:m.x,y1:m.y,x2:ex,y2:ey,life:.12,col:'#70e0ff'});
  addP(m.x,m.y,2,'#70e0ff',2,.15,0);
 }
-function fireChain(f,w){f.cd=w.cd;sfx.chain();const m=muzzle(f);
+function fireChain(f,w){f.cd=w.cd;sfx.chain();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});const m=muzzle(f);
  hooks.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed,vy:Math.sin(f.aim)*w.speed,owner:f,life:w.range/w.speed});
 }
 function applyHit(e,src,dmg,kb,ang,stun,shock){
  if(!e||e.dead||e.invuln>0)return;
+ if(mode==='net'&&NET.ch){
+  if(e===player&&src===bot&&!NET.apply)return;
+  if(e===bot&&src===player&&state==='fight'&&!NET.mute)netSend({t:'ev',k:'hit',dmg:dmg,kb:kb,ang:ang,stun:stun||0,shock:shock||0})}
  sfx.hit();
  let dmg2=dmg*(e.dmgAmpT>0?1.4:1);
  if(e.shield>0&&dmg2>0){const ab=Math.min(e.shield,dmg2);e.shield-=ab;dmg2-=ab;
@@ -625,7 +738,7 @@ function applyHit(e,src,dmg,kb,ang,stun,shock){
  else if(e.wep&&e.wep!=='fists'&&kb>.28&&Math.random()<Math.min(.4,(kb-.28)*.4)){
   dropWeapon(e,ang);floatTxt(e.torso.position.x,e.torso.position.y-56,'ОБЕЗОРУЖЕН!','#ffd070')}
 }
-function killFighter(e){if(e.dead)return;e.dead=true;sfx.die();
+function killFighter(e){if(e.dead)return;if(mode==='net'&&e===bot)return;e.dead=true;sfx.die();
  if(e.wep&&e.wep!=='fists')dropWeapon(e,rnd(-2,2));
  addP(e.torso.position.x,e.torso.position.y-10,24,e.accent,7,.8);
  addP(e.torso.position.x,e.torso.position.y-10,14,'#ff6050',6,.6);
@@ -690,7 +803,7 @@ function updateFighter(f,dt){
   if(f.wantJump){f.wantJump=false;
    if(f.onGround){Body.setVelocity(b,{x:b.velocity.x,y:-17.5});f.jumps=1;sfx.jump();addP(b.position.x,b.position.y+20,4,'#aab',2,.3)}
    else if(f.jumps<2){Body.setVelocity(b,{x:b.velocity.x,y:-15.5});f.jumps=2;sfx.jump();addP(b.position.x,b.position.y+10,6,f.accent,3,.3);
-    if(f===player&&camp.techs.stormLand){rings.push({x:b.position.x,y:b.position.y+14,r0:12,max:130,life:.32,mlife:.32,col:f.accent});noiseS(.2,.15,900);
+    if(f===player&&hasTech('stormLand')){rings.push({x:b.position.x,y:b.position.y+14,r0:12,max:130,life:.32,mlife:.32,col:f.accent});noiseS(.2,.15,900);
      const e2=other(f);
      if(e2&&!e2.dead){const ddx2=e2.torso.position.x-b.position.x,ddy2=e2.torso.position.y-b.position.y,dd2=Math.hypot(ddx2,ddy2);
       if(dd2<160){applyHit(e2,f,7,.7,Math.atan2(ddy2,ddx2),.15,0);floatTxt(e2.torso.position.x,e2.torso.position.y-56,'ГРОЗА ВОЗДУХА!','#a0d8ff')}}}}}
@@ -698,7 +811,7 @@ function updateFighter(f,dt){
    if(f.dashCd<=0&&f.shock<=0){f.dashCd=.9*(f.pas?f.pas.dash:1);f.dashT=.18;f.invuln=Math.max(f.invuln,.2);
     Body.setVelocity(b,{x:(mx!==0?Math.sign(mx):f.face)*15,y:b.velocity.y-2});
     sfx.dash();addP(b.position.x,b.position.y,8,f.color,4,.3);
-    if(f===player&&camp.techs.dashStrike){const e2=other(f);
+    if(f===player&&hasTech('dashStrike')){const e2=other(f);
      if(e2&&!e2.dead){const ddx2=e2.torso.position.x-b.position.x,ddy2=e2.torso.position.y-b.position.y,dd2=Math.hypot(ddx2,ddy2);
       if(dd2<75){applyHit(e2,f,10,.45,Math.atan2(ddy2,ddx2),.15,0);floatTxt(e2.torso.position.x,e2.torso.position.y-56,'КЛИНОК РЫВКА!','#bfe8ff')}}}}}
   if(f.wantSpin){f.wantSpin=false;
@@ -837,7 +950,9 @@ function castAbility(f,slot){
  const A=ABILS[a.id];
  if(A.kind==='wart'&&f.wep==='fists'){floatTxt(f.torso.position.x,f.torso.position.y-56,'НУЖНО ОРУЖИЕ!','#e8b860');a.cd=1;return}
  a.cd=A.cd*(f.pas?f.pas.cdm:1);
- if(abilCast[a.id])abilCast[a.id](f,A);
+ if(abilCast[a.id]){
+  if(mode==='net'&&f===player){NET.mute=true;abilCast[a.id](f,A);NET.mute=false;netSend({t:'ev',k:'abil',id:a.id})}
+  else abilCast[a.id](f,A)}
 }
 const abilCast={
  freeze(f,A){const e=other(f);if(e&&!e.dead){e.freezeT=A.dur;floatTxt(e.torso.position.x,e.torso.position.y-60,'ЗАМОРОЗКА ВРЕМЕНИ!','#9fd8ff')}
@@ -1051,6 +1166,8 @@ function startBattle(){
  cam.x=(map.spawns[0][0]+map.spawns[1][0])/2;cam.y=(map.spawns[0][1]+map.spawns[1][1])/2-60;cam.z=.8;
  lockT=3;state='fight';paused=false;pauseMode=false;overlayShown=false;slowT=0;slowCd=0;traps=[];
  for(const f of fighters){f.abils=[];f.hist=[];f.histT=0;f.freezeT=0;f.shield=0;f.shieldT=0;f.dmgAmpT=0;f.critT=0;f.hasteT=0}applyBuild(player,player.build||[]);applyBuild(bot,bot.build||[]);
+ if((mode==='bot'||mode==='net')&&ACC){if(hasShop('b_hp')){player.maxHp=Math.max(player.maxHp,115);player.hp=player.maxHp}
+  if(hasShop('b_dmg'))player.pas.melee*=1.1;if(hasShop('b_cd'))player.pas.cdm*=.85}
  $('menu').classList.add('hidden');$('over').classList.add('hidden');$('dlg').classList.add('hidden');
  $('nP').textContent=player.name;$('nB').textContent=bot.name;
  $('nP').style.color=player.color;$('nB').style.color=bot.color;
@@ -1061,6 +1178,12 @@ function startBattle(){
 }
 function endRound(winner){
  if(state!=='fight')return;
+ if(mode==='net'){
+  if(!NET.endSent){NET.endSent=true;netSend({t:'flow',k:'end'})}
+  if(ACC&&winner===player)addCoins(15);
+  state='over';score[winner===player?0:1]++;sfx.win();
+  pendingWinner=winner;overT=1.4;return}
+ if(mode==='bot'&&winner===player&&ACC)addCoins(5);
  state='over';score[winner===player?0:1]++;sfx.win();
  pendingWinner=winner;overT=1.4;
 }
@@ -1069,7 +1192,7 @@ function showOver(){
  $('overTitle').textContent=pw?'ПОБЕДА!':'ПОРАЖЕНИЕ';
  $('overTitle').style.color=pw?'#8fe070':'#e06050';
  $('overScore').textContent=score[0]+' : '+score[1];
- $('oRe').textContent=mode==='camp'?'↻ Повторить главу':'⚔ Реванш';
+ $('oRe').textContent=mode==='camp'?'↻ Повторить главу':(mode==='net'?'Ещё раунд':'⚔ Реванш');
  $('oMap').style.display=mode==='bot'?'':'none';
  $('oWep').style.display=mode==='bot'?'':'none';
  $('oDiff').style.display=mode==='bot'?'':'none';
@@ -1112,13 +1235,16 @@ window.addEventListener('keydown',e=>{
  else if(e.code==='KeyP'){if(mode==='pvp'&&!e.repeat)castAbility(bot,'P')}
  else if(e.code==='KeyK'){if(mode==='pvp'){firing2=true;tryAttack(bot)}}
  else if(e.code==='KeyL'){if(mode==='pvp'&&!e.repeat)spin2Q=true}
+ else if(e.code==='Enter'){if(mode==='pvp'&&!e.repeat){firing2=true;tryAttack(bot)}}
+ else if(e.code==='Slash'){if(mode==='pvp'&&!e.repeat)spin2Q=true}
  else if(e.code==='Escape')togglePause()});
 window.addEventListener('keyup',e=>{
  if(e.code==='KeyA')keys.a=false;
  else if(e.code==='KeyD')keys.d=false;
  else if(e.code==='ArrowLeft'){if(mode==='pvp')keys2.l=false;else keys.a=false}
  else if(e.code==='ArrowRight'){if(mode==='pvp')keys2.r=false;else keys.d=false}
- else if(e.code==='KeyK'){if(mode==='pvp'){firing2=false;releaseAttack(bot)}}});
+ else if(e.code==='KeyK'){if(mode==='pvp'){firing2=false;releaseAttack(bot)}}
+ else if(e.code==='Enter'){if(mode==='pvp'){firing2=false;releaseAttack(bot)}}});
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();
  mouse.x=(e.clientX-r.left-vw/2)/cam.z+cam.x;mouse.y=(e.clientY-r.top-vh/2)/cam.z+cam.y});
 cv.addEventListener('mousedown',e=>{initAudio();
@@ -1165,9 +1291,9 @@ function tick(dt){
   if(IS_TOUCH)player.moveX=(touchL?-1:0)+(touchR?1:0);
   if(jumpQ){player.wantJump=true;jumpQ=false}
   if(dashQ){player.wantDash=true;dashQ=false}
-  if(spinQ){player.wantSpin=true;spinQ=false}
+  if(spinQ){player.wantSpin=true;spinQ=false;if(mode==='net')netSend({t:'ev',k:'spin'})}
   if(slowQ){slowQ=false;
-   if(camp.techs.slowTime&&slowCd<=0){slowT=2.6;slowCd=20;sfx.slow();showMsg('ВЗГЛЯД ВИРТУОЗА');
+   if(hasTech('slowTime')&&slowCd<=0){slowT=2.6;slowCd=20;sfx.slow();showMsg('ВЗГЛЯД ВИРТУОЗА');
     rings.push({x:player.torso.position.x,y:player.torso.position.y,r0:20,max:220,life:.5,mlife:.5,col:'#8fb8ff'})}}
   if(IS_TOUCH){const e=bot;
    player.aim=Math.atan2(e.torso.position.y-8-(player.torso.position.y-8),e.torso.position.x-player.torso.position.x)}
@@ -1180,6 +1306,7 @@ function tick(dt){
    if(dash2Q){p2.wantDash=true;dash2Q=false}
    if(spin2Q){p2.wantSpin=true;spin2Q=false}
    if(firing2&&!WEAPONS[p2.wep].charge)tryAttack(p2)}
+  else if(mode==='net')netSyncTick(dt);
   else updateBot(dt*(slowT>0?.4:1));
   if(slowT>0&&mode!=='pvp')bot.moveX*=.5}
  for(const f of fighters)updateFighter(f,dt);
@@ -1198,7 +1325,9 @@ function tick(dt){
   $('score').textContent=score[0]+' : '+score[1];
   $('wP').textContent=WEAPONS[player.wep].name+ammoStr(player);
   $('wB').textContent=ammoStr(bot)+WEAPONS[bot.wep].name;
-  updAbilHud()}
+  updAbilHud();
+  if(mode==='net'&&NET.connected)$('netHud').textContent='\ud83c\udf10 '+NET.code+' \u00b7 '+NET.peerName+' \u00b7 '+NET.ping+' \u043c\u0441';
+  else if(mode!=='net')$('netHud').style.display='none'}
 }
 function frame(now){
  requestAnimationFrame(frame);
@@ -1558,11 +1687,135 @@ function renderMenu(){
  g.addColorStop(0,'#12151f');g.addColorStop(1,'#0b0d12');
  ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
 }
+/* ---------- МАГАЗИН И СБРОС КАМПАНИИ ---------- */
+const FREE_WEPS=['katana','hammer','spear','daggers','staff','revolver','shotgun','bow'];
+const SHOP=[
+ {id:'smg',cat:'wep',price:60},{id:'rocket',cat:'wep',price:90},{id:'crossbow',cat:'wep',price:80},{id:'laser',cat:'wep',price:85},
+ {id:'flame',cat:'wep',price:95},{id:'disc',cat:'wep',price:75},{id:'gravi',cat:'wep',price:100},{id:'chain',cat:'wep',price:80},
+ {id:'ritblade',cat:'wep',price:130},{id:'psistaff',cat:'wep',price:140},{id:'voidedge',cat:'wep',price:150},
+ {id:'tech_dashStrike',cat:'tech',price:60},{id:'tech_burnEdge',cat:'tech',price:60},{id:'tech_stormLand',cat:'tech',price:70},{id:'tech_slowTime',cat:'tech',price:90},{id:'tech_ironBody',cat:'tech',price:80},
+ {id:'cos1',cat:'cos',price:40},{id:'cos2',cat:'cos',price:50},{id:'cos3',cat:'cos',price:60},{id:'cos4',cat:'cos',price:70},
+ {id:'b_hp',cat:'boost',price:100},{id:'b_dmg',cat:'boost',price:120},{id:'b_cd',cat:'boost',price:110}];
+const SHOPCAT={wep:'⚔ Оружие и ритуальное оружие протосов',tech:'✦ Техники протосов',cos:'🎨 Косметика — цвета',boost:'⚡ Бусты для боёв (бот/сеть)'};
+function shopName(it){
+ if(it.cat==='wep')return WEAPONS[it.id]?WEAPONS[it.id].name:it.id;
+ if(it.cat==='tech'){const t=TECHS[it.id.slice(5)];return t?t.name:it.id}
+ if(it.cat==='cos')return {cos1:'Хром',cos2:'Золото',cos3:'Кровавая луна',cos4:'Бездна'}[it.id];
+ return {b_hp:'Живучесть (+15 HP)',b_dmg:'Ярость (+10% урона)',b_cd:'Дисциплина (−15% кд)'}[it.id]}
+function shopDesc(it){
+ if(it.cat==='wep')return 'Открывает оружие «'+shopName(it)+'» для выбора в дуэлях';
+ if(it.cat==='tech'){const t=TECHS[it.id.slice(5)];return t?t.desc+' (действует без прохождения главы)':'Техника протосов'}
+ if(it.cat==='cos')return 'Премиум-цвет для шарфа и тела';
+ return 'Пассивный бонус в режимах бота и сети'}
+function renderShop(){const el=$('shopGrid');if(!el)return;el.innerHTML='';updProf();
+ let lastCat='';
+ for(const it of SHOP){
+  if(it.cat!==lastCat){lastCat=it.cat;const h=document.createElement('div');h.className='lbl';h.style.cssText='width:100%;text-align:left';h.textContent=SHOPCAT[it.cat];el.appendChild(h)}
+  const owned=hasShop(it.id);
+  const d=document.createElement('div');d.className='shopIt'+(owned?' owned':'');
+  d.innerHTML='<b>'+shopName(it)+'</b><span>'+shopDesc(it)+'</span><span class="pr">'+(owned?'✓ Куплено':'● '+it.price+' монет')+'</span>';
+  const b=document.createElement('button');b.className='btn';b.textContent=owned?'Куплено':'Купить';b.disabled=owned;
+  b.onclick=()=>{initAudio();sfx.ui();
+   if(!ACC)return;
+   if((ACC.data.coins||0)<it.price){showMsg('Не хватает монет!');return}
+   ACC.data.coins-=it.price;ACC.data.shop.push(it.id);persistAcc();updProf();renderShop();refreshUnlocks();
+   showMsg('Куплено: '+shopName(it))};
+  d.appendChild(b);el.appendChild(d)}}
+function refreshUnlocks(){fillWep('pW','pw');fillWep('p1W','pw');fillWep('bW','bw');fillWep('p2W','pw2');
+ buildSw('pC','pc');buildSw('pA','pa');buildSw('bC','bc');buildSw('bA','ba');
+ buildSw('p1C','pc');buildSw('p1A','pa');buildSw('p2C','pc2');buildSw('p2A','pa2')}
+function askConfirm(txt,fn){$('confTxt').textContent=txt;confFn=fn;$('confirm').classList.remove('hidden')}
+let confFn=null;
+/* ---------- СЕТЬ (BroadcastChannel P2P) ---------- */
+const NET={on:false,role:'',code:'',ch:null,connected:false,lastR:0,ping:0,stT:0,pingT:0,endSent:false,readyMe:false,readyPeer:false,apply:false,mute:false,
+ peerName:'',peerWep:'katana',peerCol:'#d8d8e8',peerAcc:'#8fd0ff',peerBuild:[],myWep:'katana',myCol:'#fff',myAcc:'#fff',myBuild:[]};
+function netMyBuild(){return cfg.pbb===null?(camp.build||[]):(cfg.pbb||[])}
+function netStat(t){const el=$('netStat');if(el)el.textContent=t}
+function netSend(m){if(NET.ch){try{NET.ch.postMessage(m)}catch(e){}}}
+function netClose(){if(NET.ch){try{netSend({t:'bye'});NET.ch.close()}catch(e){}}NET.ch=null;NET.on=false;NET.connected=false;NET.role='';NET.apply=false;NET.mute=false;
+ const h=$('netHud');if(h)h.style.display='none';netStat('Offline')}
+function netDrop(reason){const wasOn=!!(NET.ch||NET.on);const r=reason||'Связь с соперником потеряна';netClose();
+ if(wasOn){showMsg(r);if(state==='fight'||state==='over'||state==='dialog')toMenu()}}
+function netCreate(){initAudio();if(typeof BroadcastChannel==='undefined'){netStat('Сеть недоступна в этом браузере');return}
+ if(NET.ch)netClose();NET.role='host';NET.code=(''+Math.random()).slice(2,7);
+ NET.ch=new BroadcastChannel('protoduel_'+NET.code);NET.ch.onmessage=ev=>{try{if(ev&&ev.data)netRecv(ev.data)}catch(e){}};NET.connected=false;NET.lastR=performance.now();
+ netStat('Комната '+NET.code+' — ждём соперника. Откройте игру во втором окне и введите код.');
+ showMsg('КОМНАТА: '+NET.code)}
+function netJoin(){initAudio();if(typeof BroadcastChannel==='undefined'){netStat('Сеть недоступна в этом браузере');return}
+ const code=($('netCode').value||'').trim().toUpperCase();
+ if(code.length<4){netStat('Введите код комнаты (минимум 4 символа)');return}
+ if(NET.ch)netClose();NET.role='guest';NET.code=code;
+ NET.ch=new BroadcastChannel('protoduel_'+code);NET.ch.onmessage=ev=>{try{if(ev&&ev.data)netRecv(ev.data)}catch(e){}};NET.connected=false;NET.lastR=performance.now();
+ netSend({t:'hello',name:myName(),wep:cfg.pw,col:PAL[cfg.pc],acc:PAL[cfg.pa],build:netMyBuild()});
+ netStat('Подключение к комнате '+code+'...')}
+function netStart(){
+ if(!NET.ch||!NET.connected)return;
+ NET.on=true;NET.endSent=false;NET.readyMe=false;NET.readyPeer=false;NET.stT=0;NET.pingT=0;NET.lastR=performance.now();NET.apply=false;NET.mute=false;
+ NET.myWep=cfg.pw;NET.myCol=PAL[cfg.pc];NET.myAcc=PAL[cfg.pa];NET.myBuild=netMyBuild();
+ mode='net';score=[0,0];
+ $('menu').classList.add('hidden');$('over').classList.add('hidden');$('dlg').classList.add('hidden');
+ const h=$('netHud');if(h)h.style.display='block';
+ startBattle();showMsg('СЕТЕВАЯ ДУЭЛЬ!')}
+function netNext(){NET.readyMe=true;netSend({t:'flow',k:'next'});if(NET.readyPeer)netRestart();else netStat('Ждём соперника...')}
+function netRestart(){NET.readyMe=false;NET.readyPeer=false;NET.endSent=false;startBattle();showMsg('РАУНД!')}
+function netRecv(m){try{NET.lastR=performance.now();
+ if(m.t==='hello'){if(NET.role!=='host'||NET.connected)return;
+  NET.connected=true;NET.peerName=m.name||'Соперник';NET.peerWep=m.wep||'katana';NET.peerCol=m.col;NET.peerAcc=m.acc;NET.peerBuild=m.build||[];
+  netStat('Соперник: '+NET.peerName+' — старт!');
+  netSend({t:'init',map:cfg.map,name:myName(),wep:cfg.pw,col:PAL[cfg.pc],acc:PAL[cfg.pa],build:netMyBuild()});
+  setTimeout(netStart,700)}
+ else if(m.t==='init'){if(NET.role!=='guest'||NET.connected)return;
+  NET.connected=true;NET.peerName=m.name||'Соперник';NET.peerWep=m.wep||'katana';NET.peerCol=m.col;NET.peerAcc=m.acc;NET.peerBuild=m.build||[];
+  if(m.map!=null)cfg.map=m.map;
+  netStat('Соперник: '+NET.peerName+' — старт!');
+  setTimeout(netStart,700)}
+ else if(m.t==='st'){if(NET.connected)netApplyState(m)}
+ else if(m.t==='ev'){if(!NET.connected)return;
+  if(m.k==='atk')netMirrorAtk(m);
+  else if(m.k==='hit'){if(player&&!player.dead){NET.apply=true;applyHit(player,bot,m.dmg,m.kb,m.ang,m.stun||0,m.shock||0);NET.apply=false}}
+  else if(m.k==='abil'){if(ABILS[m.id]&&abilCast[m.id]){NET.mute=true;NET.apply=true;abilCast[m.id](bot,ABILS[m.id]);NET.apply=false;NET.mute=false}}
+  else if(m.k==='spin'){if(bot){bot.spinT=.5;bot.spinCd=0;bot.spinHit=0}}}
+ else if(m.t==='ping')netSend({t:'pong',ts:m.ts});
+ else if(m.t==='pong')NET.ping=Math.round(performance.now()-m.ts);
+ else if(m.t==='flow'){
+  if(m.k==='end'){if(state==='fight'){state='over';pendingWinner=player;score[0]++;sfx.win();overT=1.4;if(ACC)addCoins(15)}}
+  else if(m.k==='next'){NET.readyPeer=true;if(NET.readyMe)netRestart()}}
+ else if(m.t==='bye')netDrop('Соперник покинул бой')}catch(e){}}
+function netMirrorAtk(m){if(!bot||bot.dead||!NET.connected)return;const ow=bot.wep;bot.wep=m.wep;bot.aim=m.aim;
+ const w=WEAPONS[m.wep];
+ if(w){if(w.type==='gun')fireGun(bot,w);
+  else if(w.type==='grenade')fireGrenade(bot,w);
+  else if(w.type==='wave')fireWave(bot,w);
+  else if(w.type==='flame')fireFlame(bot,w);
+  else if(w.type==='disc')fireDisc(bot,w);
+  else if(w.type==='arrow')fireArrow(bot,w,m.pw||1);
+  else if(w.type==='beam')fireBeam(bot,w);
+  else if(w.type==='chain')fireChain(bot,w)}
+ bot.wep=ow}
+function netState(){if(!player)return;
+ netSend({t:'st',x:+player.torso.position.x.toFixed(1),y:+player.torso.position.y.toFixed(1),a:+player.torso.angle.toFixed(2),
+  vx:+player.torso.velocity.x.toFixed(1),vy:+player.torso.velocity.y.toFixed(1),hp:Math.round(player.hp),aim:+player.aim.toFixed(2),
+  sw:+player.swing.toFixed(2),sh:player.shield,ht:player.hasteT,fr:player.freezeT,stn:player.stun,tsl:player.trapSlow,d:player.dead?1:0})}
+function netApplyState(m){if(!bot)return;
+ if(m.d){if(!bot.dead){bot.dead=true;bot.hp=0;addP(bot.torso.position.x,bot.torso.position.y-10,16,bot.accent,6,.7)}return}
+ bot.hp=m.hp;bot.aim=m.aim;bot.swing=m.sw;bot.shield=m.sh||0;bot.hasteT=m.ht||0;bot.freezeT=m.fr||0;bot.stun=m.stn||0;bot.trapSlow=m.tsl||1;
+ Body.setPosition(bot.torso,{x:m.x,y:m.y});Body.setPosition(bot.head,{x:m.x,y:m.y-30});
+ Body.setAngle(bot.torso,m.a);Body.setVelocity(bot.torso,{x:m.vx,y:m.vy})}
+function netSyncTick(dt){
+ if(!NET.connected)return;
+ NET.stT-=dt;if(NET.stT<=0){NET.stT=1/30;netState()}
+ NET.pingT-=dt;if(NET.pingT<=0){NET.pingT=2;netSend({t:'ping',ts:performance.now()})}
+ if(performance.now()-NET.lastR>5000)netDrop('Связь с соперником потеряна')}
+$('netCreate').onclick=()=>{sfx.ui();netCreate()};
+$('netJoin').onclick=()=>{sfx.ui();netJoin()};
+$('netLeave').onclick=()=>{sfx.ui();const wasNet=(mode==='net');netClose();netStat('Offline');if(wasNet)toMenu()};
 /* ---------- МЕНЮ ---------- */
 function buildSw(elId,key){const el=$(elId);el.innerHTML='';
  PAL.forEach((cl,i)=>{const s=document.createElement('div');
-  s.className='sw'+(cfg[key]===i?' on':'');s.style.background=cl;
-  s.onclick=()=>{cfg[key]=i;buildSw(elId,key);sfx.ui()};
+  const locked=i>=PALFREE&&!hasShop('cos'+(i-PALFREE+1));
+  s.className='sw'+(cfg[key]===i?' on':'')+(locked?' lock':'');s.style.background=cl;
+  s.onclick=()=>{if(locked){showMsg('Этот цвет можно купить в магазине');return}
+   cfg[key]=i;buildSw(elId,key);sfx.ui()};
   el.appendChild(s)})}
 function buildBtns(elId,arr,key){const el=$(elId);el.innerHTML='';
  arr.forEach((nm,i)=>{const b=document.createElement('button');
@@ -1570,7 +1823,10 @@ function buildBtns(elId,arr,key){const el=$(elId);el.innerHTML='';
   b.onclick=()=>{cfg[key]=i;buildBtns(elId,arr,key);sfx.ui()};
   el.appendChild(b)})}
 function fillWep(selId,key){const el=$(selId);el.innerHTML='';
- WLIST.forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=WEAPONS[id].name;el.appendChild(o)});
+ const gated=(selId==='pW'||selId==='p1W');
+ WLIST.forEach(id=>{if(gated&&!FREE_WEPS.includes(id)&&!hasShop(id))return;
+  const o=document.createElement('option');o.value=id;o.textContent=WEAPONS[id].name;el.appendChild(o)});
+ if(gated&&!FREE_WEPS.includes(cfg[key])&&!hasShop(cfg[key]))cfg[key]='katana';
  el.value=cfg[key];
  el.onchange=()=>{cfg[key]=el.value;sfx.ui()}}
 buildSw('pC','pc');buildSw('pA','pa');buildSw('bC','bc');buildSw('bA','ba');
@@ -1579,7 +1835,7 @@ buildBtns('maps',MAPS.map(m=>m.name),'map');
 fillWep('pW','pw');fillWep('bW','bw');
 /* ---------- КАМПАНИЯ: ПОТОК, ДИАЛОГИ, МЕНЮ ---------- */
 let menuMode='camp';
-function toMenu(){state='menu';paused=false;pauseMode=false;$('over').classList.add('hidden');$('dlg').classList.add('hidden');$('menu').classList.remove('hidden');renderCampSel()}
+function toMenu(){state='menu';paused=false;pauseMode=false;$('over').classList.add('hidden');$('dlg').classList.add('hidden');$('menu').classList.remove('hidden');if(mode==='net')netClose();updProf();renderCampSel();showSec()}
 function drawFace(id){const c=CHARS[id]||CHARS.nar;const g=$('dlgFace').getContext('2d');
  g.clearRect(0,0,84,84);g.fillStyle='#141826';g.fillRect(0,0,84,84);
  g.fillStyle=c.col;g.beginPath();g.arc(42,36,20,0,6.283);g.fill();
@@ -1611,6 +1867,8 @@ function startChapter(i){
 function campWin(){
  const ch=CAMP[camp.ch];state='dialog';
  const lines=ch.outro.slice();
+ const coins=40+10*(camp.ch+1);
+ if(ACC){addCoins(coins);lines.push(['nar','\ud83d\udcb0 Награда за главу: +'+coins+' монет (всего: '+(ACC.data.coins||0)+')'])}
  if(ch.tech&&!camp.techs[ch.tech]){camp.techs[ch.tech]=1;lines.push(['nar','✦ Техника открыта: «'+TECHS[ch.tech].name+'» — '+TECHS[ch.tech].desc+' (работает у Игрока 1)'])}
  if(ch.rankUp!=null&&ch.rankUp>camp.rank){camp.rank=ch.rankUp;lines.push(['nar','✦ Ранг повышен: '+RANKS[camp.rank]])}
  saveCamp();
@@ -1684,7 +1942,7 @@ function renderCampSel(){
  const tl=$('techs');tl.innerHTML='';
  const base=document.createElement('div');base.className='tchip';
  base.innerHTML='<b>Вращение (E)</b> — базовое искусство протосов: отброс врага и отражение снарядов';tl.appendChild(base);
- for(const id in TECHS){const t=TECHS[id],has=!!camp.techs[id];
+ for(const id in TECHS){const t=TECHS[id],has=hasTech(id);
   const d=document.createElement('div');d.className='tchip'+(has?'':' off');
   d.innerHTML='<b>'+t.name+'</b>'+(has?' ✓':' (глава '+t.ch+')')+' — '+t.desc;
   tl.appendChild(d)}
@@ -1693,9 +1951,14 @@ function showSec(){
  $('secCamp').classList.toggle('hidden',menuMode!=='camp');
  $('secBot').classList.toggle('hidden',menuMode!=='bot');
  $('secPvp').classList.toggle('hidden',menuMode!=='pvp');
+ $('secNet').classList.toggle('hidden',menuMode!=='net');
+ $('secShop').classList.toggle('hidden',menuMode!=='shop');
  $('mCamp').classList.toggle('on',menuMode==='camp');
  $('mBot').classList.toggle('on',menuMode==='bot');
  $('mPvp').classList.toggle('on',menuMode==='pvp');
+ $('mNet').classList.toggle('on',menuMode==='net');
+ if(menuMode==='shop')renderShop();
+ $('go').style.display=(menuMode==='net'||menuMode==='shop')?'none':'';
  $('go').textContent=menuMode==='camp'?'ИГРАТЬ ГЛАВУ '+(camp.ch+1):(menuMode==='pvp'?'НАЧАТЬ ДУЭЛЬ':'В БОЙ!');
  if(menuMode==='pvp'){buildSw('p1C','pc');buildSw('p1A','pa');buildSw('p2C','pc2');buildSw('p2A','pa2');fillWep('p1W','pw');fillWep('p2W','pw2');buildBtns('mapsP',MAPS.map(m=>m.name),'mapP');
   renderBrow('p1Bld','pb1');renderBrow('p2Bld','pb2')}
@@ -1703,11 +1966,35 @@ function showSec(){
 $('mCamp').onclick=()=>{menuMode='camp';showSec();sfx.ui()};
 $('mBot').onclick=()=>{menuMode='bot';showSec();sfx.ui()};
 $('mPvp').onclick=()=>{menuMode='pvp';showSec();sfx.ui()};
+$('mNet').onclick=()=>{menuMode='net';showSec();sfx.ui()};
+$('mShop').onclick=()=>{menuMode='shop';showSec();sfx.ui()};
+function setAuthTab(m){authMode=m;
+ $('aLogin').classList.toggle('on',m==='login');$('aReg').classList.toggle('on',m==='reg');$('aGuest').classList.toggle('on',m==='guest');
+ $('aPassRow').style.display=m==='guest'?'none':'';
+ $('aGo').textContent=m==='reg'?'СОЗДАТЬ АККАУНТ':(m==='guest'?'ВОЙТИ КАК ГОСТЬ':'ВОЙТИ');
+ $('aMsg').textContent=''}
+$('aLogin').onclick=()=>{setAuthTab('login');sfx.ui()};
+$('aReg').onclick=()=>{setAuthTab('reg');sfx.ui()};
+$('aGuest').onclick=()=>{setAuthTab('guest');sfx.ui()};
+$('aGo').onclick=()=>{initAudio();doAuth()};
+$('aName').addEventListener('keydown',e=>{if(e.code==='Enter')doAuth()});
+$('aPass').addEventListener('keydown',e=>{if(e.code==='Enter')doAuth()});
+$('profOut').onclick=()=>{sfx.ui();logout()};
+$('confYes').onclick=()=>{$('confirm').classList.add('hidden');const f=confFn;confFn=null;if(f)f()};
+$('confNo').onclick=()=>{$('confirm').classList.add('hidden');confFn=null;sfx.ui()};
+$('cReset').onclick=()=>{initAudio();sfx.ui();
+ if(!ACC){showMsg('Монеты доступны только под аккаунтом');return}
+ const cost=40+30*camp.ch+25*camp.rank;
+ askConfirm('Обнулить кампанию? Пройденные главы, ранг и путь будут сброшены. Вы получите '+cost+' монет.',()=>{
+  addCoins(cost);camp.ch=0;camp.techs={};camp.rank=0;camp.build=[];saveCamp();renderCampSel();updProf();
+  showMsg('+'+cost+' монет за сброс кампании')})};
+setAuthTab('login');
 $('go').onclick=()=>{initAudio();sfx.ui();
+ if(menuMode==='net'||menuMode==='shop')return;
  if(menuMode==='camp')startChapter(camp.ch);
  else if(menuMode==='pvp'){mode='pvp';cfg.map=cfg.mapP;startBattle()}
  else{mode='bot';startBattle()}};
-$('oRe').onclick=()=>{sfx.ui();if(pauseMode){paused=false;pauseMode=false;$('over').classList.add('hidden')}else if(mode==='camp')startChapter(camp.ch);else startBattle()};
+$('oRe').onclick=()=>{sfx.ui();if(pauseMode){paused=false;pauseMode=false;$('over').classList.add('hidden')}else if(mode==='camp')startChapter(camp.ch);else if(mode==='net')netNext();else startBattle()};
 $('oMap').onclick=()=>{sfx.ui();
  if(mode==='pvp'){cfg.mapP=(cfg.mapP+1)%MAPS.length;cfg.map=cfg.mapP;buildBtns('mapsP',MAPS.map(m=>m.name),'mapP')}
  else{cfg.map=(cfg.map+1)%MAPS.length;buildBtns('maps',MAPS.map(m=>m.name),'map')}
@@ -1718,7 +2005,14 @@ $('oWep').onclick=()=>{sfx.ui();
  startBattle()};
 $('oDiff').onclick=()=>{sfx.ui();cfg.diff=(cfg.diff+1)%DIFFS.length;buildBtns('diffs',DIFFS.map(d=>d.name),'diff');startBattle()};
 $('oMenu').onclick=()=>{sfx.ui();toMenu()};
-$('hint').textContent=IS_TOUCH?'Кнопки на экране: движение, прыжок, удар, рывок, вращение. Прицел автоматический.':'A/D — движение · W/Пробел — прыжок ×2 · ЛКМ — атака · Shift/ПКМ/S — рывок · E — вращение · Q — Взгляд Виртуоза · F/G/C — способности Пути';
+$('hint').textContent=IS_TOUCH?'Кнопки на экране: движение, прыжок, удар, рывок, вращение. Прицел автоматический. (В PvP игрок 2: ←/→, ↑, Enter — удар, / — вращение)':'A/D — движение · W/Пробел — прыжок ×2 · ЛКМ — атака · Shift/ПКМ/S — рывок · E — вращение · Q — Взгляд Виртуоза · F/G/C — способности Пути';
+(function(){try{const c=JSON.parse(localStorage.getItem('proto_cur')||'null');
+ if(c&&c.name){const f=findAcc(c.name);
+  if(f&&f.acc){ACC={name:f.key,guest:!!f.acc.guest,data:f.acc.data};
+   Object.assign(camp,ACC.data.camp||{ch:0,techs:{},rank:0,build:[]});
+   if(!camp.techs)camp.techs={};if(!Array.isArray(camp.build))camp.build=[];
+   $('auth').classList.add('hidden');$('menu').classList.remove('hidden');
+   updProf();showMsg('С возвращением, '+ACC.name+'!')}}}catch(e){}})();
 renderCampSel();showSec();
 </script>
 </body>
