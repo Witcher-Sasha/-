@@ -38,7 +38,7 @@ body.touch #mob{display:block}
 .mbtn{position:absolute;pointer-events:auto;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:bold}
 .mbtn:active{background:rgba(255,255,255,.3)}
 #mA{left:18px;bottom:24px}#mD{left:96px;bottom:24px}
-#mJ{right:18px;bottom:110px}#mK{right:96px;bottom:24px}#mS{right:18px;bottom:24px}
+#mJ{right:18px;bottom:110px}#mK{right:96px;bottom:24px}#mS{right:18px;bottom:24px}#mE{left:18px;bottom:110px}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0d12;color:#e8e6df;font-size:18px;text-align:center;z-index:99;padding:20px}
 </style>
 </head>
@@ -53,12 +53,12 @@ body.touch #mob{display:block}
 <div id="hint"></div>
 <div id="mob">
  <div class="mbtn" id="mA">◀</div><div class="mbtn" id="mD">▶</div>
- <div class="mbtn" id="mJ">ПРЫЖОК</div><div class="mbtn" id="mK">УДАР</div><div class="mbtn" id="mS">РЫВОК</div>
+ <div class="mbtn" id="mJ">ПРЫЖОК</div><div class="mbtn" id="mE">ВРАЩ</div><div class="mbtn" id="mK">УДАР</div><div class="mbtn" id="mS">РЫВОК</div>
 </div>
 <div class="panel" id="menu">
  <div id="menuBox">
   <h1>⚔ СТИКМЕНЫ: СМЕРТЕЛЬНАЯ ДУЭЛЬ ⚔</h1>
-  <div class="sub">Физический файтинг на Matter.js: 7 огромных арен над смертельной бездной, 16 видов оружия, отбросы, взрывы и выбивание соперника с арены. Выбери цвет, шарф, оружие и арену — и победи бота!</div>
+  <div class="sub">Физический файтинг в духе Supreme Duelist: 7 огромных арен над смертельной бездной с пилами, шипами и прессами, 16 видов оружия, физическое выбивание оружия из рук (подбери его обратно!), круговое вращение оружием (E), высокие прыжки и мощные отбросы. Выбери цвет, шарф, оружие и арену — и победи бота!</div>
   <div class="row">
    <div class="col"><div class="lbl">Игрок — цвет и акцент (шарф)</div><div id="pC"></div><div id="pA"></div>
     <div class="lbl">Оружие игрока</div><select id="pW"></select></div>
@@ -69,7 +69,7 @@ body.touch #mob{display:block}
    <div class="col" style="min-width:180px"><div class="lbl">Сложность бота</div><div id="diffs"></div></div>
    <div class="col" style="min-width:180px"><div class="lbl">Арена</div><div id="maps"></div></div>
   </div>
-  <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">A/D — движение · W/Пробел — прыжок ×2 · мышь — прицел · ЛКМ — атака (лук — удерживай и отпусти) · ПКМ/S — блок (перед ударом — ПАРИРОВАНИЕ!) · Shift — рывок · Esc — пауза</div>
+  <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">A/D — движение · W/Пробел — прыжок ×2 · мышь — прицел · ЛКМ — атака (лук — удерживай и отпусти) · ПКМ/S — блок (перед ударом — ПАРИРОВАНИЕ!) · Shift — рывок · E — вращение оружием · Esc — пауза</div>
   <button class="btn go" id="go">В БОЙ!</button>
  </div>
 </div>
@@ -109,6 +109,7 @@ const sfx={
  boom(){noiseS(.6,.5,500);tone(60,.5,'sine',.4,-30)},
  jump(){tone(240,.12,'square',.1,220)},
  dash(){noiseS(.14,.16,1600)},
+ spin(){noiseS(.25,.22,1500);tone(180,.2,'sawtooth',.12,140)},
  parry(){tone(1250,.2,'triangle',.25,300);tone(1870,.16,'triangle',.15,200)},
  laser(){tone(880,.1,'sawtooth',.09,-300)},
  chain(){tone(300,.15,'square',.14,140)},
@@ -120,6 +121,7 @@ const sfx={
 /* ---------- ДАННЫЕ ---------- */
 const PAL=['#e04a3a','#3a7be0','#38b25f','#e0962e','#9a4ae0','#2cc5c5','#e3d33c','#e03a9a','#e8e8e8','#5a6474'];
 const WEAPONS={
+ fists:{name:'Кулаки',type:'melee',range:42,arc:1.0,dmg:4,kb:.05,cd:.42,mob:1.15,lunge:3},
  katana:{name:'Катана',type:'melee',range:86,arc:1.0,dmg:14,kb:.18,cd:.28,combo:1,mob:1.1,lunge:5},
  hammer:{name:'Громовой молот',type:'melee',range:80,arc:1.35,dmg:32,kb:.85,cd:1.0,stun:.5,mob:.85,lunge:3},
  spear:{name:'Копьё',type:'melee',range:130,arc:.4,dmg:16,kb:.28,cd:.5,mob:1,lunge:6},
@@ -148,33 +150,40 @@ const MAPS=[
  {name:'Мост над бездной',kind:'bridge',w:2600,h:1300,sky0:'#0d1120',sky1:'#232c44',
   plats:[[120,700,240,560],[2480,700,240,560],[400,760,360,26],[860,760,300,26],[1300,760,320,26],[1740,760,300,26],[2160,760,340,26],[640,560,220,18],[1080,500,240,18],[1620,560,220,18],[2050,480,200,18],[300,480,180,18],[1450,380,160,18]],
   props:{barrels:[[1350,728],[1300,728]]},
+  saws:[[700,690,34,1360,690,6]],spikes:[[1450,369,100]],
   spawns:[[300,640],[2300,640]]},
  {name:'Конвейер и краны',kind:'factory',w:2500,h:1300,sky0:'#191410',sky1:'#33271a',lava:true,
   plats:[[500,1020,890,40],[1550,1020,900,40],[700,780,260,22],[1300,700,240,22],[2300,880,300,26],[1600,540,300,20],[1000,480,240,20]],
   movers:[[1000,880,200,20,140,0,4.5,0],[1900,760,200,20,0,120,5,1.5]],
   props:{crates:[[600,982],[760,982],[1500,982],[1620,982],[1310,668]],barrels:[[420,986],[500,986],[1800,986],[2260,986],[1310,600]]},
+  crushers:[[800,700,90,24,290,4.2,0]],saws:[[1450,960,30,1800,960,5]],spikes:[[700,998,90]],
   spawns:[[250,940],[1900,940]]},
  {name:'Небесные острова',kind:'sky',w:2400,h:1300,sky0:'#1a2436',sky1:'#31405a',
   plats:[[220,820,320,30],[660,720,260,26],[1060,640,220,24],[1460,720,260,26],[1880,800,320,30],[2180,880,260,26],[860,460,150,20],[1560,440,150,20],[1260,360,170,20],[420,540,170,20],[2000,540,170,20]],
   props:{crates:[[1260,322]],barrels:[[660,682],[1880,768]]},
+  saws:[[660,640,30,1060,560,6]],spikes:[[1260,349,110]],
   spawns:[[220,740],[2180,800]]},
  {name:'Древний акведук',kind:'temple',w:2500,h:1400,sky0:'#0f141d',sky1:'#262c3a',
   plats:[[600,1120,1100,40],[1900,1120,1000,40],[400,940,64,320],[1000,940,64,320],[1500,940,64,320],[2100,940,64,320],[700,800,640,26],[1800,800,640,26],[500,620,420,26],[2000,620,420,26],[1250,500,300,24]],
   movers:[[1275,1020,180,18,0,140,4,0]],
   props:{crates:[[700,1082],[1800,1082]],barrels:[[1100,1082],[1450,1082],[1250,462]]},
+  crushers:[[1600,780,90,24,308,4.5,.5]],saws:[[1450,1062,30,2050,1062,7]],spikes:[[700,786,120]],
   spawns:[[300,1040],[2200,1040]]},
  {name:'Кибер-арена',kind:'cyber',w:2400,h:1300,sky0:'#0a0f1e',sky1:'#142038',lava:true,
   plats:[[600,1000,760,40],[1800,1000,760,40],[1200,1060,180,24],[400,760,300,24],[2000,760,300,24],[900,640,240,22],[1500,640,240,22],[1200,500,280,22]],
   bounce:[[560,990,220],[1840,990,220],[1200,1060,150]],
   props:{crates:[[700,958],[1700,958]],barrels:[[400,958],[2000,958],[1200,1026]]},
+  saws:[[1000,900,30,1400,900,5]],spikes:[[900,628,100]],
   spawns:[[350,900],[2050,900]]},
  {name:'Ледяной перевал',kind:'ice',w:2500,h:1300,sky0:'#1a2634',sky1:'#2e4256',
   plats:[[180,880,320,36],[2320,900,340,36],[650,840,420,34,.01],[1250,880,400,34,.01],[1850,820,420,34,.01],[950,660,360,26,.01],[1650,620,340,26,.01],[1300,480,240,24]],
   props:{crates:[[1300,448],[950,628]],barrels:[[650,806],[1850,786]]},
+  saws:[[500,795,32,820,795,4.5]],spikes:[[1300,467,100]],
   spawns:[[220,800],[2330,820]]},
  {name:'Крыша небоскрёба',kind:'roof',w:2400,h:1300,sky0:'#101426',sky1:'#2c2140',wind:true,
   plats:[[1200,900,900,40],[450,780,340,36],[1950,780,340,36],[1200,600,280,26],[780,680,200,20],[1620,680,200,20],[1200,420,200,20]],
   props:{crates:[[1200,858]],barrels:[[900,858],[1500,858]]},
+  crushers:[[1200,470,80,22,119,3.8,.2]],saws:[[800,842,28,1600,842,6]],spikes:[[1200,879,140]],
   spawns:[[500,700],[1900,700]]}
 ];
 const cfg={pc:0,pa:7,bc:1,ba:5,pw:'katana',bw:'revolver',diff:1,map:0};
@@ -182,18 +191,23 @@ const cfg={pc:0,pa:7,bc:1,ba:5,pw:'katana',bw:'revolver',diff:1,map:0};
 const engine=Engine.create();engine.gravity.y=2;
 const world=engine.world;
 let statBodies=[],crates=[],barrels=[],hittables=[],moversArr=[],bounces=[],rings=[],map=MAPS[cfg.map];
+let spikesArr=[],sawsArr=[],looseWeps=[];
 function buildMap(){
  for(const b of statBodies)Composite.remove(world,b);
  for(const b of crates)Composite.remove(world,b);
  for(const b of barrels)Composite.remove(world,b);
  for(const m of moversArr)Composite.remove(world,m.b);
- statBodies=[];crates=[];barrels=[];moversArr=[];bounces=[];
+ statBodies=[];crates=[];barrels=[];moversArr=[];bounces=[];spikesArr=[];sawsArr=[];looseWeps=[];
  map=MAPS[cfg.map];
  for(const p of map.plats)statBodies.push(Bodies.rectangle(p[0],p[1],p[2],p[3],{isStatic:true,friction:p[4]!=null?p[4]:.9}));
  Composite.add(world,statBodies);
  for(const mv of (map.movers||[])){const b=Bodies.rectangle(mv[0],mv[1],mv[2],mv[3],{isStatic:true,friction:.9});Composite.add(world,b);
   moversArr.push({b,cx:mv[0],cy:mv[1],ax:mv[4],ay:mv[5],per:mv[6],ph:mv[7],w:mv[2],h:mv[3]})}
  bounces=(map.bounce||[]).slice();
+ spikesArr=(map.spikes||[]).slice();
+ sawsArr=[];for(const s of (map.saws||[]))sawsArr.push({x:s[0],y:s[1],r:s[2],x2:s[3],y2:s[4],per:s[5],ph:s[6]||0,a:0,cx2:s[0],cy2:s[1]});
+ for(const c of (map.crushers||[])){const b=Bodies.rectangle(c[0],c[1],c[2],c[3],{isStatic:true,friction:.9});Composite.add(world,b);
+  moversArr.push({b,profile:'slam',cx:c[0],cy:c[1],ax:0,ay:c[4],per:c[5],ph:c[6]||0,w:c[2],h:c[3],off:0})}
  if(map.props){
   for(const c of (map.props.crates||[])){const cr=Bodies.rectangle(c[0],c[1],36,36,{friction:.5,frictionAir:.02,density:.0006});crates.push(cr)}
   Composite.add(world,crates);
@@ -203,7 +217,11 @@ function buildMap(){
 }
 function updateMovers(){
  for(const m of moversArr){
-  const nx=m.cx+Math.sin(gtime*6.283/m.per+m.ph)*m.ax,ny=m.cy+Math.sin(gtime*6.283/m.per+m.ph)*m.ay;
+  let nx,ny;
+  if(m.profile==='slam'){const cyc=((gtime/m.per+m.ph)%1+1)%1;
+   if(cyc<.55)m.off=0;else if(cyc<.63)m.off=(cyc-.55)/.08*m.ay;else if(cyc<.85)m.off=m.ay;else m.off=m.ay*(1-(cyc-.85)/.15);
+   nx=m.cx;ny=m.cy+m.off}
+  else{nx=m.cx+Math.sin(gtime*6.283/m.per+m.ph)*m.ax;ny=m.cy+Math.sin(gtime*6.283/m.per+m.ph)*m.ay}
   const dx=nx-m.b.position.x,dy=ny-m.b.position.y;
   Body.setPosition(m.b,{x:nx,y:ny});
   if(!dx&&!dy)continue;
@@ -214,6 +232,44 @@ function updateMovers(){
 }
 function damageBarrel(b,d){if(barrels.indexOf(b)<0)return;b.plugin.hp-=d;addP(b.position.x,b.position.y,3,'#ffb050',3,.3);if(b.plugin.hp<=0)explodeBarrel(b)}
 function explodeBarrel(b){const i=barrels.indexOf(b);if(i<0)return;barrels.splice(i,1);Composite.remove(world,b);hittables=statBodies.concat(crates,barrels);explode(b.position.x,b.position.y,110,30,null)}
+function hazardHit(f,dmg,ang,label){if(f.dead||f.invuln>0)return;
+ f.invuln=.7;f.hp=Math.max(0,f.hp-dmg);
+ Body.setVelocity(f.torso,{x:f.torso.velocity.x+Math.cos(ang)*8,y:Math.min(f.torso.velocity.y,-9)});
+ f.torso.angularVelocity+=rnd(-1,1)*.5;f.flash=.15;sfx.hit();
+ addP(f.torso.position.x,f.torso.position.y-6,10,'#ff7060',5,.4);
+ floatTxt(f.torso.position.x,f.torso.position.y-48,label+' -'+Math.round(dmg),'#ff9070');
+ shake=Math.min(14,shake+5);
+ if(f.hp<=0)killFighter(f)}
+function updateHazards(dt){
+ for(const s of sawsArr){s.a+=dt*14;
+  const t=(Math.sin(gtime*6.283/s.per+s.ph)+1)/2;
+  s.cx2=lerp(s.x,s.x2,t);s.cy2=lerp(s.y,s.y2,t);
+  for(const f of fighters){if(f.dead||f.invuln>0)continue;const p=f.torso.position;
+   if(Math.hypot(p.x-s.cx2,p.y-s.cy2)<s.r+15)hazardHit(f,16,Math.atan2(p.y-s.cy2,p.x-s.cx2),'ПИЛА!')}}
+ for(const s of spikesArr){for(const f of fighters){if(f.dead||f.invuln>0)continue;const p=f.torso.position;
+  if(Math.abs(p.x-s[0])<s[2]/2&&p.y+22>s[1]-16&&p.y+22<s[1]+8)hazardHit(f,12,-1.5708,'ШИПЫ!')}}
+ for(const m of moversArr){if(m.profile!=='slam'||m.off<m.ay*.35)continue;
+  for(const f of fighters){if(f.dead||f.invuln>0)continue;const p=f.torso.position;
+   if(Math.abs(p.x-m.b.position.x)<m.w/2+6&&p.y>m.b.position.y-m.h/2-30&&p.y-22<m.b.position.y+m.h/2)
+    hazardHit(f,20,p.x<m.b.position.x?Math.PI:0,'ПРЕСС!')}}}
+function dropWeapon(f,ang){const id=f.wep;if(!id||id==='fists')return;const p=f.torso.position;
+ looseWeps.push({x:p.x,y:p.y-8,vx:Math.cos(ang)*7+rnd(-2,2),vy:-5,rot:rnd(0,6.28),vr:rnd(-.3,.3),wep:id,t:0,rest:false,prevOwner:f});
+ f.wep='fists';f.ammo=0;f.reloadT=0;f.charging=false;sfx.chain()}
+function updateLooseWeps(dt){
+ const stat=statBodies.concat(crates,movBodies());
+ for(let i=looseWeps.length-1;i>=0;i--){const L=looseWeps[i];L.t+=dt;
+  if(!L.rest){L.vy+=.35;L.vx*=.99;L.x+=L.vx;L.y+=L.vy;L.rot+=L.vr;
+   if(Query.point(stat,{x:L.x,y:L.y}).length){
+    let yy=L.y,g=0;while(g++<40&&Query.point(stat,{x:L.x,y:yy}).length)yy-=2;
+    L.y=yy;L.rest=true;L.vr=0;L.rot=.06;L.vx=0;L.vy=0}
+   if(L.y>map.h+40){looseWeps.splice(i,1);continue}}
+  if(L.t>30){looseWeps.splice(i,1);continue}
+  for(const f of fighters){if(f.dead||f.wep!=='fists')continue;
+   if(f===L.prevOwner&&L.t<.6)continue;
+   const p=f.torso.position;
+   if(Math.abs(p.x-L.x)<34&&Math.abs(p.y-L.y)<46){
+    f.wep=L.wep;f.ammo=WEAPONS[L.wep].mag||0;f.reloadT=0;
+    looseWeps.splice(i,1);sfx.ui();floatTxt(L.x,L.y-22,'ПОДОБРАНО: '+WEAPONS[L.wep].name,'#8fe0a0');break}}}}
 /* ---------- БОЙЦЫ ---------- */
 let fighters=[],player=null,bot=null;
 function makeFighter(o){
@@ -225,7 +281,7 @@ function makeFighter(o){
   hp:100,maxHp:100,aim:o.bot?Math.PI:0,face:1,onGround:false,wasGround:true,vyPrev:0,jumps:0,
   cd:0,swing:0,swingDir:1,combo:0,comboT:0,stun:0,shock:0,block:false,pBlock:false,blockT:9,invuln:1.2,dead:false,
   walk:0,dashT:0,dashCd:0,moveX:0,wantJump:false,wantDash:false,spawn:{x:o.x,y:o.y},flash:0,
-  ammo:(WEAPONS[o.wep].mag||0),reloadT:0,burnT:0,charging:false,chargeT:0,groundB:null,
+  ammo:(WEAPONS[o.wep].mag||0),reloadT:0,burnT:0,charging:false,chargeT:0,groundB:null,spinT:0,spinCd:0,spinHit:0,landT:0,wantSpin:false,wep0:o.wep,
   ai:{t:0,move:0,err:0,dodgeT:0,jt:0}};
  for(let i=0;i<8;i++)f.scarf={arr:(f.scarf&&f.scarf.arr)||null};
  f.scarf={arr:[]};for(let i=0;i<8;i++)f.scarf.arr.push({x:o.x,y:o.y-30});
@@ -359,8 +415,11 @@ function applyHit(e,src,dmg,kb,ang,stun,shock){
  shake=Math.min(14,shake+2+kb*4);
  hitstop=Math.max(hitstop,blocked?.05:.04);
  if(e.hp<=0)killFighter(e);
+ else if(!blocked&&e.wep&&e.wep!=='fists'&&kb>.28&&Math.random()<Math.min(.4,(kb-.28)*.4)){
+  dropWeapon(e,ang);floatTxt(e.torso.position.x,e.torso.position.y-56,'ОБЕЗОРУЖЕН!','#ffd070')}
 }
 function killFighter(e){if(e.dead)return;e.dead=true;sfx.die();
+ if(e.wep&&e.wep!=='fists')dropWeapon(e,rnd(-2,2));
  addP(e.torso.position.x,e.torso.position.y-10,24,e.accent,7,.8);
  addP(e.torso.position.x,e.torso.position.y-10,14,'#ff6050',6,.6);
  e.torso.angularVelocity=rnd(-1,1)*.6;
@@ -390,6 +449,7 @@ function updateFighter(f,dt){
  if(f.reloadT>0){f.reloadT-=dt;if(f.reloadT<=0){f.ammo=WEAPONS[f.wep].mag;sfx.ui()}}
  if(f.charging)f.chargeT=Math.min(1.2,f.chargeT+dt);
  f.dashT=Math.max(0,f.dashT-dt);f.dashCd=Math.max(0,f.dashCd-dt);f.flash=Math.max(0,f.flash-dt);
+ f.landT=Math.max(0,f.landT-dt);f.spinCd=Math.max(0,f.spinCd-dt);
  f.blockT+=dt;
  if(f.comboT<=0)f.combo=0;
  if(f.block&&!f.pBlock)f.blockT=0;
@@ -399,10 +459,12 @@ function updateFighter(f,dt){
   if(f.hp<=0){killFighter(f);return}}
  const gB=groundUnder(b);f.groundB=gB;f.onGround=!!gB;
  if(f.onGround&&!f.wasGround&&!f.dead){
-  if(f.vyPrev>13){const d=Math.min(45,(f.vyPrev-13)*3.5);f.hp=Math.max(0,f.hp-d);
+  if(f.vyPrev>18.5){const d=Math.min(45,(f.vyPrev-18.5)*3.0);f.hp=Math.max(0,f.hp-d);
    sfx.hit();addP(b.position.x,b.position.y+20,8,'#99a',3,.4);
    floatTxt(b.position.x,b.position.y-46,'-'+Math.round(d),'#c8d0e0');
    if(f.hp<=0){killFighter(f);return}}
+  f.landT=.16;
+  if(f.vyPrev>6)addP(b.position.x,b.position.y+20,Math.min(10,2+((f.vyPrev*.4)|0)),'#aab',2.2,.35);
   f.jumps=0}
  f.wasGround=f.onGround;
  if(!f.dead){
@@ -416,15 +478,33 @@ function updateFighter(f,dt){
   const k=ice?.055:(f.onGround?.35:.09);
   Body.setVelocity(b,{x:lerp(b.velocity.x,mx*sp,k),y:b.velocity.y});
   if(f.wantJump){f.wantJump=false;
-   if(f.onGround){Body.setVelocity(b,{x:b.velocity.x,y:-13.8});f.jumps=1;sfx.jump();addP(b.position.x,b.position.y+20,4,'#aab',2,.3)}
-   else if(f.jumps<2){Body.setVelocity(b,{x:b.velocity.x,y:-11.8});f.jumps=2;sfx.jump();addP(b.position.x,b.position.y+10,6,f.accent,3,.3)}}
+   if(f.onGround){Body.setVelocity(b,{x:b.velocity.x,y:-17.5});f.jumps=1;sfx.jump();addP(b.position.x,b.position.y+20,4,'#aab',2,.3)}
+   else if(f.jumps<2){Body.setVelocity(b,{x:b.velocity.x,y:-15.5});f.jumps=2;sfx.jump();addP(b.position.x,b.position.y+10,6,f.accent,3,.3)}}
   if(f.wantDash){f.wantDash=false;
    if(f.dashCd<=0&&f.shock<=0){f.dashCd=.9;f.dashT=.18;f.invuln=Math.max(f.invuln,.2);
     Body.setVelocity(b,{x:(mx!==0?Math.sign(mx):f.face)*15,y:b.velocity.y-2});
-    sfx.dash();addP(b.position.x,b.position.y,8,f.color,4,.3)}}}
+    sfx.dash();addP(b.position.x,b.position.y,8,f.color,4,.3)}}
+  if(f.wantSpin){f.wantSpin=false;
+   if(f.spinCd<=0&&f.stun<=0&&!f.charging&&f.reloadT<=0){f.spinT=.5;f.spinCd=2.4;f.spinHit=0;sfx.spin();addP(b.position.x,b.position.y,10,f.accent,4,.35)}}
+  if(f.spinT>0){f.spinT=Math.max(0,f.spinT-dt);
+   const R=(w.type==='melee'?w.range:64)*1.12+12;
+   while(f.spinHit<2&&f.spinT<=.32-.18*f.spinHit){
+    f.spinHit++;
+    const e2=other(f);
+    if(e2&&!e2.dead){const ddx=e2.torso.position.x-b.position.x,ddy=e2.torso.position.y-b.position.y,dd=Math.hypot(ddx,ddy);
+     if(dd<R+16){const a2=Math.atan2(ddy,ddx);
+      applyHit(e2,f,w.type==='melee'?w.dmg*1.25:10,w.type==='melee'?w.kb*1.8+.4:.6,a2,.3,0);
+      floatTxt(e2.torso.position.x,e2.torso.position.y-52,'ВРАЩЕНИЕ!','#ffe080')}}
+    for(const bl2 of bullets){if(bl2.owner===f)continue;
+     if(Math.hypot(bl2.x-b.position.x,bl2.y-b.position.y)<R+26){bl2.owner=f;bl2.vx=-bl2.vx*1.05;bl2.vy=-Math.abs(bl2.vy)*.4-2;addP(bl2.x,bl2.y,5,'#ffe080',4,.3)}}}}
+  else if(w.type==='melee'&&f.swing>0){
+   for(const bl2 of bullets){if(bl2.owner===f)continue;
+    const ddx=bl2.x-b.position.x,ddy=bl2.y-b.position.y;
+    if(Math.hypot(ddx,ddy)<w.range*.95&&Math.abs(angDiff(Math.atan2(ddy,ddx),f.aim))<w.arc/2+.5){
+     bl2.owner=f;bl2.vx=-bl2.vx*.9;bl2.vy=-Math.abs(bl2.vy)*.5-1.5;addP(bl2.x,bl2.y,4,'#ffe080',3,.25);tone(900,.06,'triangle',.08,200)}}}}
  const ua=(f.dead||f.stun>0)?0:1;
  Body.setAngularVelocity(b,b.angularVelocity*.88-b.angle*.09*ua);
- if(b.velocity.y>26)Body.setVelocity(b,{x:b.velocity.x,y:26});
+ if(b.velocity.y>28)Body.setVelocity(b,{x:b.velocity.x,y:28});
  const sc=f.scarf.arr;
  sc[0].x=f.head.position.x-Math.cos(f.aim)*4;sc[0].y=f.head.position.y+3;
  for(let i=1;i<sc.length;i++){const p=sc[i],q=sc[i-1];
@@ -544,18 +624,32 @@ function updateBot(dt){
   const sgn=dx>=0?1:-1;
   if(d>pref*1.15)mv=sgn;else if(d<pref*.6)mv=-sgn;else mv=Math.random()<.3?(Math.random()<.5?-1:1):0;
   f.ai.move=mv;f.ai.err=rnd(-1,1)*D.err}
+ if(f.wep==='fists'){let best=null,bd=560;
+  for(const L of looseWeps){const dd=Math.hypot(L.x-f.torso.position.x,L.y-f.torso.position.y);if(dd<bd){bd=dd;best=L}}
+  if(best){f.ai.move=Math.sign(best.x-f.torso.position.x)||1;f.aim=Math.atan2(best.y-(f.torso.position.y-8),best.x-f.torso.position.x)}}
  let tx=e.torso.position.x,ty=e.torso.position.y-8;
  if(w.type==='arrow'||w.type==='rocket'){const t2=d/w.speed;tx+=e.torso.velocity.x*t2*.8;ty+=e.torso.velocity.y*t2*.4}
  const baseA=Math.atan2(ty-(f.torso.position.y-8),tx-f.torso.position.x);
  f.aim=baseA+f.ai.err;
  f.face=Math.cos(f.aim)>=0?1:-1;
  let mv=f.ai.move;
+ for(const s of sawsArr){const sx=s.cx2==null?s.x:s.cx2,sy=s.cy2==null?s.y:s.cy2;
+  const ddx=f.torso.position.x-sx,ddy=f.torso.position.y-sy;
+  if(Math.hypot(ddx,ddy)<s.r+95){mv=ddx>=0?1:-1;f.ai.move=mv}}
+ if(f.onGround){
+  for(const s of spikesArr){if(Math.abs(f.torso.position.y+22-s[1])<34){
+   if((mv>0&&f.torso.position.x<s[0]+s[2]/2&&f.torso.position.x>s[0]-s[2]/2-90)||
+      (mv<0&&f.torso.position.x>s[0]-s[2]/2&&f.torso.position.x<s[0]+s[2]/2+90)){
+    const beyond=mv>0?s[0]+s[2]/2+50:s[0]-s[2]/2-50;
+    if(groundAt2(beyond,f.torso.position.y))f.wantJump=true;else{mv=0;f.ai.move=0}}}}
+  for(const m of moversArr){if(m.profile!=='slam')continue;
+   if(Math.abs(f.torso.position.x-m.cx)<m.w/2+26&&f.torso.position.y+22>m.cy-20){mv=m.cx>f.torso.position.x?-1:1;f.ai.move=mv}}}
  if(f.onGround)f.ai.leap=0;
  if(mv!==0&&f.onGround&&!groundAt2(f.torso.position.x+Math.sign(mv)*55,f.torso.position.y)){
   const sg=Math.sign(mv),lx=f.torso.position.x+sg*55,ly=f.torso.position.y;
   let near=false,mid=false,far=false;
   for(const off of[40,90]){if(groundAt2(lx+sg*off,ly-20)||groundAt2(lx+sg*off,ly+30)||groundAt2(lx+sg*off,ly+80))near=true}
-  if(groundAt2(lx+sg*140,ly-20)||groundAt2(lx+sg*140,ly+30)||groundAt2(lx+sg*140,ly+80))mid=true;
+  if(groundAt2(lx+sg*140,ly-20)||groundAt2(lx+sg*140,ly+30))mid=true;
   for(const off of[190,240,290]){if(groundAt2(lx+sg*off,ly-20))far=true}
   let padAhead=false;
   for(const bz of bounces){if(Math.abs(f.torso.position.y+22-bz[1])<40&&Math.abs(f.torso.position.x+sg*70-bz[0])<bz[2]/2+10)padAhead=true}
@@ -597,7 +691,7 @@ function updateBot(dt){
     }
     if(sd)break}
    if(sd&&Math.abs(f.torso.velocity.x)<7)Body.setVelocity(f.torso,{x:sd*6,y:f.torso.velocity.y});
-   if(f.jumps<2&&(deep||!sd)&&!ceilAt2(f.torso.position.x,f.torso.position.y,60))f.wantJump=true}}
+   if(f.jumps<2&&(sd||f.torso.velocity.y>11)&&!ceilAt2(f.torso.position.x,f.torso.position.y,60))f.wantJump=true}}
  if(f.ai.dodgeT<=0){
   for(const bl of bullets){if(bl.owner===f)continue;
    const bdx=f.torso.position.x-bl.x,bdy=f.torso.position.y-bl.y;
@@ -659,13 +753,14 @@ function togglePause(){
 }
 /* ---------- УПРАВЛЕНИЕ ---------- */
 const keys={a:false,d:false,blockHeld:false};
-let firing=false,jumpQ=false,dashQ=false,touchL=false,touchR=false;
+let firing=false,jumpQ=false,dashQ=false,spinQ=false,touchL=false,touchR=false;
 const mouse={x:640,y:360};
 window.addEventListener('keydown',e=>{
  if(e.code==='KeyA'||e.code==='ArrowLeft')keys.a=true;
  else if(e.code==='KeyD'||e.code==='ArrowRight')keys.d=true;
  else if(e.code==='KeyW'||e.code==='ArrowUp'||e.code==='Space'){if(!e.repeat)jumpQ=true;e.preventDefault()}
  else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(!e.repeat)dashQ=true}
+ else if(e.code==='KeyE'){if(!e.repeat)spinQ=true}
  else if(e.code==='KeyS')keys.blockHeld=true;
  else if(e.code==='Escape')togglePause()});
 window.addEventListener('keyup',e=>{
@@ -688,6 +783,7 @@ bindMob('mD',()=>touchR=true,()=>touchR=false);
 bindMob('mJ',()=>jumpQ=true);
 bindMob('mK',()=>{firing=true;tryAttack(player)},()=>{firing=false;releaseAttack(player)});
 bindMob('mS',()=>dashQ=true);
+bindMob('mE',()=>spinQ=true);
 /* ---------- ГЛАВНЫЙ ЦИКЛ ---------- */
 let last=performance.now(),acc=0,hudT=0;
 function tick(dt){
@@ -715,6 +811,7 @@ function tick(dt){
   if(IS_TOUCH)player.moveX=(touchL?-1:0)+(touchR?1:0);
   if(jumpQ){player.wantJump=true;jumpQ=false}
   if(dashQ){player.wantDash=true;dashQ=false}
+  if(spinQ){player.wantSpin=true;spinQ=false}
   player.block=keys.blockHeld;
   if(IS_TOUCH){const e=bot;
    player.aim=Math.atan2(e.torso.position.y-8-(player.torso.position.y-8),e.torso.position.x-player.torso.position.x)}
@@ -725,17 +822,17 @@ function tick(dt){
  Engine.update(engine,16.666);
  for(const f of fighters){if(f.dead)continue;const p=f.torso.position;
   for(const bz of bounces){if(Math.abs(p.x-bz[0])<bz[2]/2+8&&p.y+22>bz[1]-20&&p.y+22<bz[1]+26&&f.torso.velocity.y>2){
-   Body.setVelocity(f.torso,{x:f.torso.velocity.x,y:-19.5});f.jumps=0;sfx.jump();
+   Body.setVelocity(f.torso,{x:f.torso.velocity.x,y:-21});f.jumps=0;sfx.jump();
    addP(p.x,p.y+22,8,'#60e0ff',4,.4)}}}
- updateBullets(dt);updateHooks(dt);updateFx(dt);
+ updateBullets(dt);updateHooks(dt);updateLooseWeps(dt);updateHazards(dt);updateFx(dt);
  if(state==='fight')for(const f of fighters)checkFall(f);
  if(state==='over'&&overT>0){overT-=dt;if(overT<=0&&!overlayShown){overlayShown=true;showOver()}}
  hudT-=dt;if(hudT<=0){hudT=.1;
   if(player&&!player.dead)$('hpP').style.width=Math.max(0,player.hp)+'%';
   if(bot&&!bot.dead)$('hpB').style.width=Math.max(0,bot.hp)+'%';
   $('score').textContent=score[0]+' : '+score[1];
-  $('wP').textContent=WEAPONS[cfg.pw].name+ammoStr(player);
-  $('wB').textContent=ammoStr(bot)+WEAPONS[cfg.bw].name}
+  $('wP').textContent=WEAPONS[player.wep].name+ammoStr(player);
+  $('wB').textContent=ammoStr(bot)+WEAPONS[bot.wep].name}
 }
 function frame(now){
  requestAnimationFrame(frame);
@@ -757,16 +854,22 @@ function drawStick(f){
  if(f.invuln>0&&Math.floor(f.invuln*12)%2===0)ctx.globalAlpha=.45;
  const c1=f.color,c2=f.accent;
  const va=Math.abs(b.velocity.x);
- const footY=py+22+(f.onGround?0:6);
  const w1=Math.sin(f.walk),w2=Math.sin(f.walk+Math.PI);
  const amp=Math.min(12,2+va*2);
- const l1x=px+w1*amp+(f.onGround?0:b.velocity.x*1.5);
- const l2x=px+w2*amp+(f.onGround?0:b.velocity.x*1.5);
+ const tuck=!f.onGround&&b.velocity.y<-3;
+ const flail=!f.onGround&&b.velocity.y>5;
+ const landK=f.landT>0?f.landT/.16:0;
+ const footY=py+22+(f.onGround?landK*2:6);
+ let l1x,l2x,l1y,l2y;
+ if(tuck){l1x=px-6+b.velocity.x*1.2;l1y=py+14;l2x=px+9+b.velocity.x*1.2;l2y=py+18}
+ else if(flail){l1x=px-5;l1y=py+26+Math.sin(gtime*22)*2;l2x=px+6;l2y=py+29+Math.sin(gtime*22+1)*2}
+ else if(landK>0){l1x=px-9-landK*5;l1y=footY;l2x=px+9+landK*5;l2y=footY}
+ else{l1x=px+w1*amp+(f.onGround?0:b.velocity.x*1.5);l1y=footY;l2x=px+w2*amp+(f.onGround?0:b.velocity.x*1.5);l2y=footY}
  ctx.strokeStyle=c1;ctx.lineWidth=4;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(px,py+12);ctx.quadraticCurveTo((px+l1x)/2-4,py+18,l1x,footY);ctx.stroke();
- ctx.beginPath();ctx.moveTo(px,py+12);ctx.quadraticCurveTo((px+l2x)/2+4,py+18,l2x,footY);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(px,py+12);ctx.quadraticCurveTo((px+l1x)/2-4,(py+12+l1y)/2+3,l1x,l1y);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(px,py+12);ctx.quadraticCurveTo((px+l2x)/2+4,(py+12+l2y)/2+3,l2x,l2y);ctx.stroke();
  const s=Math.sin(ang),c=Math.cos(ang);
- const topX=px+16*s,topY=py-16*c,botX=px-14*s,botY=py+14*c;
+ const topX=px+16*s,topY=py-16*c+landK*3,botX=px-14*s,botY=py+14*c+landK;
  ctx.lineWidth=7;
  ctx.beginPath();ctx.moveTo(botX,botY);ctx.lineTo(topX,topY);ctx.stroke();
  const sc=f.scarf.arr;
@@ -783,12 +886,15 @@ function drawStick(f){
  ctx.beginPath();ctx.arc(hx+Math.cos(f.aim)*4.4,hy+Math.sin(f.aim)*4.4-1,1.7,0,6.283);ctx.fill();
  const aim=f.aim;
  const swp=f.swing>0?f.swing/.2:0;
- const wa=aim+(f.swing>0?Math.sin(swp*Math.PI)*1.5*f.swingDir:0);
+ const wa=f.spinT>0?gtime*21:(aim+(f.swing>0?Math.sin(swp*Math.PI)*1.5*f.swingDir:0));
  const shX=topX,shY=topY+4;
  const hx2=shX+Math.cos(wa)*20,hy2=shY+Math.sin(wa)*20;
  ctx.strokeStyle=c1;ctx.lineWidth=4;
- ctx.beginPath();ctx.moveTo(shX,shY);ctx.lineTo(shX-f.face*7,shY+13);ctx.stroke();
+ if(flail){ctx.beginPath();ctx.moveTo(shX,shY);ctx.lineTo(shX-f.face*10,shY-13+Math.sin(gtime*24)*3);ctx.stroke()}
+ else{ctx.beginPath();ctx.moveTo(shX,shY);ctx.lineTo(shX-f.face*7,shY+13);ctx.stroke()}
  ctx.beginPath();ctx.moveTo(shX,shY);ctx.lineTo(hx2,hy2);ctx.stroke();
+ if(f.spinT>0){ctx.strokeStyle='rgba(255,240,190,'+(.2+.35*(f.spinT/.5)).toFixed(2)+')';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(shX,shY,28+(0.5-f.spinT)*40,0,6.283);ctx.stroke()}
  if(f.block){
   ctx.strokeStyle=c2;ctx.lineWidth=3;ctx.globalAlpha*=.85;
   ctx.beginPath();ctx.arc(shX,shY,26,wa-.9,wa+.9);ctx.stroke();
@@ -935,6 +1041,46 @@ function drawVoid(vx0,vw2){
  ctx.globalAlpha=1;
  if(map.lava&&state!=='menu'&&Math.random()<.2)parts.push({x:rnd(Math.max(0,vx0),vx0+vw2),y:y0+rnd(-6,10),vx:rnd(-.5,.5),vy:rnd(-2.4,-1),life:.8,max:.8,col:'#ff9040',grav:-40});
 }
+function drawHazards(){
+ for(const s of spikesArr){
+  ctx.fillStyle='#8a94a8';
+  const n=Math.max(2,Math.round(s[2]/16));
+  for(let i=0;i<n;i++){const x0=s[0]-s[2]/2+i*(s[2]/n);
+   ctx.beginPath();ctx.moveTo(x0,s[1]+2);ctx.lineTo(x0+s[2]/n/2,s[1]-13);ctx.lineTo(x0+s[2]/n,s[1]+2);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#4a5060';ctx.fillRect(s[0]-s[2]/2,s[1],s[2],4)}
+ for(const s of sawsArr){
+  const x=s.cx2==null?s.x:s.cx2,y=s.cy2==null?s.y:s.cy2;
+  ctx.save();ctx.translate(x,y);ctx.rotate(s.a);
+  ctx.fillStyle='#9aa4b8';ctx.beginPath();
+  const T=10;
+  for(let i=0;i<T;i++){const a0=i/T*6.283,a1=(i+.5)/T*6.283,a2=(i+1)/T*6.283;
+   ctx.lineTo(Math.cos(a0)*s.r,Math.sin(a0)*s.r);ctx.lineTo(Math.cos(a1)*(s.r-7),Math.sin(a1)*(s.r-7));ctx.lineTo(Math.cos(a2)*s.r,Math.sin(a2)*s.r)}
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c05040';ctx.beginPath();ctx.arc(0,0,6,0,6.283);ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,80,60,.25)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,y,s.r+4+Math.sin(gtime*10)*2,0,6.283);ctx.stroke()}
+ for(const m of moversArr){if(m.profile!=='slam')continue;
+  const bx=m.b.position.x,by=m.b.position.y;
+  ctx.strokeStyle='rgba(200,210,230,.25)';ctx.lineWidth=3;ctx.setLineDash([6,8]);
+  ctx.beginPath();ctx.moveTo(bx,m.cy-m.h/2-4);ctx.lineTo(bx,m.cy-m.h/2-60);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#5a5a6e';rr(bx-m.w/2,by-m.h/2,m.w,m.h,3);ctx.fill();
+  ctx.fillStyle='#8a8aa0';ctx.fillRect(bx-m.w/2+2,by-m.h/2,m.w-4,4);
+  ctx.fillStyle='#9aa4b8';
+  const n=Math.max(2,Math.round(m.w/16));
+  for(let i=0;i<n;i++){const x0=bx-m.w/2+i*(m.w/n);
+   ctx.beginPath();ctx.moveTo(x0,by+m.h/2-2);ctx.lineTo(x0+m.w/n/2,by+m.h/2+12);ctx.lineTo(x0+m.w/n,by+m.h/2-2);ctx.closePath();ctx.fill()}
+  if(m.off<=0){const cyc=((gtime/m.per+m.ph)%1+1)%1;
+   if(cyc>.42){ctx.strokeStyle='rgba(255,90,60,'+(.3+.4*Math.sin(gtime*20)).toFixed(2)+')';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(bx-m.w/2,by-m.h/2-2);ctx.lineTo(bx+m.w/2,by-m.h/2-2);ctx.stroke()}}}
+}
+function drawLooseWeps(){
+ for(const L of looseWeps){
+  ctx.save();ctx.translate(L.x,L.y);ctx.rotate(L.rot);
+  drawWeapon({wep:L.wep,accent:'#d8c070',swing:0,swingDir:1},0,0,0,0);
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,230,140,'+(.25+.2*Math.sin(gtime*5)).toFixed(2)+')';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(L.x,L.y,20,0,6.283);ctx.stroke()}}
 function drawMapPlats(){
  for(const p of map.plats){
   const cols=platCols(p);
@@ -974,7 +1120,9 @@ function render(){
  const vx0=cam.x-vw/2/cam.z-60,vy0=cam.y-vh/2/cam.z-60,vw2=vw/cam.z+120,vh2=vh/cam.z+120;
  drawMapBg(vx0,vy0,vw2,vh2);
  drawMapPlats();
+ drawHazards();
  drawVoid(vx0,vw2);
+ drawLooseWeps();
  for(const hk of hooks){
   ctx.strokeStyle='#b0b8c8';ctx.setLineDash([4,4]);ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(hk.owner.torso.position.x,hk.owner.torso.position.y-8);ctx.lineTo(hk.x,hk.y);ctx.stroke();ctx.setLineDash([]);
@@ -1063,7 +1211,7 @@ $('oMap').onclick=()=>{sfx.ui();cfg.map=(cfg.map+1)%MAPS.length;buildBtns('maps'
 $('oWep').onclick=()=>{sfx.ui();cfg.pw=WLIST[(WLIST.indexOf(cfg.pw)+1)%WLIST.length];fillWep('pW','pw');startBattle()};
 $('oDiff').onclick=()=>{sfx.ui();cfg.diff=(cfg.diff+1)%DIFFS.length;buildBtns('diffs',DIFFS.map(d=>d.name),'diff');startBattle()};
 $('oMenu').onclick=()=>{sfx.ui();state='menu';paused=false;pauseMode=false;$('over').classList.add('hidden');$('menu').classList.remove('hidden')};
-$('hint').textContent=IS_TOUCH?'Кнопки на экране: движение, прыжок, удар, рывок. Прицел автоматический.':'A/D — движение · W/Пробел — прыжок ×2 · ЛКМ — атака · ПКМ/S — блок · Shift — рывок';
+$('hint').textContent=IS_TOUCH?'Кнопки на экране: движение, прыжок, удар, рывок, вращение. Прицел автоматический.':'A/D — движение · W/Пробел — прыжок ×2 · ЛКМ — атака · ПКМ/S — блок · Shift — рывок · E — вращение оружием';
 </script>
 </body>
 </html>
