@@ -243,9 +243,14 @@ const WEAPONS={
  disc:{name:'Энерго-диск',type:'disc',cd:.95,speed:16,dmg:13,kb:.3,life:120},
  ritblade:{name:'Ритуальный клинок',type:'melee',range:84,arc:2.1,dmg:30,kb:.6,cd:.32,mob:1.06,lunge:3,stun:.08,combo:1},
  psistaff:{name:'Пси-посох',type:'beam',cd:1.4,dmg:16,range:640,kb:.05,mob:.92},
- voidedge:{name:'Клинок Бездны',type:'disc',cd:1.15,speed:19,dmg:18,kb:.45,life:130}
+ voidedge:{name:'Клинок Бездны',type:'disc',cd:1.15,speed:19,dmg:18,kb:.45,life:130},
+ raskol:{name:'Ритуальный клинок Раскола',type:'melee',range:92,arc:2.2,dmg:26,kb:.75,cd:.42,mob:1.0,lunge:3.5,stun:.14,combo:1,waveCombo:1,armor:1},
+ forehammer:{name:'Молот Предков',type:'melee',range:80,arc:2.4,dmg:34,kb:1.15,cd:.75,mob:.9,lunge:2,stun:.3,slam:1},
+ scepter:{name:'Скипетр Стихий и Времени',type:'scepter',cd:1.1,dmg:14,range:560,kb:.2,mob:.94,speed:11},
+ prism:{name:'Призма Древних',type:'prism',cd:.95,dmg:12,speed:13,kb:.35,mob:.95},
+ galeblade:{name:'Клинок Тени и Ветра',type:'melee',range:70,arc:1.9,dmg:12,kb:.35,cd:.17,mob:1.14,lunge:4.5,stun:.04,combo:1}
 };
-const WLIST=['katana','hammer','spear','daggers','staff','smg','shotgun','revolver','rocket','bow','crossbow','laser','chain','gravi','flame','disc','ritblade','psistaff','voidedge'];
+const WLIST=['katana','hammer','spear','daggers','staff','smg','shotgun','revolver','rocket','bow','crossbow','laser','chain','gravi','flame','disc','ritblade','psistaff','voidedge','raskol','forehammer','scepter','prism','galeblade'];
 const DIFFS=[
  {name:'Новичок',react:.55,err:.22,dodge:.06,spd:.8,park:.1,aggro:.7},
  {name:'Боец',react:.35,err:.11,dodge:.22,spd:1,park:.35,aggro:1},
@@ -347,40 +352,148 @@ const ABILS={
 };
 const CAMP=[
  {t:'Пепел забытого мира',map:2,diff:0,ename:'Образ Наставника',bw:'spear',col:'#cfe0ff',acc:'#8fb0e0',tech:'dashStrike',rankUp:null,
-  intro:[['nar','Забытый мир протосов пал в Ночь Пепла. Истощённые и сломленные, выжившие прилетели к землям людей — но люди встретили их страхом и ненавистью. Лишь один из пяти уцелевших был Мастером...'],
+  intro:[
+   ['nar','Воспоминание, обгоревшее по краям. Мир протосов — Аэйдарон — был старше человеческих королевств на десять тысяч лет. Города из живого кристалла, башни, проваливавшиеся в пространство, сады, где ветер пел имена предков.'],
+   ['nar','А потом наступила Ночь Пепла. Никто до конца не знает, что сгорело первым: небо или сердце мира. Истощённая энергия, которую протосы черпали из глубин, выгорела за одну ночь — и вместе с ней выгорели материки.'],
+   ['nar','Уцелели единицы. Те, кто был в полёте, в медитации у Звёздных Врат, в дальних кристаллических ковчегах. Они смотрели, как их дом превращается в пепельный шлейф среди звёзд.'],
    ['kaldum','Айн. Это лишь память — я погиб вместе с нашим миром. Но путь нельзя забыть: наш народ не завоёвывал. Мы хранили. Стихия, пространство, время — всё подчинялось дисциплине духа.'],
-   ['ain','Наставник... Я помню уроки. Готов вспомнить первый.'],
-   ['kaldum','Тогда встань против моего образа. Пройди путь Ученика — и рывок станет твоим клинком.']],
-  outro:[['kaldum','Твоя рука не дрогнула. Первый урок усвоен: рывок — это не бегство. Рывок — это клинок. Используй его в бою.']]},
+   ['ain','Наставник... Я помню ковчег. Помню, как мы шли к голубой планете — к землям людей. Мы думали: нас приютят. Мы же просили так мало — кусок пустоши и небо над головой.'],
+   ['kaldum','Люди увидели не просящих. Они увидели иных: кожа светится, глаза горят, над ладонями пляшет пламя. Страх всегда рождает ножи раньше, чем слова.'],
+   ['ain','Готов вспомнить первый урок. Что было первым в учении протосов?'],
+   ['kaldum','Движение. Тот, кто владеет рывком, владеет дистанцией боя. Встань против моего образа и пройди путь Ученика — и рывок станет твоим клинком.']],
+  mid:[
+   ['kaldum','Хорошо. Чувствуешь вес своей формы? В протосах не сила главная, а точность движения.'],
+   ['ain','Чувствую. Тело помнит то, чего разум не помнит.'],
+   ['kaldum','Продолжай. Не жалей рывка — дистанция решает бой, а не ярость.']],
+  mid2:[
+   ['kaldum','Образ тает. Последнее усилие, Айн — доведи урок до конца.'],
+   ['ain','Рывок — это клинок. Я запомнил, учитель.']],
+  outro:[
+   ['kaldum','Твоя рука не дрогнула. Первый урок усвоен: рывок — это не бегство. Рывок — это клинок. Используй его в бою.'],
+   ['nar','Айн открыл глаза уже в нашем времени — в грязном сарае на краю человеческого городка. Снаружи выли собаки и кто-то кричал слово «ведьмак». Так люди называли то, чего боялись.'],
+   ['ain','Их мир тёплый. Шумный. Живой. Но там, где появляемся мы, тепло быстро превращается в огонь костров.'],
+   ['kaldum','Тогда стань тем, кого не смогут сжечь. Впереди — охотники. И они уже идут за тобой.']]},
  {t:'Ненависть чужаков',map:0,diff:1,ename:'Капитан Рейхарт',bw:'shotgun',col:'#e0962e',acc:'#7a4a1a',tech:'burnEdge',rankUp:1,
-  intro:[['nar','Земли людей. Охотники получают плату за каждую голову протоса — и не спрашивают, кто прав.'],
+  intro:[
+   ['nar','Земли людей. Десять лет с той ночи, когда первый ковчег упал в предгорьях. Десять лет — и уже целые профессии живут охотой на протосов.'],
+   ['nar','Платят за головы. За светящуюся кожу — вдвойне. Никто не спрашивает, кто прав: слишком удобно, когда чудовище можно назначить указом.'],
    ['reihart','Смотрите, парни! Кожа светится, как у тех тварей с неба. За такого платят вдвое — живьём или частями!'],
-   ['ain','Мы не твари. Мы хранители — но если вы пришли за нашей кровью, я отвечу. Пламя предков просыпается во мне.']],
-  outro:[['reihart','Проклятье... вы... не люди вовсе...'],
-   ['ain','Это пламя — память рода, капитан. Иди и расскажи своим: охотиться на протосов — плохая сделка.']]},
+   ['ain','Мы не твари. Мы хранители — но если вы пришли за нашей кровью, я отвечу. Пламя предков просыпается во мне.'],
+   ['reihart','Слышали? Оно ещё и говорит! Капитан Рейхарт не воюет с говорящим скотом — он его препарирует. Братья, строй!'],
+   ['kaldum','Не убий, если можно победить. Но и не прячь клинка, когда на тебя уже навели мушку. Помни это, Айн.'],
+   ['ain','Пусть это будет мой второй урок: гнев протоса — не ярость. Это приговор, подписанный спокойно.'],
+   ['nar','Ветер нёс запах гари. Где-то за холмом горела очередная «ведьминская» хижина — люди жгли не только протосов, но и тех, кто их укрывал.']],
+  mid:[
+   ['reihart','Дробовик не спрашивает, кто ты, чудо с неба! Он просто превращает светящуюся кожу в решето!'],
+   ['ain','Твои люди пришли убивать без суда. Мой ответ — тоже без суда. Но я хотя бы объясню, за что.'],
+   ['kaldum','Финальный удар серии несёт пламя рода. Три точных удара — и гнев предков станет твоим.']],
+  mid2:[
+   ['reihart','Проклятье... ты не человек... вы вообще не люди вовсе...'],
+   ['ain','Я — протос. И я всё ещё сдерживаю руку, капитан. Подумай, кто из нас чудовище.']],
+  outro:[
+   ['reihart','Хватит... хватит! Отойди от меня, горящий...'],
+   ['ain','Иди и расскажи своим: охотиться на протосов — плохая сделка. Мы не нападаем первыми. Но мы не заканчиваем вторыми.'],
+   ['nar','Айн не добил капитана. Он смотрел, как человек со шрамами ползёт прочь, и понимал: в этой войне у него никогда не будет союзников среди людей.'],
+   ['nar','Почти никто. За холмами ещё жили те, кто прятал протосов от охотников — рискнувшие всем. Их было мало. Как и уцелевших протосов: всего пятеро.'],
+   ['kaldum','Ты выдержал и не уподобился им. Ранг Бойца заслужен. Впереди — тёмная лаборатория и человек в белых перчатках.']]},
  {t:'Пробуждение древней силы',map:1,diff:1,ename:'Магистр Малус',bw:'flame',col:'#9a4ae0',acc:'#3a1a5a',tech:'stormLand',rankUp:null,
-  intro:[['malus','Какой интересный образец. Охотники привели тебя ко мне, юный протос. Твоя биология — ключ к энергии, о которой ваши стари только пели.'],
-   ['ain','Вы называете охотой то, что есть бойня. Я пробудил древнюю силу — и она не для ваших клеток.']],
-  outro:[['malus','Невозможно... такая мощь в столь юном теле...'],
-   ['ain','Гроза воздуха услышала меня. Уходи, магистр. И унеси свою охоту с собой.']]},
+  intro:[
+   ['nar','Тени болот. Говорили, что у магистра Малуса есть подвал, где крики звучат на языке, которого местные не знают.'],
+   ['malus','Какой интересный образец. Охотники привели тебя ко мне, юный протос. Твоя биология — ключ к энергии, о которой ваши старики только пели.'],
+   ['ain','Вы называете охотой то, что есть бойня. За этими стенами — клетки. Я слышал их из-за холма.'],
+   ['malus','Клетки — это наука. Из одного твоего сородича я выжал больше света, чем из тонны руды. Не делай такое лицо — ты следующий, только добровольно.'],
+   ['ain','Я пробудил древнюю силу — и она не для ваших клеток. Гроза воздуха слушает меня.'],
+   ['kaldum','Слушай свои ладони, Айн. Двойной прыжок — это не акробатика. Это удар стихии о землю, когда ты приземляешься рядом с врагом.'],
+   ['malus','Пламя — примитивно, мальчик. Против науки о плоти бессильны даже Виртуозы.'],
+   ['ain','Тогда посмотрим, что скажет твоя наука, когда я выпущу всех из клеток.']],
+  mid:[
+   ['malus','Клетки плазмы в его крови... невероятно. Стоит боли — и свечение ярче!'],
+   ['ain','Ты пишешь свою науку чужой болью, магистр. Мои предки писали свою — звёздами.'],
+   ['kaldum','Бей точно. Стекло и сталь здесь повсюду: обрушь их на него.']],
+  mid2:[
+   ['malus','Невозможно... такая мощь в столь юном теле... Откуда?!'],
+   ['ain','Из памяти. За каждой из ваших клеток — чей-то брат. Я их помню. И гроза воздуха — тоже.']],
+  outro:[
+   ['malus','Отпусти... я заплачу... у меня есть золото, чертежи, имена...'],
+   ['ain','У тебя есть камеры. Открой их сам — или я открою их вместе со стенами.'],
+   ['nar','Клетки открылись. Вышли четверо: молчаливая женщина с руками в шрамах, мальчишка, не говоривший по-человечески, ослепший в темноте старик — и ещё один, кто так и не поднял глаз.'],
+   ['nar','Всего протосов в живых было пятеро. И только один из пяти — Мастер. Такова была печальная арифметика Ночи Пепла.'],
+   ['kaldum','Ты сберёг четверых. Гроза воздуха теперь твоя техника. Но тот, кто не поднимал глаз... запомни его. Он тебе ещё явится.']]},
  {t:'Испытание Мастера',map:3,diff:2,ename:'Мастер Саэл',bw:'staff',col:'#38b25f',acc:'#14522a',tech:'slowTime',rankUp:2,
-  intro:[['sael','Стой, юный. Ты сражаешься как Боец, но дух твой ещё не собран. Я — Мастер Саэл, последний из Мастеров протосов.'],
+  intro:[
+   ['sael','Стой, юный. Ты сражаешься как Боец, но дух твой ещё не собран. Я — Мастер Саэл, последний из Мастеров протосов.'],
    ['ain','Учитель... Я думал, все погибли в Ночь Пепла.'],
-   ['sael','Пятеро выжили. Испытай меня. Если пройдёшь — я передам тебе Взгляд Виртуоза: искусство останавливать поток мира.']],
-  outro:[['sael','Дух твой собран. Отныне ты — Мастер. Нажимай Q — и время самого упрямого врага потечёт медленнее твоего.'],
-   ['sael','Но помни завет: один Виртуоз стоит целой армии. Сила без дисциплины — это Ночь Пепла, которую мы устроили сами.']]},
+   ['sael','Пятеро выжили. Я — один из пяти. И один из пяти Мастеров, что были у нашего народа к исходу бегства. Смешно? Наша армия теперь — два слова и пять голов.'],
+   ['ain','Наставник Кэл-Думар говорил со мной как память. Ты — живой. Научи меня тому, что нельзя вспомнить.'],
+   ['sael','У нас есть техники двух видов: с оружием и из воздуха. Оружие — продолжение воли, но искусство истинного протоса не нуждается в предмете в руке.'],
+   ['ain','Я владею клинком. И рывком. Что дальше?'],
+   ['sael','Дальше — время. Заморозка потока, ловушки, петли. Против тебя встану я сам. Пройдёшь — передам тебе Взгляд Виртуоза.'],
+   ['nar','Древний зал помнил тысячи испытаний. Саэл поднял посох, и воздух вокруг него стал плотным, как вода.']],
+  mid:[
+   ['sael','Оружие бьёт по прямой. Воздух — отовсюду. Чередуй, Айн: выпад клинком, затем знак без рук.'],
+   ['ain','Понимаю. Клинок ведёт их взгляд, а техника из воздуха приходит тогда, когда они уверены, что видят всё.'],
+   ['sael','Хорошо. Ты читаешь бой, а не просто машешь. Продолжай.']],
+  mid2:[
+   ['sael','Замри. Чувствуешь паузу? Время — это ткань. Её можно остановить. В враге. В его снарядах.'],
+   ['ain','Ловушка времени... Я могу оставить её на арене — и тот, кто войдёт, утонет в замедлении.'],
+   ['sael','Да. А когда освоишься — научу откату. Но сначала стань Мастером. Дерзай!']],
+  outro:[
+   ['sael','Дух твой собран. Отныне ты — Мастер. Нажимай Q — и время самого упрямого врага потечёт медленнее твоего.'],
+   ['sael','Но помни завет: один Виртуоз стоит целой армии. Сила без дисциплины — это Ночь Пепла, которую мы устроили сами.'],
+   ['ain','Как умер наш мир, учитель? Ты был там. Скажи правду.'],
+   ['sael','Мы тянули из глубин больше, чем могли удержать. Не люди погубили Аэйдарон. Мы сами. Люди лишь научили нас, как выглядит страх.'],
+   ['nar','Саэл растворился в сумерках — Мастера не прощаются. Позади остались клетки, охота и пепел. Впереди — тот, кто торговал своими братьями.']]},
  {t:'Отступник',map:5,diff:2,ename:'Виртуоз Нокт',bw:'gravi',col:'#e04a3a',acc:'#5a1410',tech:'ironBody',rankUp:null,
-  intro:[['nokt','Как трогательно. Мастер вырастил себе ученика. Я — Нокт, Виртуоз. Люди платят золотом за головы протосов — я уже принёс им три.'],
+  intro:[
+   ['nokt','Как трогательно. Мастер вырастил себе ученика. Я — Нокт, Виртуоз. Люди платят золотом за головы протосов — я уже принёс им три.'],
    ['ain','Отступник! Ты продаёшь собственную кровь?'],
-   ['nokt','Я продаю силу, мальчик. Пять выживших — четыре ранга. Покажи мне, чего стоит твоя дисциплина.']],
-  outro:[['nokt','Ты силён... но сердце твоё мягче льда на этом перевале. Мы встретимся снова, Айн.']]},
+   ['nokt','Я продаю силу, мальчик. Пятеро выживших — четыре ранга. Наша раса закончилась; остались только цены. Люди называют это выгодой.'],
+   ['ain','Наш народ держал небеса, когда ваши звёзды были молодыми. И ты выбрал монету.'],
+   ['nokt','Я выбрал жизнь. Твой Мастер умер бы от голода с достоинством — я предпочёл обед с позором. Спроси у мёртвых, что вкуснее.'],
+   ['kaldum','Осторожно. Нокт — Виртуоз: искажённое поле, гравитационные колодцы. Плоть твоя должна выдержать его мощь.'],
+   ['ain','Плоть выдержит. Я уже выбрал свой путь — Воин, Маг или Ловкач. Теперь решаю, как закончу: ударом, стихией или тенью.'],
+   ['nokt','Пути, ветви, ранги... слова. Покажи мне, чего стоит твоя дисциплина!']],
+  mid:[
+   ['nokt','Каждый твой удар — как у всех. Стандартно. Предсказуемо. Скучно.'],
+   ['ain','Ты прав в одном: я ещё не показал свой путь. Но ты увидишь его — прямо сейчас.'],
+   ['nokt','Вот это уже интереснее. Давай, мальчик. Порадуй старого предателя.']],
+  mid2:[
+   ['nokt','Знаешь, что самое смешное? Я тоже помню сады. Я тоже слышал, как ветер пел имена.'],
+   ['ain','Тогда ты знаешь, почему я не могу тебя простить. Память — это и есть приговор.']],
+  outro:[
+   ['nokt','Ты силён... но сердце твоё мягче льда на этом перевале. Мы встретимся снова, Айн.'],
+   ['ain','В следующий раз — на крыше мира. Там, где никто не прикроет тебя золотом.'],
+   ['nar','Нокт ушёл в туман — Виртуозы уходят, когда захотят. На камнях Айн заметил ритуальное оружие — древнее, с рунами рода, ещё помнившее другие руки.'],
+   ['kaldum','Оружие протосов выбирает путь. Воину — клинок Раскола и Молот Предков. Магу — Скипетр Стихий и Призма Древних. Ловкачу — Клинок Тени и Ветра. За победы в кампании они будут открываться сами — или их можно выторговать за монеты в магазине.'],
+   ['ain','Тогда вперёд. К финальной охоте.']]},
  {t:'Виртуоз',map:6,diff:3,ename:'Виртуоз Нокт (полная сила)',bw:'staff',col:'#e04a3a',acc:'#e3d33c',tech:null,rankUp:3,
-  intro:[['nar','Последняя охота. Нокт поднялся на крышу города — туда, где небо близко к рукам.'],
+  intro:[
+   ['nar','Последняя охота. Нокт поднялся на крышу города — туда, где небо близко к рукам. Люди внизу гасили окна: даже они чувствовали, что воздух стал плотным.'],
    ['nokt','Ты вырос, Айн. Сегодня решится, кто из нас — Виртуоз. Один Виртуоз стоит целой армии... докажи, что ты стоишь большего.'],
-   ['ain','За павший мир. За наших братьев. За всех, кто не забыл себя!']],
-  outro:[['nokt','Я... помню себя... Простите... братья...'],
-   ['ain','Ночь Пепла окончена. Ранг Виртуоза теперь со мной — и он будет защищать, а не истреблять.']]}
+   ['ain','За павший мир. За наших братьев. За всех, кто не забыл себя!'],
+   ['nokt','Красиво сказано. Мой Виртуоз открывается иначе: время петляет, пространство сминается. Ты уже пробовал мою гравитацию — теперь попробуй мою петлю.'],
+   ['kaldum','Он не преувеличивает. Виртуоз Времени может откатить своё состояние на десять секунд назад: раны, позиция, скорость — всё вернётся.'],
+   ['ain','Заморозка. Ловушки. Откат. Я выбрал Ветку Времени, Наставник. Он научил меня первым трём словам — я закончу четвёртым.'],
+   ['nokt','Хвастайся, пока целы губы. Видишь город внизу? Один Виртуоз может сломать целые страны. Покажи, что твой — хранит, а не ломает.'],
+   ['sael','Мы смотрим, Айн. Все пятеро. Не подведи память.'],
+   ['nar','Ветер на крыше замер. Двое протосов встали друг против друга — и город внизу задержал дыхание.']],
+  mid:[
+   ['nokt','Чувствуешь? Я уже бил тебя — три секунды назад. Откат! И мои раны исчезли, а твой порыв остался позади.'],
+   ['ain','Моя очередь. Заморозка! Твои снаряды висят в воздухе, как пепел над Аэйдароном.'],
+   ['nokt','Пепел?! Не смей произносить это слово, щенок!']],
+  mid2:[
+   ['nokt','Небо... трескается... Я видел это. В ночь, когда сгорел наш мир. Я видел это и сделал вид, что не видел.'],
+   ['ain','Ночь Пепла не повторится. Ни от рук людей, ни от наших. Я — Виртуоз, и я помню, как держать, а не рвать.'],
+   ['nokt','Тогда докажи... докажи, что из пепла можно вырасти, а не сгореть снова!']],
+  outro:[
+   ['nokt','Я... помню себя... Простите... братья...'],
+   ['ain','Он вспомнил. Пусть это будет между нами — и пусть память судит его мягче, чем судил я.'],
+   ['sael','Ночь Пепла окончена. Ранг Виртуоза теперь с тобой — и он будет защищать, а не истреблять.'],
+   ['nar','Город внизу снова зажёг окна. Кто-то увидел два светящихся силуэта на крыше и почему-то не позвал охотников — впервые за десять лет.'],
+   ['nar','Пятеро уцелевших стали четырьмя рангами и одной легендой. Один Виртуоз стоит целой армии — но этот Виртуоз выбрал быть армией, которая охраняет.'],
+   ['ain','Мир людей всё ещё боится нас. Но теперь у страха есть имя, которое можно назвать вслух: мы — протосы. И мы здесь, чтобы хранить.']]}
 ];
+
 function saveCamp(){if(ACC){ACC.data.camp={ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build};persistAcc()}
  try{localStorage.setItem('proto_camp_v1',JSON.stringify({ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build}))}catch(e){}}
 /* ---------- АККАУНТЫ, МОНЕТЫ, МАГАЗИН ---------- */
@@ -644,7 +757,11 @@ function tryAttack(f){
   if(f.critT>0){dmg*=1.6;f.critT=0;floatTxt(e.torso.position.x,e.torso.position.y-64,'КРИТ!','#ffd070')}
   if(w.combo){f.comboT=.9;f.combo=(f.combo+1)%3;if(f.combo===0){dmg*=1.7;kb*=1.5;floatTxt(e.torso.position.x,e.torso.position.y-48,'КОМБО!','#ffd070');
    if(f===player&&hasTech('burnEdge')){e.burnT=Math.max(e.burnT,2.5);floatTxt(e.torso.position.x,e.torso.position.y-64,'ПЛАМЯ ПРЕДКОВ!','#ff9040')}}}
+  if(w.armor&&e.shield>0){dmg*=1.4;floatTxt(e.torso.position.x,e.torso.position.y-56,'РЕЗОНАНС!','#bfe8ff')}
+  if(w.slam&&f===player)dmg*=1+(camp.rank||0)*.08;
   applyHit(e,f,dmg,kb,a,w.stun||0,w.shock||0);
+  if(w.waveCombo&&f.combo===0){bullets.push({x:e.torso.position.x-Math.cos(a)*14,y:e.torso.position.y-8-Math.sin(a)*14,vx:Math.cos(a)*15,vy:Math.sin(a)*15,dmg:12,owner:f,life:.5,type:'wave'});sfx.heavy();floatTxt(e.torso.position.x,e.torso.position.y-72,'ВОЛНА РАСКОЛА!','#ffd070')}
+  if(w.slam){rings.push({x:e.torso.position.x,y:e.torso.position.y+16,r0:12,max:110,life:.35,mlife:.35,col:'#d8b070'});e.stun=Math.max(e.stun,.45);shake=Math.min(14,shake+6);sfx.heavy();if(f===player)floatTxt(e.torso.position.x,e.torso.position.y-72,'СИЛА РАНГА!','#ffd070')}
  }else if(w.type==='gun')fireGun(f,w);
  else if(w.type==='grenade')fireGrenade(f,w);
  else if(w.type==='wave')fireWave(f,w);
@@ -653,6 +770,8 @@ function tryAttack(f){
  else if(w.type==='arrow'){if(w.charge){if(!f.charging){f.charging=true;f.chargeT=0}}else fireArrow(f,w,1)}
  else if(w.type==='beam')fireBeam(f,w);
  else if(w.type==='chain')fireChain(f,w);
+ else if(w.type==='scepter')fireScepter(f,w);
+ else if(w.type==='prism')firePrism(f,w);
 }
 function releaseAttack(f){if(!f||!f.charging||f.dead)return;const w=WEAPONS[f.wep];f.charging=false;fireArrow(f,w,clamp(.35+f.chargeT*.8,.35,1))}
 function startReload(f){const w=WEAPONS[f.wep];if(!w.mag||f.reloadT>0||f.ammo>=w.mag)return;f.reloadT=w.reload;sfx.chain()}
@@ -714,6 +833,13 @@ function fireBeam(f,w){f.cd=w.cd;sfx.laser();if(mode==='net'&&f===player)netSend
 function fireChain(f,w){f.cd=w.cd;sfx.chain();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});const m=muzzle(f);
  hooks.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed,vy:Math.sin(f.aim)*w.speed,owner:f,life:w.range/w.speed});
 }
+function fireScepter(f,w){f.cd=w.cd;sfx.laser();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});const m=muzzle(f);
+ bullets.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed,vy:Math.sin(f.aim)*w.speed,dmg:w.dmg,owner:f,life:w.range/w.speed,type:'anom',kb:w.kb});
+ addP(m.x,m.y,3,'#b090ff',2,.3,0);
+ Body.setVelocity(f.torso,{x:f.torso.velocity.x-Math.cos(f.aim)*.6,y:f.torso.velocity.y})}
+function firePrism(f,w){f.cd=w.cd;sfx.laser();if(mode==='net'&&f===player)netSend({t:'ev',k:'atk',wep:f.wep,aim:f.aim,pw:1});const m=muzzle(f);
+ bullets.push({x:m.x,y:m.y,vx:Math.cos(f.aim)*w.speed,vy:Math.sin(f.aim)*w.speed,dmg:w.dmg,owner:f,life:2.2,type:'prism',kb:w.kb,ang0:f.aim,osc:0,spd:w.speed});
+ addP(m.x,m.y,4,'#8fe0ff',3,.35,0)}
 function applyHit(e,src,dmg,kb,ang,stun,shock){
  if(!e||e.dead||e.invuln>0)return;
  if(mode==='net'&&NET.ch){
@@ -808,7 +934,7 @@ function updateFighter(f,dt){
      if(e2&&!e2.dead){const ddx2=e2.torso.position.x-b.position.x,ddy2=e2.torso.position.y-b.position.y,dd2=Math.hypot(ddx2,ddy2);
       if(dd2<160){applyHit(e2,f,7,.7,Math.atan2(ddy2,ddx2),.15,0);floatTxt(e2.torso.position.x,e2.torso.position.y-56,'ГРОЗА ВОЗДУХА!','#a0d8ff')}}}}}
   if(f.wantDash){f.wantDash=false;
-   if(f.dashCd<=0&&f.shock<=0){f.dashCd=.9*(f.pas?f.pas.dash:1);f.dashT=.18;f.invuln=Math.max(f.invuln,.2);
+   if(f.dashCd<=0&&f.shock<=0){f.dashCd=.9*(f.pas?f.pas.dash:1)*(f.wep==='galeblade'?.65:1);f.dashT=.18;f.invuln=Math.max(f.invuln,.2);
     Body.setVelocity(b,{x:(mx!==0?Math.sign(mx):f.face)*15,y:b.velocity.y-2});
     sfx.dash();addP(b.position.x,b.position.y,8,f.color,4,.3);
     if(f===player&&hasTech('dashStrike')){const e2=other(f);
@@ -869,7 +995,10 @@ function updateBullets(dt){
    if(!bl.ret){bl.vx*=.972;bl.vy*=.972;if(Math.hypot(bl.vx,bl.vy)<4.5)bl.ret=true}
    else{const o=bl.owner,ddx=o.torso.position.x-bl.x,ddy=o.torso.position.y-8-bl.y,dd=Math.hypot(ddx,ddy)||1;
     bl.vx=lerp(bl.vx,ddx/dd*15,.14);bl.vy=lerp(bl.vy,ddy/dd*15,.14)}}
-  else if(bl.type==='flame'){bl.vy-=.05;bl.vx*=.985}
+  else if(bl.type==='prism'){bl.osc=(bl.osc||0)+.22;const a2=(bl.ang0||0)+Math.sin(bl.osc)*.85;bl.vx=Math.cos(a2)*(bl.spd||13);bl.vy=Math.sin(a2)*(bl.spd||13);
+   if(Math.random()<.5)parts.push({x:bl.x,y:bl.y,vx:rnd(-1,1),vy:rnd(-1,1),life:.3,max:.3,col:'#8fe0ff',grav:0})}
+  else if(bl.type==='anom'){bl.vx*=.982;bl.vy*=.982;
+   if(Math.random()<.5)parts.push({x:bl.x,y:bl.y,vx:rnd(-2,2),vy:rnd(-2,2),life:.35,max:.35,col:'#b090ff',grav:0})}
   const steps=Math.max(1,Math.ceil(Math.hypot(bl.vx,bl.vy)/6));
   let hitB=null;
   for(let s2=0;s2<steps&&!hitB;s2++){bl.x+=bl.vx/steps;bl.y+=bl.vy/steps;
@@ -884,6 +1013,8 @@ function updateBullets(dt){
     else if(bl.type==='wave'){waveBlast(bl.x,bl.y,bl.owner);done=true}
     else if(bl.type==='disc'){if((bl.hits||0)<2){applyHit(e,bl.owner,bl.dmg,bl.kb||.3,Math.atan2(bl.vy,bl.vx),0,0);bl.hits=(bl.hits||0)+1;bl.ret=true;if(bl.hits>=2)done=true}else done=true}
     else if(bl.type==='flame'){applyHit(e,bl.owner,bl.dmg,.04,Math.atan2(bl.vy,bl.vx),0,0);e.burnT=Math.max(e.burnT,bl.burn||0);done=true}
+    else if(bl.type==='anom'){applyHit(e,bl.owner,bl.dmg,bl.kb||.2,Math.atan2(bl.vy,bl.vx),.35,.6);floatTxt(e.torso.position.x,e.torso.position.y-52,'АНОМАЛИЯ!','#b090ff');rings.push({x:bl.x,y:bl.y,r0:6,max:70,life:.35,mlife:.35,col:'#b090ff'});done=true}
+    else if(bl.type==='prism'){applyHit(e,bl.owner,bl.dmg,bl.kb||.35,Math.atan2(bl.vy,bl.vx),0,0);rings.push({x:bl.x,y:bl.y,r0:6,max:60,life:.3,mlife:.3,col:'#8fe0ff'});done=true}
     else if(bl.type==='arrow'&&bl.blast){explode(bl.x,bl.y,bl.blast,bl.dmg*.8,bl.owner);done=true}
     else{applyHit(e,bl.owner,bl.dmg,wKb(bl),Math.atan2(bl.vy,bl.vx),0,0);done=true}}
    else if(hitB.plugin&&hitB.plugin.hp!=null){damageBarrel(hitB,bl.dmg);
@@ -902,9 +1033,12 @@ function updateBullets(dt){
     else if(bl.type==='disc'){if(!bl.ret){bl.ret=true;bl.vx=-bl.vx*.4;bl.vy=-Math.abs(bl.vy)*.3-2}else done=true}
     else if(bl.type==='arrow'&&bl.blast){explode(bl.x,bl.y,bl.blast,bl.dmg*.8,bl.owner);done=true}
     else if(bl.type==='flame'){addP(bl.x,bl.y,3,'#ff9040',2,.25,-40);done=true}
+    else if(bl.type==='anom'||bl.type==='prism'){rings.push({x:bl.x,y:bl.y,r0:6,max:55,life:.3,mlife:.3,col:bl.type==='anom'?'#b090ff':'#8fe0ff'});done=true}
     else{done=true;addP(bl.x,bl.y,4,'#ffcc88',3,.3)}}}
   if(!done&&bl.type==='grenade'&&bl.fuse<=0){explode(clamp(bl.x,0,map.w),clamp(bl.y,0,map.h),bl.r,bl.dmg,bl.owner);done=true}
   if(!done&&bl.type==='wave'&&bl.life<=0){waveBlast(bl.x,bl.y,bl.owner);done=true}
+  if(!done&&bl.type==='anom'&&bl.life<=0){rings.push({x:bl.x,y:bl.y,r0:10,max:120,life:.4,mlife:.4,col:'#b090ff'});const e2=other(bl.owner);
+   if(e2&&!e2.dead&&Math.hypot(e2.torso.position.x-bl.x,e2.torso.position.y-bl.y)<130)applyHit(e2,bl.owner,8,.5,Math.atan2(e2.torso.position.y-bl.y,e2.torso.position.x-bl.x),.25,.5);done=true}
   if(!done&&(bl.life<=0||bl.x<-260||bl.x>map.w+260||bl.y>map.h+260||bl.y<-400))done=true;
   if(done)bullets.splice(i,1)}
 }
@@ -949,7 +1083,7 @@ function castAbility(f,slot){
  if(!a||a.cd>0)return;
  const A=ABILS[a.id];
  if(A.kind==='wart'&&f.wep==='fists'){floatTxt(f.torso.position.x,f.torso.position.y-56,'НУЖНО ОРУЖИЕ!','#e8b860');a.cd=1;return}
- a.cd=A.cd*(f.pas?f.pas.cdm:1);
+ a.cd=A.cd*(f.pas?f.pas.cdm:1)*(f.wep==='scepter'?.8:1);
  if(abilCast[a.id]){
   if(mode==='net'&&f===player){NET.mute=true;abilCast[a.id](f,A);NET.mute=false;netSend({t:'ev',k:'abil',id:a.id})}
   else abilCast[a.id](f,A)}
@@ -1052,7 +1186,7 @@ function updateBot(dt){
  const d=Math.hypot(dx,dy);
  f.ai.t-=dt;f.ai.dodgeT-=dt;
  if(f.ai.t<=0){f.ai.t=D.react*rnd(.7,1.3)/Math.max(.4,D.spd);
-  const pref=w.type==='melee'?w.range*.75:(w.type==='chain'?w.range*.55:(w.type==='beam'?430:(w.type==='grenade'?380:(w.type==='arrow'?360:(w.type==='flame'?150:(w.type==='wave'?280:300))))));
+  const pref=w.type==='melee'?w.range*.75:(w.type==='chain'?w.range*.55:(w.type==='beam'?430:(w.type==='grenade'?380:(w.type==='arrow'?360:(w.type==='flame'?150:(w.type==='wave'?280:(w.type==='scepter'?430:(w.type==='prism'?390:300))))))))
   let mv=0;
   const sgn=dx>=0?1:-1;
   if(d>pref*1.15)mv=sgn;else if(d<pref*.6)mv=-sgn;else mv=Math.random()<.3?(Math.random()<.5?-1:1):0;
@@ -1298,6 +1432,9 @@ function tick(dt){
   if(IS_TOUCH){const e=bot;
    player.aim=Math.atan2(e.torso.position.y-8-(player.torso.position.y-8),e.torso.position.x-player.torso.position.x)}
   else player.aim=Math.atan2(mouse.y-(player.torso.position.y-8),mouse.x-player.torso.position.x);
+  if(mode==='camp'&&CAMP[camp.ch]&&bot&&!bot.dead){
+   if(!campMidShown&&bot.hp>0&&bot.hp<bot.maxHp*.55){campMidShown=true;const md=CAMP[camp.ch].mid;if(md&&md.length)showDlg(md,()=>{state='fight'})}
+   else if(!campMid2Shown&&bot.hp>0&&bot.hp<bot.maxHp*.25){campMid2Shown=true;const md2=CAMP[camp.ch].mid2;if(md2&&md2.length)showDlg(md2,()=>{state='fight'})}}
   if(firing&&!WEAPONS[player.wep].charge&&(WEAPONS[player.wep].auto||IS_TOUCH))tryAttack(player);
   if(mode==='pvp'){const p2=bot;
    p2.moveX=(keys2.l?-1:0)+(keys2.r?1:0);
@@ -1458,6 +1595,28 @@ function drawWeapon(f,x,y,a,swp){
  else if(w==='flame'){ctx.fillStyle='#7a3a20';ctx.fillRect(-12,-5,30,10);ctx.fillStyle='#ffb050';ctx.fillRect(14,-3,12,6);
   ctx.fillStyle='#5a2a18';ctx.fillRect(-4,4,8,10)}
  else if(w==='disc'){ctx.strokeStyle='#8fe0ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(8,0,9,gtime*6,gtime*6+4.6);ctx.stroke()}
+ else if(w==='raskol'){const gl=.5+.3*Math.sin(gtime*5);
+  ctx.strokeStyle='#4a4258';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(8,0);ctx.stroke();
+  ctx.strokeStyle='#c8cce0';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(8,-1);ctx.lineTo(58,-4);ctx.stroke();
+  ctx.strokeStyle='rgba(255,210,120,'+gl.toFixed(2)+')';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(16,-2);ctx.lineTo(24,-2.5);ctx.moveTo(30,-3);ctx.lineTo(38,-3.5);ctx.moveTo(44,-3.8);ctx.lineTo(52,-4);ctx.stroke();
+  if(f.swing>0){ctx.strokeStyle='rgba(255,200,110,.45)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,46,-f.swingDir*1.3,0,f.swingDir<0);ctx.stroke()}}
+ else if(w==='forehammer'){ctx.strokeStyle='#3f3450';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(30,0);ctx.stroke();
+  ctx.fillStyle='#6a5f8a';ctx.fillRect(26,-14,24,28);ctx.fillStyle='#b0a8d8';ctx.fillRect(26,-14,24,5);
+  ctx.strokeStyle='rgba(255,220,140,'+(.4+.3*Math.sin(gtime*4)).toFixed(2)+')';ctx.lineWidth=1.6;ctx.strokeRect(26,-14,24,28)}
+ else if(w==='scepter'){ctx.strokeStyle='#5a4a7a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(44,0);ctx.stroke();
+  ctx.fillStyle='#b090ff';ctx.beginPath();ctx.arc(50,0,6+Math.sin(gtime*7)*1.5,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(176,144,255,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(50,0,10+Math.sin(gtime*5)*2,0,6.283);ctx.stroke()}
+ else if(w==='prism'){ctx.strokeStyle='rgba(200,240,255,.35)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(10,-12+Math.sin(gtime*4)*3);ctx.stroke();
+  ctx.save();ctx.translate(10,-12+Math.sin(gtime*4)*3);ctx.rotate(gtime*3);
+  ctx.strokeStyle='#8fe0ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,0);ctx.lineTo(0,8);ctx.lineTo(-7,0);ctx.closePath();ctx.stroke();
+  ctx.fillStyle='rgba(140,220,255,.3)';ctx.fill();ctx.restore()}
+ else if(w==='galeblade'){ctx.strokeStyle='#d8f0ff';ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(40,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(4,7);ctx.lineTo(34,9);ctx.stroke();
+  ctx.strokeStyle='rgba(160,230,255,.55)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(8,-3);ctx.lineTo(34,-4);ctx.stroke()}
  ctx.restore();
 }
 function platCols(p){
@@ -1649,6 +1808,15 @@ function render(){
    ctx.save();ctx.translate(bl.x,bl.y);ctx.rotate(gtime*18);
    ctx.strokeStyle='#8fe0ff';ctx.lineWidth=3;
    ctx.beginPath();ctx.arc(0,0,9,0,5.2);ctx.stroke();ctx.restore()}
+  else if(bl.type==='anom'){
+   ctx.strokeStyle='#b090ff';ctx.lineWidth=2.5;ctx.globalAlpha=.85;
+   ctx.beginPath();ctx.arc(bl.x,bl.y,8+Math.sin(gtime*16)*2.5,0,6.283);ctx.stroke();
+   ctx.beginPath();ctx.arc(bl.x,bl.y,3.5,0,6.283);ctx.stroke();ctx.globalAlpha=1}
+  else if(bl.type==='prism'){
+   ctx.save();ctx.translate(bl.x,bl.y);ctx.rotate(gtime*10);
+   ctx.strokeStyle='#8fe0ff';ctx.lineWidth=2;ctx.globalAlpha=.9;
+   ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(8,0);ctx.lineTo(0,9);ctx.lineTo(-8,0);ctx.closePath();ctx.stroke();
+   ctx.fillStyle='rgba(140,220,255,.25)';ctx.fill();ctx.restore();ctx.globalAlpha=1}
   else{ctx.save();ctx.translate(bl.x,bl.y);ctx.rotate(Math.atan2(bl.vy,bl.vx));
    ctx.fillStyle='#3f4a3a';ctx.fillRect(-10,-4,20,8);
    ctx.fillStyle='#ffb050';ctx.beginPath();ctx.moveTo(-10,-3);ctx.lineTo(-20-rnd(0,8),0);ctx.lineTo(-10,3);ctx.closePath();ctx.fill();
@@ -1693,6 +1861,7 @@ const SHOP=[
  {id:'smg',cat:'wep',price:60},{id:'rocket',cat:'wep',price:90},{id:'crossbow',cat:'wep',price:80},{id:'laser',cat:'wep',price:85},
  {id:'flame',cat:'wep',price:95},{id:'disc',cat:'wep',price:75},{id:'gravi',cat:'wep',price:100},{id:'chain',cat:'wep',price:80},
  {id:'ritblade',cat:'wep',price:130},{id:'psistaff',cat:'wep',price:140},{id:'voidedge',cat:'wep',price:150},
+ {id:'raskol',cat:'wep',price:160},{id:'forehammer',cat:'wep',price:170},{id:'scepter',cat:'wep',price:165},{id:'prism',cat:'wep',price:160},{id:'galeblade',cat:'wep',price:155},
  {id:'tech_dashStrike',cat:'tech',price:60},{id:'tech_burnEdge',cat:'tech',price:60},{id:'tech_stormLand',cat:'tech',price:70},{id:'tech_slowTime',cat:'tech',price:90},{id:'tech_ironBody',cat:'tech',price:80},
  {id:'cos1',cat:'cos',price:40},{id:'cos2',cat:'cos',price:50},{id:'cos3',cat:'cos',price:60},{id:'cos4',cat:'cos',price:70},
  {id:'b_hp',cat:'boost',price:100},{id:'b_dmg',cat:'boost',price:120},{id:'b_cd',cat:'boost',price:110}];
@@ -1790,7 +1959,9 @@ function netMirrorAtk(m){if(!bot||bot.dead||!NET.connected)return;const ow=bot.w
   else if(w.type==='disc')fireDisc(bot,w);
   else if(w.type==='arrow')fireArrow(bot,w,m.pw||1);
   else if(w.type==='beam')fireBeam(bot,w);
-  else if(w.type==='chain')fireChain(bot,w)}
+  else if(w.type==='chain')fireChain(bot,w);
+  else if(w.type==='scepter')fireScepter(bot,w);
+  else if(w.type==='prism')firePrism(bot,w)}
  bot.wep=ow}
 function netState(){if(!player)return;
  netSend({t:'st',x:+player.torso.position.x.toFixed(1),y:+player.torso.position.y.toFixed(1),a:+player.torso.angle.toFixed(2),
@@ -1835,6 +2006,7 @@ buildBtns('maps',MAPS.map(m=>m.name),'map');
 fillWep('pW','pw');fillWep('bW','bw');
 /* ---------- КАМПАНИЯ: ПОТОК, ДИАЛОГИ, МЕНЮ ---------- */
 let menuMode='camp';
+let campMidShown=false,campMid2Shown=false;
 function toMenu(){state='menu';paused=false;pauseMode=false;$('over').classList.add('hidden');$('dlg').classList.add('hidden');$('menu').classList.remove('hidden');if(mode==='net')netClose();updProf();renderCampSel();showSec()}
 function drawFace(id){const c=CHARS[id]||CHARS.nar;const g=$('dlgFace').getContext('2d');
  g.clearRect(0,0,84,84);g.fillStyle='#141826';g.fillRect(0,0,84,84);
@@ -1853,6 +2025,7 @@ function nextDlg(){
 $('dlgNext').onclick=()=>{initAudio();nextDlg()};
 function startChapter(i){
  mode='camp';camp.ch=i;const ch=CAMP[i];
+ campMidShown=false;campMid2Shown=false;
  cfg.map=ch.map;cfg.diff=ch.diff;score=[0,0];
  buildMap();spawnFighters();
  bullets=[];parts=[];beams=[];floats=[];hooks=[];rings=[];shake=0;hitstop=0;gtime=0;deathFlash=0;
@@ -1871,6 +2044,12 @@ function campWin(){
  if(ACC){addCoins(coins);lines.push(['nar','\ud83d\udcb0 Награда за главу: +'+coins+' монет (всего: '+(ACC.data.coins||0)+')'])}
  if(ch.tech&&!camp.techs[ch.tech]){camp.techs[ch.tech]=1;lines.push(['nar','✦ Техника открыта: «'+TECHS[ch.tech].name+'» — '+TECHS[ch.tech].desc+' (работает у Игрока 1)'])}
  if(ch.rankUp!=null&&ch.rankUp>camp.rank){camp.rank=ch.rankUp;lines.push(['nar','✦ Ранг повышен: '+RANKS[camp.rank]])}
+ const ROOTW={warrior:['raskol','forehammer'],mage:['scepter','prism'],rogue:['galeblade']};
+ const rwPool=ROOTW[(camp.build&&camp.build[0])||''];
+ const rwIdx=(camp.ch===1)?0:((camp.ch===3)?1:-1);
+ if(rwPool&&rwIdx>=0&&rwPool[rwIdx]&&!hasShop(rwPool[rwIdx])){
+  if(ACC){ACC.data.shop.push(rwPool[rwIdx]);persistAcc();refreshUnlocks()}
+  lines.push(['nar','\u2694 Ритуальное оружие протосов открыто: \u00ab'+WEAPONS[rwPool[rwIdx]].name+'\u00bb \u2014 доступно в выборе оружия и в магазине за монеты'])}
  saveCamp();
  showDlg(lines,()=>{if(camp.ch<CAMP.length-1)camp.ch++;saveCamp();toMenu();showMsg('ГЛАВА ПРОЙДЕНА!')})}
 function pathDepth(id){let n=0;while(id){const nd=PTREE[id];if(!nd)break;n++;id=nd.parent||''}return n}
