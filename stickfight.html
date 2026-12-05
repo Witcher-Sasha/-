@@ -62,6 +62,8 @@ body.touch #mob{display:block}
 .pnode.done{border-color:#4a8a5a;background:rgba(60,140,90,.12)}
 .pnode.locked{opacity:.4}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0d12;color:#e8e6df;font-size:18px;text-align:center;z-index:99;padding:20px}
+#errBar{position:fixed;top:0;left:0;right:0;z-index:80;background:#7a1f1a;color:#ffe8e0;font-size:13px;padding:8px 14px;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,.6);display:none;word-break:break-word}
+.verLbl{text-align:center;opacity:.65;font-size:11px;letter-spacing:0;text-transform:none;color:#9aa3b8;margin-top:6px}
 #auth input,#netCode{background:#1a2136;border:1px solid #3a4666;border-radius:8px;color:#e8e6df;padding:8px 10px;font-size:14px;width:220px}
 .shopIt{background:rgba(255,255,255,.04);border:1px solid #262d40;border-radius:10px;padding:10px 12px;width:210px;display:flex;flex-direction:column;gap:5px;font-size:13px;text-align:left}
 .shopIt b{color:#f0d78c}
@@ -101,12 +103,14 @@ body.touch #mob{display:block}
   <div id="aMsg" class="lbl" style="color:#ff9080;min-height:18px"></div>
   <button class="btn go" id="aGo">ВОЙТИ</button>
   <div class="lbl" style="font-size:11px;opacity:.7">«Гость» — быстрый вход без пароля: прогресс такого аккаунта привязан к нику и этому браузеру.</div>
+  <div class="verLbl">Сборка v32 · 05.12</div>
  </div>
 </div>
 <div class="panel hidden" id="menu">
  <div id="menuBox">
   <h1>⚔ СТИКМЕНЫ: НАСЛЕДИЕ ПРОТОСОВ ⚔</h1>
   <div class="sub">Сюжетная кампания о забытой расе протосов и людях · физические дуэли в духе Supreme Duelist: 7 огромных арен над смертельной бездной, 16 видов оружия, выбивание оружия из рук, вращение (E), высокие прыжки и мощные отбросы. Блоков нет — спасают движение, прыжки, рывки и контрудары!</div>
+  <div class="verLbl">Сборка v32 · 05.12 — если кнопки или разделы не отвечают, нажмите Ctrl+F5 (обновление с очисткой кэша)</div>
   <div class="row" id="profRow" style="justify-content:space-between;align-items:center">
    <div class="lbl" id="profLbl" style="text-transform:none;letter-spacing:0"></div>
    <div><button class="btn" id="mShop">🛒 МАГАЗИН</button><button class="btn" id="profOut">Выйти</button></div></div>
@@ -178,6 +182,7 @@ body.touch #mob{display:block}
 </div>
 <div id="confirm" class="hidden"><div id="confBox"><div id="confTxt"></div><div><button class="btn" id="confYes">Подтвердить</button><button class="btn" id="confNo">Отмена</button></div></div></div>
 <div id="netHud"></div>
+<div id="errBar" title="Нажмите, чтобы скрыть"></div>
 <div id="err">Не удалось загрузить физический движок Matter.js с CDN.<br>Проверьте подключение к интернету и обновите страницу.</div>
 <script>
 /* Matter.js 0.19.0 (c) Liam Brummitt, MIT License, http://brm.io/matter-js/ — встроен в файл, CDN не требуется */
@@ -2134,7 +2139,9 @@ function renderCampSel(){
   d.innerHTML='<b>'+t.name+'</b>'+(has?' ✓':' (глава '+t.ch+')')+' — '+t.desc;
   tl.appendChild(d)}
  renderPathSel()}
+function errBar(t){try{const b=$('errBar');if(!b)return;b.textContent='⚠ Ошибка: '+t+' — нажмите здесь, чтобы скрыть';b.style.display='block';b.onclick=()=>{b.style.display='none'}}catch(x){}}
 function showSec(){
+ try{
  $('secCamp').classList.toggle('hidden',menuMode!=='camp');
  $('secBot').classList.toggle('hidden',menuMode!=='bot');
  $('secPvp').classList.toggle('hidden',menuMode!=='pvp');
@@ -2149,12 +2156,13 @@ function showSec(){
  $('go').textContent=menuMode==='camp'?'ИГРАТЬ ГЛАВУ '+(camp.ch+1):(menuMode==='pvp'?'НАЧАТЬ ДУЭЛЬ':'В БОЙ!');
  if(menuMode==='pvp'){buildSw('p1C','pc');buildSw('p1A','pa');buildSw('p2C','pc2');buildSw('p2A','pa2');fillWep('p1W','pw');fillWep('p2W','pw2');buildBtns('mapsP',MAPS.map(m=>m.name),'mapP');
   renderBrow('p1Bld','pb1');renderBrow('p2Bld','pb2')}
- else if(menuMode==='bot'){renderBrow('pBld','pbb');renderBrow('bBld','bbb')}}
-$('mCamp').onclick=()=>{menuMode='camp';showSec();sfx.ui()};
-$('mBot').onclick=()=>{menuMode='bot';showSec();sfx.ui()};
-$('mPvp').onclick=()=>{menuMode='pvp';showSec();sfx.ui()};
-$('mNet').onclick=()=>{menuMode='net';showSec();sfx.ui()};
-$('mShop').onclick=()=>{menuMode='shop';showSec();sfx.ui()};
+ else if(menuMode==='bot'){renderBrow('pBld','pbb');renderBrow('bBld','bbb')}
+ }catch(e){errBar(((e&&e.message)||e)+' — раздел «'+menuMode+'». Попробуйте Ctrl+F5')}}
+$('mCamp').onclick=()=>{try{menuMode='camp';showSec();sfx.ui()}catch(e){errBar((e&&e.message)||e)}};
+$('mBot').onclick=()=>{try{menuMode='bot';showSec();sfx.ui()}catch(e){errBar((e&&e.message)||e)}};
+$('mPvp').onclick=()=>{try{menuMode='pvp';showSec();sfx.ui()}catch(e){errBar((e&&e.message)||e)}};
+$('mNet').onclick=()=>{try{menuMode='net';showSec();sfx.ui()}catch(e){errBar((e&&e.message)||e)}};
+$('mShop').onclick=()=>{try{menuMode='shop';showSec();sfx.ui()}catch(e){errBar((e&&e.message)||e)}};
 function setAuthTab(m){authMode=m;
  $('aLogin').classList.toggle('on',m==='login');$('aReg').classList.toggle('on',m==='reg');$('aGuest').classList.toggle('on',m==='guest');
  $('aPassRow').style.display=m==='guest'?'none':'';
@@ -2200,9 +2208,9 @@ $('hint').textContent=IS_TOUCH?'Кнопки на экране: движение
    if(!camp.techs)camp.techs={};if(!Array.isArray(camp.build))camp.build=[];
    $('auth').classList.add('hidden');$('menu').classList.remove('hidden');
    updProf();showMsg('С возвращением, '+ACC.name+'!')}}}catch(e){}})();
-window.addEventListener('error',function(e){try{showMsg('\u26a0 \u041e\u0448\u0438\u0431\u043a\u0430: '+(e&&e.message?e.message:'\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430\u044f \u043e\u0448\u0438\u0431\u043a\u0430'))}catch(x){}});
-window.addEventListener('unhandledrejection',function(e){try{showMsg('\u26a0 \u041e\u0448\u0438\u0431\u043a\u0430: '+((e&&e.reason&&e.reason.message)||'\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430\u044f \u043e\u0448\u0438\u0431\u043a\u0430'))}catch(x){}});
-renderCampSel();showSec();
+window.addEventListener('error',function(e){const t=(e&&e.message)?e.message:'\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430\u044f \u043e\u0448\u0438\u0431\u043a\u0430';try{errBar(t)}catch(x){}try{showMsg('\u26a0 \u041e\u0448\u0438\u0431\u043a\u0430: '+t)}catch(x){}});
+window.addEventListener('unhandledrejection',function(e){const t=(e&&e.reason&&e.reason.message)||'\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430\u044f \u043e\u0448\u0438\u0431\u043a\u0430';try{errBar(t)}catch(x){}try{showMsg('\u26a0 \u041e\u0448\u0438\u0431\u043a\u0430: '+t)}catch(x){}});
+try{renderCampSel();showSec()}catch(e){errBar('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043c\u0435\u043d\u044e: '+((e&&e.message)||e)+'. \u041d\u0430\u0436\u043c\u0438\u0442\u0435 Ctrl+F5');try{menuMode='camp';$('secCamp').classList.remove('hidden');$('mCamp').classList.add('on')}catch(x){}}
 </script>
 </body>
 </html>
