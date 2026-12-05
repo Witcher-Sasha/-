@@ -49,6 +49,18 @@ body.touch #mob{display:block}
 .tchip b{color:#f0d78c}
 .chb{display:block;width:100%;text-align:left;margin:3px 0}
 .modeBtns{text-align:center;margin:10px 0 4px}
+#abil{position:fixed;left:0;right:0;bottom:34px;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:10}
+.achip{min-width:104px;background:rgba(10,14,24,.74);border:1px solid #3a4666;border-radius:8px;padding:4px 9px;font-size:12px;text-align:center;line-height:1.3}
+.achip b{color:#f0d78c;display:block}
+.achip .cdl{color:#8fd0ff}
+.achip.cool{opacity:.45}
+.achip.wart{border-color:#a8854a}.achip.wart b{color:#e8b860}
+.achip.air{border-color:#4a7ab8}.achip.air b{color:#8fb8ff}
+.brow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.bsel{flex:1;min-width:110px}
+.pnode{display:block;width:100%;text-align:left;margin:3px 0}
+.pnode.done{border-color:#4a8a5a;background:rgba(60,140,90,.12)}
+.pnode.locked{opacity:.4}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0d12;color:#e8e6df;font-size:18px;text-align:center;z-index:99;padding:20px}
 </style>
 </head>
@@ -60,10 +72,11 @@ body.touch #mob{display:block}
  <div class="hpwrap" style="text-align:right"><div class="hpname"><span id="wB"></span><span id="nB">БОТ</span></div><div class="hpbar"><div class="hpfill" id="hpB" style="background:linear-gradient(90deg,#4070d0,#60a0f0)"></div></div></div>
 </div>
 <div id="msg"></div>
+<div id="abil"></div>
 <div id="hint"></div>
 <div id="mob">
  <div class="mbtn" id="mA">◀</div><div class="mbtn" id="mD">▶</div>
- <div class="mbtn" id="mJ">ПРЫЖОК</div><div class="mbtn" id="mE">ВРАЩ</div><div class="mbtn" id="mK">УДАР</div><div class="mbtn" id="mS">РЫВОК</div>
+ <div class="mbtn" id="mJ">ПРЫЖОК</div><div class="mbtn" id="mE">ВРАЩ</div><div class="mbtn" id="mK">УДАР</div><div class="mbtn" id="mS">РЫВОК</div><div class="mbtn" id="mF">МАГИЯ</div>
 </div>
 <div class="panel" id="menu">
  <div id="menuBox">
@@ -73,6 +86,8 @@ body.touch #mob{display:block}
   <div id="secCamp" class="hidden">
    <div class="col"><div class="lbl">Путь протоса · Ранг: <span id="rankLbl" style="color:#8fd0ff;text-transform:none;letter-spacing:0"></span></div>
     <div id="chaps"></div></div>
+   <div class="col"><div class="lbl">Ветвление силы — на каждом ранге выбирай ответвление (действует у Игрока 1 во всех режимах)</div>
+    <div id="pathSel"></div>
    <div class="col"><div class="lbl">Техники протосов — открываются в кампании, действуют у Игрока 1 во всех режимах (базовое вращение E доступно всем)</div>
     <div id="techs"></div></div>
   </div>
@@ -82,6 +97,10 @@ body.touch #mob{display:block}
     <div class="lbl">Оружие игрока</div><select id="pW"></select></div>
    <div class="col"><div class="lbl">Бот — цвет и акцент (шарф)</div><div id="bC"></div><div id="bA"></div>
     <div class="lbl">Оружие бота</div><select id="bW"></select></div>
+  </div>
+  <div class="row">
+   <div class="col"><div class="lbl">Путь протосов — Игрок (способности на F/G/C)</div><div id="pBld" class="brow"></div></div>
+   <div class="col"><div class="lbl">Путь протосов — Бот</div><div id="bBld" class="brow"></div></div>
   </div>
   <div class="row">
    <div class="col" style="min-width:180px"><div class="lbl">Сложность бота</div><div id="diffs"></div></div>
@@ -96,9 +115,13 @@ body.touch #mob{display:block}
      <div class="lbl">Оружие игрока 2</div><select id="p2W"></select></div>
     <div class="col" style="min-width:180px"><div class="lbl">Арена</div><div id="mapsP"></div></div>
    </div>
+   <div class="row">
+    <div class="col"><div class="lbl">Путь протосов — Игрок 1 (F/G/C)</div><div id="p1Bld" class="brow"></div></div>
+    <div class="col"><div class="lbl">Путь протосов — Игрок 2 (I/O/P)</div><div id="p2Bld" class="brow"></div></div>
+   </div>
    <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">Игрок 1: A/D, W/Пробел — прыжок, мышь — прицел, ЛКМ — удар, Shift, E — вращение · Игрок 2: ←/→, ↑ — прыжок, K — удар, L — вращение, правый Shift — рывок (прицел — по направлению взгляда)</div>
   </div>
-  <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">A/D — движение · W/Пробел — прыжок ×2 · мышь — прицел · ЛКМ — атака (лук — удерживай и отпусти) · Shift или ПКМ/S — рывок · E — вращение оружием · Q — Взгляд Виртуоза (в кампании) · Esc — пауза</div>
+  <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">A/D — движение · W/Пробел — прыжок ×2 · мышь — прицел · ЛКМ — атака (лук — удерживай и отпусти) · Shift или ПКМ/S — рывок · E — вращение оружием · Q — Взгляд Виртуоза (в кампании) · F/G/C — способности Пути протосов · Esc — пауза</div>
   <button class="btn go" id="go">В БОЙ!</button>
  </div>
 </div>
@@ -199,6 +222,81 @@ const TECHS={
  slowTime:{name:'Взгляд Виртуоза',ch:4,desc:'Q — замедление времени для врага и его снарядов на 2.6 с (перезарядка 20 с)'},
  ironBody:{name:'Тело Виртуоза',ch:5,desc:'+25 к запасу здоровья'}
 };
+/* ---------- ПУТИ ПРОТОСОВ: ВЕТВЛЕНИЕ СИЛЫ ---------- */
+const PRANKN=['Ученик','Боец','Мастер','Виртуоз'];
+const PROOTS=['mage','warrior','rogue'];
+const PTREE={
+ mage:{n:'Маг',d:'Чистая сила предков: стихии, пространство, время, разум',kids:['space','elem','mind']},
+ warrior:{n:'Воин',d:'Мощь удара, клинок и ярость боя',kids:['smasher','windblade']},
+ rogue:{n:'Ловкач',d:'Скорость, тени и неуловимые рывки',kids:['shadow','duelist']},
+ space:{n:'Маг пространства',d:'Аномалии, разломы и ткань времени',kids:['time','rift','field']},
+ time:{n:'Маг времени',d:'Заморозка времени (F) и ловушка времени (G)',abils:['freeze','trap'],kids:['chrono']},
+ chrono:{n:'Виртуоз Времени',d:'Откат состояния на 10 секунд назад (C) · перезарядка способностей −25%',abils:['rewind'],pas:{cdm:.75},kids:[]},
+ rift:{n:'Маг разломов',d:'Теневой шаг сквозь пространство (F) и ловушка (G)',abils:['blink','trap'],kids:['riftlord']},
+ riftlord:{n:'Виртуоз Разломов',d:'Разлом бури: прыжок за спину врага со взрывом (C) · урон оружием +15%',abils:['riftburst'],pas:{melee:1.15},kids:[]},
+ field:{n:'Искажатель поля',d:'Психо-импульс (F) и ловушка времени (G)',abils:['pulse','trap'],kids:['fieldlord']},
+ fieldlord:{n:'Виртуоз Поля',d:'Гравитационный колодец: зона притягивает и жжёт врага (C)',abils:['well'],kids:[]},
+ elem:{n:'Маг стихий',d:'Огонь, молнии и лёд',kids:['storm','pyro','frost']},
+ storm:{n:'Повелитель бурь',d:'Огненная нова (F) и цепная молния (G)',abils:['nova','chainlight'],kids:['stormlord']},
+ stormlord:{n:'Виртуоз Бури',d:'Метеор: взрыв с небес по позиции врага (C)',abils:['meteor'],kids:[]},
+ pyro:{n:'Пиромант',d:'Усиленная огненная нова с долгим поджогом (F)',abils:['nova2'],kids:['inferno']},
+ inferno:{n:'Виртуоз Пламени',d:'Инферно: три новы подряд (C)',abils:['inferno'],kids:[]},
+ frost:{n:'Ледяной маг',d:'Ледяная волна: заморозка врага с уроном (F)',abils:['frostwave'],kids:['glacier']},
+ glacier:{n:'Виртуоз Льда',d:'Абсолютный ноль: долгая заморозка и сильный урон (C)',abils:['glacier'],kids:[]},
+ mind:{n:'Маг разума',d:'Энергия духа и контроль разума',kids:['energy','hypno']},
+ energy:{n:'Маг энергии',d:'Психо-импульс (F) и щит разума (G)',abils:['pulse','shield'],kids:['energlord']},
+ energlord:{n:'Виртуоз Энергии',d:'Перегрузка: мощный импульс и прилив сил (C)',abils:['overload'],kids:[]},
+ hypno:{n:'Контролёр разума',d:'Смятение: враг теряет волю (F) и щит разума (G)',abils:['confuse','shield'],kids:['mindlord']},
+ mindlord:{n:'Виртуоз Разума',d:'Господство: враг надолго оглушён и уязвим (C)',abils:['dominion'],kids:[]},
+ smasher:{n:'Крушитель',d:'Ударная волна земли (F) · урон оружием +15%, отброс +20%',abils:['slam'],pas:{melee:1.15,kb:1.2},kids:['destroyer','titan']},
+ destroyer:{n:'Разрушитель',d:'Землетрясение: двойной удар по площади с оглушением (C)',abils:['quake'],kids:[]},
+ titan:{n:'Титан',d:'Щит-аура (G) · +30 к запасу здоровья',abils:['shield'],pas:{hp:30},kids:['titanlord']},
+ titanlord:{n:'Виртуоз Титана',d:'Неприступность: большой щит и прилив сил (C)',abils:['bulwark'],kids:[]},
+ windblade:{n:'Клинок ветра',d:'Вихрь клинков (F) · скорость +10%',abils:['whirl'],pas:{spd:1.1},kids:['windlord','tempest']},
+ windlord:{n:'Виртуоз Ветра',d:'Воздушный крест: три клинка-волны веером (C)',abils:['crosswave'],kids:[]},
+ tempest:{n:'Шторм клинков',d:'Фокус: ускорение атаки (G) · вихрь бьёт сильнее',abils:['haste'],pas:{melee:1.05},kids:['tempestlord']},
+ tempestlord:{n:'Виртуоз Шторма',d:'Смерч: вихрь с двойным уроном и ускорением (C)',abils:['cyclone'],kids:[]},
+ shadow:{n:'Теневой акробат',d:'Теневой шаг за спину врага (F) · веер теней (G)',abils:['blink','knives'],kids:['shadowlord','phantom']},
+ shadowlord:{n:'Виртуоз Теней',d:'Танец теней: рывок к врагу с вихрем ударов (C)',abils:['dance'],kids:[]},
+ phantom:{n:'Призрачный клинок',d:'Фокус (G) · урон оружием +10%',abils:['haste'],pas:{melee:1.1},kids:['phantomlord']},
+ phantomlord:{n:'Виртуоз Призраков',d:'Гнев теней: серия теневых критических ударов (C)',abils:['wrath'],kids:[]},
+ duelist:{n:'Стремительный дуэлянт',d:'Фокус (F) · перезарядка рывка −35%',abils:['haste'],pas:{dash:.65},kids:['speedlord','swifthand']},
+ speedlord:{n:'Виртуоз Скорости',d:'Шквал: ты быстрее мира на 4 секунды (C)',abils:['blitz'],kids:[]},
+ swifthand:{n:'Быстрая рука',d:'Веер клинков (G) · скорость +12%',abils:['knives'],pas:{spd:1.12},kids:['swiflord']},
+ swiflord:{n:'Виртуоз Рукопашья',d:'Ураган ударов: мгновенная серия выпадов (C)',abils:['flurry'],kids:[]}
+};
+const ABILS={
+ freeze:{key:'F',name:'Заморозка времени',kind:'air',cd:13,dur:2.2,desc:'враг и его снаряды замирают на 2.2 с'},
+ trap:{key:'G',name:'Ловушка времени',kind:'air',cd:10,desc:'зона на арене замедляет врага на 65% и жжёт его'},
+ rewind:{key:'C',name:'Откат времени',kind:'air',cd:26,desc:'возврат позиции, скорости и здоровья на 10 секунд назад'},
+ blink:{key:'F',name:'Теневой шаг',kind:'air',cd:8,desc:'мгновенно за спину врага, следующий удар критический'},
+ riftburst:{key:'C',name:'Разлом бури',kind:'air',cd:18,desc:'прыжок за спину врага со взрывом пространства'},
+ pulse:{key:'F',name:'Психо-импульс',kind:'air',cd:9,range:230,desc:'волна отбрасывает и оглушает врага'},
+ well:{key:'C',name:'Гравитационный колодец',kind:'air',cd:20,desc:'зона притягивает врага и наносит урон'},
+ nova:{key:'F',name:'Огненная нова',kind:'air',cd:9,range:170,desc:'взрыв пламени вокруг тебя, поджигает врага'},
+ nova2:{key:'F',name:'Пламя предков',kind:'air',cd:9,range:200,desc:'сильная нова с долгим поджогом'},
+ chainlight:{key:'G',name:'Цепная молния',kind:'air',cd:11,range:560,desc:'молния бьёт врага и оглушает его'},
+ meteor:{key:'C',name:'Метеор',kind:'air',cd:22,range:800,desc:'взрыв с небес по позиции врага'},
+ inferno:{key:'C',name:'Инферно',kind:'air',cd:22,range:220,desc:'три огненных новы подряд'},
+ frostwave:{key:'F',name:'Ледяная волна',kind:'air',cd:10,range:260,desc:'заморозка врага на 1.4 с с уроном'},
+ glacier:{key:'C',name:'Абсолютный ноль',kind:'air',cd:22,range:320,desc:'заморозка на 3.2 с и сильный урон'},
+ shield:{key:'G',name:'Щит разума',kind:'air',cd:14,desc:'поглощает 45 урона в течение 6 с'},
+ overload:{key:'C',name:'Перегрузка',kind:'air',cd:20,range:260,desc:'мощный импульс и прилив здоровья'},
+ confuse:{key:'F',name:'Смятение',kind:'air',cd:14,range:600,desc:'враг теряет волю и получает больше урона'},
+ dominion:{key:'C',name:'Господство',kind:'air',cd:24,range:800,desc:'враг надолго оглушён и уязвим'},
+ slam:{key:'F',name:'Ударная волна',kind:'wart',cd:10,range:170,desc:'удар землёй: отброс и оглушение (нужно оружие)'},
+ quake:{key:'C',name:'Землетрясение',kind:'wart',cd:20,range:190,desc:'двойной удар по площади с оглушением (нужно оружие)'},
+ whirl:{key:'F',name:'Вихрь клинков',kind:'wart',cd:9,desc:'усиленная раскрутка с повышенным уроном (нужно оружие)'},
+ haste:{key:'G',name:'Фокус',kind:'air',cd:13,desc:'удары и перезарядка быстрее 5 секунд'},
+ crosswave:{key:'C',name:'Воздушный крест',kind:'wart',cd:16,desc:'три клинка-волны веером (нужно оружие)'},
+ knives:{key:'G',name:'Веер теней',kind:'wart',cd:9,desc:'три клинка веером (нужно оружие)'},
+ dance:{key:'C',name:'Танец теней',kind:'wart',cd:18,desc:'рывок к врагу с вихрем ударов (нужно оружие)'},
+ cyclone:{key:'C',name:'Смерч',kind:'wart',cd:20,desc:'вихрь с двойным уроном и ускорением (нужно оружие)'},
+ blitz:{key:'C',name:'Шквал',kind:'air',cd:22,desc:'ты быстрее мира на 4 секунды, рывки без задержек'},
+ flurry:{key:'C',name:'Ураган ударов',kind:'wart',cd:18,desc:'мгновенная серия выпадов (нужно оружие)'},
+ wrath:{key:'C',name:'Гнев теней',kind:'wart',cd:20,desc:'серия теневых критических ударов (нужно оружие)'},
+ bulwark:{key:'C',name:'Неприступность',kind:'air',cd:22,desc:'большой щит и прилив сил'}
+};
 const CAMP=[
  {t:'Пепел забытого мира',map:2,diff:0,ename:'Образ Наставника',bw:'spear',col:'#cfe0ff',acc:'#8fb0e0',tech:'dashStrike',rankUp:null,
   intro:[['nar','Забытый мир протосов пал в Ночь Пепла. Истощённые и сломленные, выжившие прилетели к землям людей — но люди встретили их страхом и ненавистью. Лишь один из пяти уцелевших был Мастером...'],
@@ -235,8 +333,8 @@ const CAMP=[
   outro:[['nokt','Я... помню себя... Простите... братья...'],
    ['ain','Ночь Пепла окончена. Ранг Виртуоза теперь со мной — и он будет защищать, а не истреблять.']]}
 ];
-function saveCamp(){try{localStorage.setItem('proto_camp_v1',JSON.stringify({ch:camp.ch,techs:camp.techs,rank:camp.rank}))}catch(e){}}
-function loadCamp(){try{const d=JSON.parse(localStorage.getItem('proto_camp_v1')||'{}');return{ch:Math.min(d.ch||0,CAMP.length-1),techs:d.techs||{},rank:d.rank||0}}catch(e){return{ch:0,techs:{},rank:0}}}
+function saveCamp(){try{localStorage.setItem('proto_camp_v1',JSON.stringify({ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build}))}catch(e){}}
+function loadCamp(){try{const d=JSON.parse(localStorage.getItem('proto_camp_v1')||'{}');return{ch:Math.min(d.ch||0,CAMP.length-1),techs:d.techs||{},rank:d.rank||0,build:Array.isArray(d.build)?d.build:[]}}catch(e){return{ch:0,techs:{},rank:0,build:[]}}}
 const camp=loadCamp();
 const MAPS=[
  {name:'Мост над бездной',kind:'bridge',w:2600,h:1300,sky0:'#0d1120',sky1:'#232c44',
@@ -278,7 +376,7 @@ const MAPS=[
   crushers:[[1200,470,80,22,119,3.8,.2]],saws:[[800,842,28,1600,842,6]],spikes:[[1200,879,140]],
   spawns:[[500,700],[1900,700]]}
 ];
-const cfg={pc:0,pa:7,bc:1,ba:5,pw:'katana',bw:'revolver',diff:1,map:0,pc2:2,pa2:6,pw2:'hammer',mapP:0};
+const cfg={pc:0,pa:7,bc:1,ba:5,pw:'katana',bw:'revolver',diff:1,map:0,pc2:2,pa2:6,pw2:'hammer',mapP:0,pb1:['mage','space','time','chrono'],pb2:[],pbb:null,bbb:null};
 let mode='bot';
 /* ---------- МИР ---------- */
 const engine=Engine.create();engine.gravity.y=2;
@@ -375,6 +473,7 @@ function makeFighter(o){
   cd:0,swing:0,swingDir:1,combo:0,comboT:0,stun:0,shock:0,invuln:1.2,dead:false,
   walk:0,dashT:0,dashCd:0,moveX:0,wantJump:false,wantDash:false,spawn:{x:o.x,y:o.y},flash:0,
   ammo:(WEAPONS[o.wep].mag||0),reloadT:0,burnT:0,charging:false,chargeT:0,groundB:null,spinT:0,spinCd:0,spinHit:0,landT:0,wantSpin:false,wep0:o.wep,
+  freezeT:0,trapSlow:1,critT:0,hasteT:0,hasteK:1.7,shield:0,shieldT:0,dmgAmpT:0,hist:[],histT:0,abils:[],pas:{melee:1,kb:1,spd:1,hp:0,dash:1,cdm:1},whirlK:1,
   ai:{t:0,move:0,err:0,dodgeT:0,jt:0}};
  for(let i=0;i<8;i++)f.scarf={arr:(f.scarf&&f.scarf.arr)||null};
  f.scarf={arr:[]};for(let i=0;i<8;i++)f.scarf.arr.push({x:o.x,y:o.y-30});
@@ -394,9 +493,20 @@ function spawnFighters(){
  player=makeFighter({x:sp[0][0],y:sp[0][1],color:PAL[cfg.pc],accent:PAL[cfg.pa],wep:p1w,name:p1n});
  bot=makeFighter({x:sp[1][0],y:sp[1][1],color:p2c,accent:p2a,wep:p2w,name:e2n,bot:mode!=='pvp',left:true});
  fighters=[player,bot];
- if(camp.techs.ironBody){player.maxHp=125;player.hp=125}
+ if(mode==='pvp'){applyBuild(player,cfg.pb1||[]);applyBuild(bot,cfg.pb2||[])}
+ else if(mode==='bot'){applyBuild(player,cfg.pbb===null?(camp.build||[]):(cfg.pbb||[]));applyBuild(bot,(cfg.bbb&&cfg.bbb.length)?cfg.bbb:[])}
+ else{applyBuild(player,camp.build||[]);applyBuild(bot,[])}
+ if(camp.techs.ironBody){player.maxHp=Math.max(player.maxHp,125);player.hp=player.maxHp}
 }
 function other(f){return f===player?bot:player}
+function applyBuild(f,chain){
+ f.build=(chain||[]).slice();f.pas={melee:1,kb:1,spd:1,hp:0,dash:1,cdm:1};f.abils=[];f.hist=[];f.histT=0;
+ const names=[];
+ for(const id of f.build){const nd=PTREE[id];if(!nd)continue;names.push(nd.n);
+  if(nd.pas)for(const k in nd.pas)f.pas[k]=(k==='hp')?f.pas.hp+nd.pas[k]:f.pas[k]*nd.pas[k];
+  for(const a of (nd.abils||[]))if(!f.abils.some(x=>x.id===a))f.abils.push({id:a,key:ABILS[a].key,cd:0})}
+ f.pathName=names.join(' \u2192 ');
+ if(f.pas.hp){f.maxHp+=f.pas.hp;f.hp=f.maxHp}}
 /* ---------- ЭФФЕКТЫ ---------- */
 let bullets=[],parts=[],beams=[],floats=[],hooks=[];
 let shake=0,hitstop=0,msgT=0,windV=0,gtime=0,deathFlash=0;
@@ -413,15 +523,16 @@ function segHit(x0,y0,x1,y1,bodies){
 function losClear(a,b){return !segHit(a.x,a.y,b.x,b.y,statBodies.concat(crates))}
 function muzzle(f){return{x:f.torso.position.x+Math.cos(f.aim)*26,y:f.torso.position.y-8+Math.sin(f.aim)*26}}
 function tryAttack(f){
- if(state!=='fight'||lockT>0||paused||f.dead||f.cd>0||f.stun>0||f.dashT>0||f.reloadT>0)return;
+ if(state!=='fight'||lockT>0||paused||f.dead||f.cd>0||f.stun>0||f.freezeT>0||f.dashT>0||f.reloadT>0)return;
  const w=WEAPONS[f.wep];
- if(w.type==='melee'){f.swing=.2;f.swingDir*=-1;f.cd=w.cd;sfx.melee();
+ if(w.type==='melee'){f.swing=.2;f.swingDir*=-1;f.cd=w.cd*(f.trapSlow<1?1.5:1);sfx.melee();
   if(w.lunge)Body.setVelocity(f.torso,{x:f.torso.velocity.x+Math.cos(f.aim)*w.lunge,y:f.torso.velocity.y-1});
   const e=other(f);if(!e||e.dead)return;
   const dx=e.torso.position.x-f.torso.position.x,dy=e.torso.position.y-f.torso.position.y;
   const d=Math.hypot(dx,dy);if(d>w.range+18)return;
   const a=Math.atan2(dy,dx);if(Math.abs(angDiff(a,f.aim))>w.arc/2+.4)return;
-  let dmg=w.dmg,kb=w.kb;
+  let dmg=w.dmg*(f.pas?f.pas.melee:1),kb=w.kb*(f.pas?f.pas.kb:1);
+  if(f.critT>0){dmg*=1.6;f.critT=0;floatTxt(e.torso.position.x,e.torso.position.y-64,'КРИТ!','#ffd070')}
   if(w.combo){f.comboT=.9;f.combo=(f.combo+1)%3;if(f.combo===0){dmg*=1.7;kb*=1.5;floatTxt(e.torso.position.x,e.torso.position.y-48,'КОМБО!','#ffd070');
    if(f===player&&camp.techs.burnEdge){e.burnT=Math.max(e.burnT,2.5);floatTxt(e.torso.position.x,e.torso.position.y-64,'ПЛАМЯ ПРЕДКОВ!','#ff9040')}}}
   applyHit(e,f,dmg,kb,a,w.stun||0,w.shock||0);
@@ -496,7 +607,11 @@ function fireChain(f,w){f.cd=w.cd;sfx.chain();const m=muzzle(f);
 function applyHit(e,src,dmg,kb,ang,stun,shock){
  if(!e||e.dead||e.invuln>0)return;
  sfx.hit();
- e.hp=Math.max(0,e.hp-dmg);
+ let dmg2=dmg*(e.dmgAmpT>0?1.4:1);
+ if(e.shield>0&&dmg2>0){const ab=Math.min(e.shield,dmg2);e.shield-=ab;dmg2-=ab;
+  addP(e.torso.position.x,e.torso.position.y-10,6,'#f0d78c',3,.3);
+  if(dmg2<=0){floatTxt(e.torso.position.x,e.torso.position.y-52,'ЩИТ','#f0d78c');sfx.parry();return}}
+ e.hp=Math.max(0,e.hp-dmg2);
  Body.setVelocity(e.torso,{x:e.torso.velocity.x+Math.cos(ang)*kb*18,y:e.torso.velocity.y+Math.sin(ang)*kb*18-2.2*kb});
  e.torso.angularVelocity+=rnd(-1,1)*(.1+kb*.7);
  {e.stun=Math.max(e.stun,stun||0);
@@ -536,12 +651,19 @@ function groundUnder(b){
  return q.length?q[0]:null}
 function updateFighter(f,dt){
  const b=f.torso;
- f.cd=Math.max(0,f.cd-dt);f.invuln=Math.max(0,f.invuln-dt);f.stun=Math.max(0,f.stun-dt);
+ f.cd=Math.max(0,f.cd-dt*(f.hasteT>0?(f.hasteK||1.7):1));f.invuln=Math.max(0,f.invuln-dt);f.stun=Math.max(0,f.stun-dt);
  f.shock=Math.max(0,f.shock-dt);f.swing=Math.max(0,f.swing-dt);f.comboT=Math.max(0,f.comboT-dt);
  if(f.reloadT>0){f.reloadT-=dt;if(f.reloadT<=0){f.ammo=WEAPONS[f.wep].mag;sfx.ui()}}
  if(f.charging)f.chargeT=Math.min(1.2,f.chargeT+dt);
  f.dashT=Math.max(0,f.dashT-dt);f.dashCd=Math.max(0,f.dashCd-dt);f.flash=Math.max(0,f.flash-dt);
  f.landT=Math.max(0,f.landT-dt);f.spinCd=Math.max(0,f.spinCd-dt);
+ f.freezeT=Math.max(0,f.freezeT-dt);f.critT=Math.max(0,f.critT-dt);f.hasteT=Math.max(0,f.hasteT-dt);
+ f.shieldT=Math.max(0,f.shieldT-dt);if(f.shieldT<=0)f.shield=0;f.dmgAmpT=Math.max(0,f.dmgAmpT-dt);
+ for(const a of f.abils)a.cd=Math.max(0,a.cd-dt);
+ if(f.freezeT>0){f.moveX=0;f.wantJump=false;f.wantDash=false;f.wantSpin=false}
+ f.trapSlow=1;
+ f.histT=(f.histT||0)+dt;
+ if(f.histT>=.2){f.histT=0;f.hist.push({x:b.position.x,y:b.position.y,vx:b.velocity.x,vy:b.velocity.y,hp:f.hp});if(f.hist.length>50)f.hist.shift()}
  if(f.comboT<=0)f.combo=0;
  if(f.burnT>0){f.burnT-=dt;f.hp=Math.max(0,f.hp-5*dt);
   if(Math.random()<.35)addP(b.position.x+rnd(-6,6),b.position.y-10,1,'#ff9040',2,.4,-80);
@@ -562,7 +684,7 @@ function updateFighter(f,dt){
   if(f.shock>0)mx=0;
   if(f.stun>0)mx*=.2;
   const ice=gB&&gB.friction<.3;
-  const sp=6.4*(w.mob||1)*(ice?1.28:1);
+  const sp=6.4*(w.mob||1)*(ice?1.28:1)*(f.pas?f.pas.spd:1)*(f.trapSlow||1);
   const k=ice?.055:(f.onGround?.35:.09);
   Body.setVelocity(b,{x:lerp(b.velocity.x,mx*sp,k),y:b.velocity.y});
   if(f.wantJump){f.wantJump=false;
@@ -573,7 +695,7 @@ function updateFighter(f,dt){
      if(e2&&!e2.dead){const ddx2=e2.torso.position.x-b.position.x,ddy2=e2.torso.position.y-b.position.y,dd2=Math.hypot(ddx2,ddy2);
       if(dd2<160){applyHit(e2,f,7,.7,Math.atan2(ddy2,ddx2),.15,0);floatTxt(e2.torso.position.x,e2.torso.position.y-56,'ГРОЗА ВОЗДУХА!','#a0d8ff')}}}}}
   if(f.wantDash){f.wantDash=false;
-   if(f.dashCd<=0&&f.shock<=0){f.dashCd=.9;f.dashT=.18;f.invuln=Math.max(f.invuln,.2);
+   if(f.dashCd<=0&&f.shock<=0){f.dashCd=.9*(f.pas?f.pas.dash:1);f.dashT=.18;f.invuln=Math.max(f.invuln,.2);
     Body.setVelocity(b,{x:(mx!==0?Math.sign(mx):f.face)*15,y:b.velocity.y-2});
     sfx.dash();addP(b.position.x,b.position.y,8,f.color,4,.3);
     if(f===player&&camp.techs.dashStrike){const e2=other(f);
@@ -581,14 +703,14 @@ function updateFighter(f,dt){
       if(dd2<75){applyHit(e2,f,10,.45,Math.atan2(ddy2,ddx2),.15,0);floatTxt(e2.torso.position.x,e2.torso.position.y-56,'КЛИНОК РЫВКА!','#bfe8ff')}}}}}
   if(f.wantSpin){f.wantSpin=false;
    if(f.spinCd<=0&&f.stun<=0&&!f.charging&&f.reloadT<=0){f.spinT=.5;f.spinCd=2.4;f.spinHit=0;sfx.spin();addP(b.position.x,b.position.y,10,f.accent,4,.35)}}
-  if(f.spinT>0){f.spinT=Math.max(0,f.spinT-dt);
+  if(f.spinT>0){f.spinT=Math.max(0,f.spinT-dt);if(f.spinT<=0)f.whirlK=1;
    const R=(w.type==='melee'?w.range:64)*1.12+12;
-   while(f.spinHit<2&&f.spinT<=.32-.18*f.spinHit){
+   while(f.spinHit<(f.whirlK>1.5?3:2)&&f.spinT<=.32-.14*f.spinHit){
     f.spinHit++;
     const e2=other(f);
     if(e2&&!e2.dead){const ddx=e2.torso.position.x-b.position.x,ddy=e2.torso.position.y-b.position.y,dd=Math.hypot(ddx,ddy);
      if(dd<R+16){const a2=Math.atan2(ddy,ddx);
-      applyHit(e2,f,w.type==='melee'?w.dmg*1.25:10,w.type==='melee'?w.kb*1.8+.4:.6,a2,.3,0);
+      applyHit(e2,f,w.type==='melee'?w.dmg*1.25*(f.whirlK||1):10,w.type==='melee'?w.kb*1.8+.4:.6,a2,.3,0);
       floatTxt(e2.torso.position.x,e2.torso.position.y-52,'ВРАЩЕНИЕ!','#ffe080')}}
     for(const bl2 of bullets){if(bl2.owner===f)continue;
      if(Math.hypot(bl2.x-b.position.x,bl2.y-b.position.y)<R+26){bl2.owner=f;bl2.vx=-bl2.vx*1.05;bl2.vy=-Math.abs(bl2.vy)*.4-2;addP(bl2.x,bl2.y,5,'#ffe080',4,.3)}}}}
@@ -626,6 +748,7 @@ function updateBullets(dt){
  for(const f of fighters)if(!f.dead)fB.push(f.torso,f.head);
  const all=hittables.concat(fB);
  for(let i=bullets.length-1;i>=0;i--){const bl=bullets[i];
+ if(bl.freezeT>0){bl.freezeT-=dt;if(bl.freezeT<=0)delete bl.freezeT;continue}
   bl.px=bl.x;bl.py=bl.y;
   if(bl.type==='arrow'){bl.vy+=.22;if(map.wind)bl.vx+=windV*1.2}
   else if(bl.type==='grenade'){bl.vy+=.16;bl.fuse-=dt}
@@ -674,6 +797,7 @@ function updateBullets(dt){
 }
 function updateHooks(dt){
  for(let i=hooks.length-1;i>=0;i--){const hk=hooks[i];
+ if(hk.freezeT>0){hk.freezeT-=dt;if(hk.freezeT<=0)delete hk.freezeT;continue}
   const w=WEAPONS[hk.owner.wep]||WEAPONS.chain;
   hk.x+=hk.vx;hk.y+=hk.vy;hk.life-=dt;
   const e=other(hk.owner);
@@ -702,6 +826,105 @@ function updateFx(dt){
  shake=Math.max(0,shake-dt*26);
  deathFlash=Math.max(0,deathFlash-dt*1.2);
 }
+/* ---------- СИЛА ПРОТОСОВ: СПОСОБНОСТИ ---------- */
+let traps=[],pend=[];
+function abBoom(x,y,r,dmg,owner,burn){explode(x,y,r,dmg,owner);
+ if(burn){const e=other(owner);if(e&&!e.dead&&Math.hypot(e.torso.position.x-x,e.torso.position.y-y)<r+40)e.burnT=Math.max(e.burnT,burn)}}
+function castAbility(f,slot){
+ if(state!=='fight'||lockT>0||paused||!f||f.dead||f.stun>0||f.freezeT>0)return;
+ const a=(f.abils||[]).find(x=>x.key===slot);
+ if(!a||a.cd>0)return;
+ const A=ABILS[a.id];
+ if(A.kind==='wart'&&f.wep==='fists'){floatTxt(f.torso.position.x,f.torso.position.y-56,'НУЖНО ОРУЖИЕ!','#e8b860');a.cd=1;return}
+ a.cd=A.cd*(f.pas?f.pas.cdm:1);
+ if(abilCast[a.id])abilCast[a.id](f,A);
+}
+const abilCast={
+ freeze(f,A){const e=other(f);if(e&&!e.dead){e.freezeT=A.dur;floatTxt(e.torso.position.x,e.torso.position.y-60,'ЗАМОРОЗКА ВРЕМЕНИ!','#9fd8ff')}
+  rings.push({x:f.torso.position.x,y:f.torso.position.y,r0:16,max:200,life:.5,mlife:.5,col:'#9fd8ff'});sfx.slow()},
+ frostwave(f,A){const e=other(f);rings.push({x:f.torso.position.x,y:f.torso.position.y,r0:14,max:170,life:.4,mlife:.4,col:'#bfe8ff'});
+  if(e&&!e.dead){const dx=e.torso.position.x-f.torso.position.x,dy=e.torso.position.y-f.torso.position.y;
+   if(Math.hypot(dx,dy)<260){e.freezeT=A.dur;applyHit(e,f,12,.4,Math.atan2(dy,dx),0,0);floatTxt(e.torso.position.x,e.torso.position.y-60,'ЛЁД!','#bfe8ff')}}sfx.slow()},
+ glacier(f,A){const e=other(f);rings.push({x:f.torso.position.x,y:f.torso.position.y,r0:14,max:220,life:.5,mlife:.5,col:'#bfe8ff'});
+  if(e&&!e.dead){const dx=e.torso.position.x-f.torso.position.x,dy=e.torso.position.y-f.torso.position.y;
+   if(Math.hypot(dx,dy)<320){e.freezeT=A.dur;applyHit(e,f,26,.8,Math.atan2(dy,dx),.3,0);floatTxt(e.torso.position.x,e.torso.position.y-60,'АБСОЛЮТНЫЙ НОЛЬ!','#bfe8ff')}}sfx.slow()},
+ trap(f){traps.push({x:f.torso.position.x,y:f.torso.position.y,r:105,life:9,owner:f,kind:'time'});floatTxt(f.torso.position.x,f.torso.position.y-56,'ЛОВУШКА ВРЕМЕНИ','#9fb8ff');sfx.slow()},
+ well(f){const e=other(f);traps.push({x:e?e.torso.position.x:f.torso.position.x,y:e?e.torso.position.y:f.torso.position.y,r:120,life:7,owner:f,kind:'well'});showMsg('ГРАВИТАЦИОННЫЙ КОЛОДЕЦ');sfx.slow()},
+ rewind(f){const h=(f.hist&&f.hist.length)?f.hist[0]:null;
+  if(!h){floatTxt(f.torso.position.x,f.torso.position.y-56,'НЕТ ПАМЯТИ ВРЕМЕНИ','#c8d0e0');const a2=f.abils.find(x=>x.id==='rewind');if(a2)a2.cd=2;return}
+  const b=f.torso;Body.setPosition(b,{x:h.x,y:h.y});Body.setPosition(f.head,{x:h.x,y:h.y-30});Body.setVelocity(b,{x:h.vx,y:h.vy});
+  f.hp=Math.max(f.hp,h.hp);f.invuln=Math.max(f.invuln,1);f.hist=[];f.freezeT=0;
+  rings.push({x:h.x,y:h.y,r0:10,max:150,life:.6,mlife:.6,col:'#f0d78c'});showMsg('ОТКАТ ВРЕМЕНИ');sfx.slow()},
+ blink(f){const e=other(f);if(!e||e.dead)return;const ex=e.torso.position.x,bx=ex+(ex>=f.torso.position.x?70:-70);
+  addP(f.torso.position.x,f.torso.position.y-10,10,'#9a6ae0',4,.4,0);
+  Body.setPosition(f.torso,{x:bx,y:e.torso.position.y});Body.setPosition(f.head,{x:bx,y:e.torso.position.y-30});Body.setVelocity(f.torso,{x:0,y:0});
+  f.aim=Math.atan2(e.torso.position.y-8-(f.torso.position.y-8),e.torso.position.x-bx);f.critT=2.5;
+  addP(bx,f.torso.position.y-10,10,'#c0a0ff',4,.4,0);sfx.dash()},
+ riftburst(f){abilCast.blink(f);abBoom(f.torso.position.x,f.torso.position.y-8,120,26,f)},
+ pulse(f){const e=other(f);rings.push({x:f.torso.position.x,y:f.torso.position.y,r0:20,max:200,life:.4,mlife:.4,col:'#c0a0ff'});noiseS(.3,.3,700);
+  if(e&&!e.dead){const dx=e.torso.position.x-f.torso.position.x,dy=e.torso.position.y-f.torso.position.y;
+   if(Math.hypot(dx,dy)<220){applyHit(e,f,10,1.4,Math.atan2(dy,dx),.45,.5);floatTxt(e.torso.position.x,e.torso.position.y-56,'ПСИХО-ИМПУЛЬС!','#c0a0ff')}}},
+ shield(f){f.shield=45;f.shieldT=6;rings.push({x:f.torso.position.x,y:f.torso.position.y,r0:12,max:70,life:.5,mlife:.5,col:'#f0d78c'});sfx.parry()},
+ bulwark(f){f.shield=80;f.shieldT=8;f.hp=Math.min(f.maxHp,f.hp+15);rings.push({x:f.torso.position.x,y:f.torso.position.y,r0:12,max:90,life:.6,mlife:.6,col:'#f0d78c'});showMsg('НЕПРИСТУПНОСТЬ');sfx.parry()},
+ nova(f){abBoom(f.torso.position.x,f.torso.position.y-6,120,22,f,2);noiseS(.4,.4,600)},
+ nova2(f){abBoom(f.torso.position.x,f.torso.position.y-6,150,26,f,3.2);noiseS(.5,.45,600)},
+ inferno(f){for(const tt of[0,.28,.56])pend.push({t:tt,type:'boom',x:f.torso.position.x,y:f.torso.position.y-6,r:110,dmg:15,owner:f,burn:2.5});showMsg('ИНФЕРНО!');noiseS(.6,.4,500)},
+ chainlight(f){const e=other(f);if(!e||e.dead)return;const dx=e.torso.position.x-f.torso.position.x,dy=e.torso.position.y-f.torso.position.y;
+  if(Math.hypot(dx,dy)>560)return;const a=Math.atan2(dy,dx);
+  beams.push({x1:f.torso.position.x,y1:f.torso.position.y-10,x2:e.torso.position.x,y2:e.torso.position.y-8,life:.22,col:'#8fe0ff'});
+  applyHit(e,f,16,.3,a,.25,.9);tone(1200,.2,'sawtooth',.2,-600);floatTxt(e.torso.position.x,e.torso.position.y-56,'ЦЕПНАЯ МОЛНИЯ!','#8fe0ff')},
+ meteor(f){const e=other(f);if(!e||e.dead)return;
+  pend.push({t:.9,type:'boom',x:e.torso.position.x,y:e.torso.position.y,r:150,dmg:40,owner:f,burn:2,meteor:true});showMsg('МЕТЕОР!');sfx.heavy()},
+ slam(f){abBoom(f.torso.position.x,f.torso.position.y+16,140,24,f);const e=other(f);
+  if(e&&!e.dead&&Math.hypot(e.torso.position.x-f.torso.position.x,e.torso.position.y-f.torso.position.y)<160)e.stun=Math.max(e.stun,.5);
+  rings.push({x:f.torso.position.x,y:f.torso.position.y+16,r0:16,max:150,life:.4,mlife:.4,col:'#d8b070'});sfx.heavy()},
+ quake(f){abBoom(f.torso.position.x,f.torso.position.y+16,160,22,f);pend.push({t:.32,type:'boom',x:f.torso.position.x,y:f.torso.position.y+16,r:160,dmg:18,owner:f});
+  const e=other(f);if(e&&!e.dead&&Math.hypot(e.torso.position.x-f.torso.position.x,e.torso.position.y-f.torso.position.y)<180)e.stun=Math.max(e.stun,.7);
+  showMsg('ЗЕМЛЕТРЯСЕНИЕ');sfx.heavy()},
+ whirl(f){f.spinT=.7;f.spinCd=0;f.spinHit=0;f.whirlK=1.6;noiseS(.3,.3,1400)},
+ cyclone(f){f.spinT=.9;f.spinCd=0;f.spinHit=0;f.whirlK=2.4;f.hasteT=Math.max(f.hasteT,2);showMsg('СМЕРЧ');noiseS(.4,.35,1400)},
+ haste(f){f.hasteT=5;f.hasteK=1.7;rings.push({x:f.torso.position.x,y:f.torso.position.y,r0:10,max:60,life:.4,mlife:.4,col:'#ffe080'});sfx.ui()},
+ blitz(f){f.hasteT=4;f.hasteK=2.2;f.dashCd=0;f.spinCd=0;showMsg('ШКВАЛ!');sfx.slow()},
+ crosswave(f){for(const da of[-.35,0,.35])bullets.push({x:f.torso.position.x+Math.cos(f.aim+da)*20,y:f.torso.position.y-8+Math.sin(f.aim+da)*20,vx:Math.cos(f.aim+da)*15,vy:Math.sin(f.aim+da)*15,dmg:14,owner:f,life:34,type:'wave',kb:1.1});sfx.spin()},
+ knives(f){for(const da of[-.22,0,.22])bullets.push({x:f.torso.position.x+Math.cos(f.aim+da)*20,y:f.torso.position.y-8+Math.sin(f.aim+da)*20,vx:Math.cos(f.aim+da)*24,vy:Math.sin(f.aim+da)*24,dmg:9,owner:f,life:40,type:'bullet',col:'#c0a0ff'});sfx.shot()},
+ dance(f){abilCast.blink(f);f.spinT=.6;f.spinHit=0;f.whirlK=1.8;f.critT=3;showMsg('ТАНЕЦ ТЕНЕЙ')},
+ flurry(f){for(const tt of[0,.12,.24,.36])pend.push({t:tt,type:'slash',owner:f,dmg:8,kb:.2,stun:.1});sfx.melee()},
+ wrath(f){for(const tt of[0,.15,.3])pend.push({t:tt,type:'slash',owner:f,dmg:13,kb:.35,stun:.15,crit:true});showMsg('ГНЕВ ТЕНЕЙ');sfx.spin()},
+ dominion(f){const e=other(f);if(!e||e.dead)return;e.stun=Math.max(e.stun,3);e.dmgAmpT=5;
+  rings.push({x:e.torso.position.x,y:e.torso.position.y,r0:10,max:120,life:.5,mlife:.5,col:'#c060e0'});floatTxt(e.torso.position.x,e.torso.position.y-60,'ГОСПОДСТВО!','#c060e0');sfx.slow()},
+ confuse(f){const e=other(f);if(!e||e.dead)return;e.stun=Math.max(e.stun,1.6);e.dmgAmpT=4;
+  floatTxt(e.torso.position.x,e.torso.position.y-60,'СМЯТЕНИЕ!','#c060e0');sfx.slow()},
+ overload(f){abilCast.pulse(f);f.hp=Math.min(f.maxHp,f.hp+12);floatTxt(f.torso.position.x,f.torso.position.y-48,'+12','#8fe0a0')}
+};
+function updateTraps(dt){
+ for(let i=traps.length-1;i>=0;i--){const t=traps[i];t.life-=dt;
+  if(t.life<=0){traps.splice(i,1);continue}
+  const e=other(t.owner);if(!e||e.dead)continue;const p=e.torso.position;
+  if(Math.hypot(p.x-t.x,p.y-(t.y-6))<t.r){e.trapSlow=.35;
+   if(t.kind==='well'){const a=Math.atan2(t.y-6-p.y,t.x-p.x);Body.setVelocity(e.torso,{x:e.torso.velocity.x+Math.cos(a)*.55,y:e.torso.velocity.y+Math.sin(a)*.55})}
+   e.hp=Math.max(0,e.hp-(t.kind==='well'?9:5)*dt);
+   if(Math.random()<.3)addP(p.x+rnd(-10,10),p.y+rnd(-10,10),1,t.kind==='well'?'#c0a0ff':'#9fb8ff',2,.3,-60);
+   if(e.hp<=0)killFighter(e)}}}
+function updatePend(dt){
+ for(let i=pend.length-1;i>=0;i--){const p=pend[i];p.t-=dt;
+  if(p.t>0){if(p.meteor&&p.t>.4&&Math.random()<.5)addP(p.x+rnd(-30,30),p.y-rnd(80,240),1,'#ffb050',2,.3,200);continue}
+  pend.splice(i,1);
+  if(p.type==='boom')abBoom(p.x,p.y,p.r,p.dmg,p.owner,p.burn);
+  else if(p.type==='slash'){const f=p.owner,e=other(f);
+   if(e&&!e.dead){const dx=e.torso.position.x-f.torso.position.x,dy=e.torso.position.y-f.torso.position.y;
+    if(Math.hypot(dx,dy)<95){let dm=p.dmg;if(p.crit)dm*=1.5;applyHit(e,f,dm,p.kb,Math.atan2(dy,dx),p.stun,0);
+     f.swing=.2;f.swingDir*=-1;if(p.crit)floatTxt(e.torso.position.x,e.torso.position.y-56,'КРИТ!','#ff9070')}}}}}
+function drawTraps(){for(const t of traps){const a=clamp(t.life/2,0,1);
+ ctx.strokeStyle='rgba(150,190,255,'+(.45*a+.2).toFixed(2)+')';ctx.lineWidth=2;
+ ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(t.x,t.y-6,t.r,0,6.283);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='rgba(90,130,220,'+(.10*a).toFixed(3)+')';ctx.beginPath();ctx.arc(t.x,t.y-6,t.r,0,6.283);ctx.fill();
+ for(let i=0;i<3;i++){ctx.strokeStyle='rgba(170,210,255,'+(.5*a).toFixed(2)+')';
+  ctx.beginPath();ctx.arc(t.x,t.y-6,t.r*((gtime*.7+i*.33)%1),0,6.283);ctx.stroke()}}}
+function updAbilHud(){const el=$('abil');if(!player||state==='menu'){el.innerHTML='';return}
+ const mk=f=>{if(!f||!f.abils||!f.abils.length)return'';
+  return f.abils.map(a=>{const A=ABILS[a.id];
+   return '<div class="achip '+(A.kind==='wart'?'wart':'air')+(a.cd>0?' cool':'')+'"><b>['+A.key+'] '+A.name+'</b><span class="cdl">'+(a.cd>0?a.cd.toFixed(1)+' с':'готово')+'</span></div>'}).join('')};
+ el.innerHTML=mode==='pvp'?mk(player)+mk(bot):mk(player)}
 /* ---------- ИИ БОТА ---------- */
 function movBodies(){const a=[];for(const m of moversArr)a.push(m.b);return a}
 function groundAt2(x,y){return Query.ray(statBodies.concat(crates,movBodies()),{x:x-4,y:y+20},{x:x+4,y:y+52},6).length>0}
@@ -787,6 +1010,21 @@ function updateBot(dt){
     if(sd)break}
    if(sd&&Math.abs(f.torso.velocity.x)<7)Body.setVelocity(f.torso,{x:sd*6,y:f.torso.velocity.y});
    if(f.jumps<2&&(sd||f.torso.velocity.y>11)&&!ceilAt2(f.torso.position.x,f.torso.position.y,60))f.wantJump=true}}
+ for(const a of f.abils){if(a.cd>0)continue;
+  if(d>320)continue;
+  const A=ABILS[a.id];a.cd=A.cd;
+  if(a.id==='temporalRift'&&d<160){castAbility(f,a.key);continue}
+  if(a.id==='blink'&&f.hp<e.hp&&Math.random()<.5){castAbility(f,a.key);continue}
+  if(a.id==='knuckle'&&d<110){castAbility(f,a.key);continue}
+  if(a.id==='echo'&&(e.freezeT>0||e.stun>0)){castAbility(f,a.key);continue}
+  if(a.id==='storm'&&(d>200||e.torso.position.y<f.torso.position.y-40)){castAbility(f,a.key);continue}
+  if(a.id==='phase'&&f.hp<f.maxHp*.45){castAbility(f,a.key);continue}
+  if(a.id==='pulse'&&d<170){castAbility(f,a.key);continue}
+  if(a.id==='quake'&&d<130){castAbility(f,a.key);continue}
+  if(a.id==='dance'&&d<90){castAbility(f,a.key);continue}
+  if(a.id==='gravi'&&(d>220&&d<430)&&Math.abs(dy)<200){castAbility(f,a.key);continue}
+  if(a.id==='overload'&&f.hp<f.maxHp*.6){castAbility(f,a.key);continue}
+  a.cd=Math.min(a.cd,.5)}
  if(f.ai.dodgeT<=0){
   for(const bl of bullets){if(bl.owner===f)continue;
    const bdx=f.torso.position.x-bl.x,bdy=f.torso.position.y-bl.y;
@@ -811,7 +1049,8 @@ function startBattle(){
  buildMap();spawnFighters();
  bullets=[];parts=[];beams=[];floats=[];hooks=[];rings=[];shake=0;hitstop=0;gtime=0;deathFlash=0;
  cam.x=(map.spawns[0][0]+map.spawns[1][0])/2;cam.y=(map.spawns[0][1]+map.spawns[1][1])/2-60;cam.z=.8;
- lockT=3;state='fight';paused=false;pauseMode=false;overlayShown=false;slowT=0;slowCd=0;
+ lockT=3;state='fight';paused=false;pauseMode=false;overlayShown=false;slowT=0;slowCd=0;traps=[];
+ for(const f of fighters){f.abils=[];f.hist=[];f.histT=0;f.freezeT=0;f.shield=0;f.shieldT=0;f.dmgAmpT=0;f.critT=0;f.hasteT=0}applyBuild(player,player.build||[]);applyBuild(bot,bot.build||[]);
  $('menu').classList.add('hidden');$('over').classList.add('hidden');$('dlg').classList.add('hidden');
  $('nP').textContent=player.name;$('nB').textContent=bot.name;
  $('nP').style.color=player.color;$('nB').style.color=bot.color;
@@ -865,6 +1104,12 @@ window.addEventListener('keydown',e=>{
  else if(e.code==='KeyS'){if(!e.repeat)dashQ=true}
  else if(e.code==='KeyE'){if(!e.repeat)spinQ=true}
  else if(e.code==='KeyQ'){if(!e.repeat)slowQ=true}
+ else if(e.code==='KeyF'){if(!e.repeat)castAbility(player,'F')}
+ else if(e.code==='KeyG'){if(!e.repeat)castAbility(player,'G')}
+ else if(e.code==='KeyC'){if(!e.repeat)castAbility(player,'C')}
+ else if(e.code==='KeyI'){if(mode==='pvp'&&!e.repeat)castAbility(bot,'I')}
+ else if(e.code==='KeyO'){if(mode==='pvp'&&!e.repeat)castAbility(bot,'O')}
+ else if(e.code==='KeyP'){if(mode==='pvp'&&!e.repeat)castAbility(bot,'P')}
  else if(e.code==='KeyK'){if(mode==='pvp'){firing2=true;tryAttack(bot)}}
  else if(e.code==='KeyL'){if(mode==='pvp'&&!e.repeat)spin2Q=true}
  else if(e.code==='Escape')togglePause()});
@@ -891,6 +1136,8 @@ bindMob('mJ',()=>jumpQ=true);
 bindMob('mK',()=>{firing=true;tryAttack(player)},()=>{firing=false;releaseAttack(player)});
 bindMob('mS',()=>dashQ=true);
 bindMob('mE',()=>spinQ=true);
+bindMob('mF',()=>{if(!player||!player.abils||!player.abils.length)return;
+ const a=player.abils.find(x=>x.cd<=0);if(a)castAbility(player,a.key)});
 /* ---------- ГЛАВНЫЙ ЦИКЛ ---------- */
 let last=performance.now(),acc=0,hudT=0;
 function tick(dt){
@@ -942,7 +1189,7 @@ function tick(dt){
    Body.setVelocity(f.torso,{x:f.torso.velocity.x,y:-21});f.jumps=0;sfx.jump();
    addP(p.x,p.y+22,8,'#60e0ff',4,.4)}}}
  const sdt=slowT>0?.4:1;
- updateBullets(dt*sdt);updateHooks(dt*sdt);updateLooseWeps(dt*sdt);updateHazards(dt);updateFx(dt);
+ updateBullets(dt*sdt);updateHooks(dt*sdt);updateLooseWeps(dt*sdt);updateHazards(dt);updateTraps(dt);updatePend(dt);updateFx(dt);
  if(state==='fight')for(const f of fighters)checkFall(f);
  if(state==='over'&&overT>0){overT-=dt;if(overT<=0&&!overlayShown){overlayShown=true;if(mode==='camp'&&pendingWinner===player)campWin();else showOver()}}
  hudT-=dt;if(hudT<=0){hudT=.1;
@@ -950,7 +1197,8 @@ function tick(dt){
   if(bot&&!bot.dead)$('hpB').style.width=Math.max(0,bot.hp/bot.maxHp*100)+'%';
   $('score').textContent=score[0]+' : '+score[1];
   $('wP').textContent=WEAPONS[player.wep].name+ammoStr(player);
-  $('wB').textContent=ammoStr(bot)+WEAPONS[bot.wep].name}
+  $('wB').textContent=ammoStr(bot)+WEAPONS[bot.wep].name;
+  updAbilHud()}
 }
 function frame(now){
  requestAnimationFrame(frame);
@@ -973,6 +1221,9 @@ function drawStick(f){
  const b=f.torso,h=f.head,ang=b.angle;
  const px=b.position.x,py=b.position.y;
  ctx.save();
+ if(f.freezeT>0){ctx.fillStyle='rgba(160,220,255,.35)';ctx.beginPath();ctx.arc(px,py-2,26,0,6.283);ctx.fill()}
+ if(f.shield>0){ctx.strokeStyle='rgba(240,215,140,'+(.4+.3*Math.sin(gtime*6))+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-4,30,0,6.283);ctx.stroke()}
+ if(f.hasteT>0){ctx.strokeStyle='rgba(255,224,128,.4)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px,py-4,22+Math.sin(gtime*10)*3,0,6.283);ctx.stroke()}
  if(f.invuln>0&&Math.floor(f.invuln*12)%2===0)ctx.globalAlpha=.45;
  const c1=f.color,c2=f.accent;
  const va=Math.abs(b.velocity.x);
@@ -1239,6 +1490,7 @@ function render(){
  drawMapBg(vx0,vy0,vw2,vh2);
  drawMapPlats();
  drawHazards();
+ drawTraps();
  drawVoid(vx0,vw2);
  drawLooseWeps();
  for(const hk of hooks){
@@ -1363,6 +1615,61 @@ function campWin(){
  if(ch.rankUp!=null&&ch.rankUp>camp.rank){camp.rank=ch.rankUp;lines.push(['nar','✦ Ранг повышен: '+RANKS[camp.rank]])}
  saveCamp();
  showDlg(lines,()=>{if(camp.ch<CAMP.length-1)camp.ch++;saveCamp();toMenu();showMsg('ГЛАВА ПРОЙДЕНА!')})}
+function pathDepth(id){let n=0;while(id){const nd=PTREE[id];if(!nd)break;n++;id=nd.parent||''}return n}
+function chainNext(chain){
+ if(!chain.length)return PROOTS.slice();
+ const last=chain[chain.length-1];const nd=PTREE[last];
+ return (nd&&nd.kids&&nd.kids.length)?nd.kids.slice():null}
+function renderBrow(elId,key){
+ const el=$(elId);if(!el)return;el.innerHTML='';
+ const chain=cfg[key]||[];
+ const info=document.createElement('div');info.className='tchip';
+ info.innerHTML=chain.length?'<b>Путь:</b> '+chain.map(id=>PTREE[id]?PTREE[id].n:'?').join(' → '):'<b>Путь не выбран</b> — используются базовые искусства';
+ el.appendChild(info);
+ const next=chainNext(chain);
+ if(next){const row=document.createElement('div');row.className='brow';
+  for(const id of next){const nd=PTREE[id];
+   const b=document.createElement('button');b.className='btn';
+   b.textContent=nd.n;b.title=nd.d;
+   b.onclick=()=>{sfx.ui();const c=(cfg[key]||[]).slice();
+    if(chainNext(c)&&chainNext(c).includes(id)){c.push(id);cfg[key]=c}
+    renderBrow(elId,key)};row.appendChild(b)}
+  el.appendChild(row)}
+ if(chain.length){const clr=document.createElement('button');clr.className='btn';clr.textContent='Сброс';
+  clr.onclick=()=>{sfx.ui();cfg[key]=[];renderBrow(elId,key)};el.appendChild(clr)}
+ const ab=document.createElement('div');ab.className='tchip';
+ const fake={build:chain,abils:[],pas:{melee:1,kb:1,spd:1,hp:0,dash:1,cdm:1}};
+ for(const id of chain){const nd=PTREE[id];if(!nd)continue;
+  for(const k in (nd.pas||{}))fake.pas[k]=(k==='hp')?fake.pas.hp+nd.pas[k]:fake.pas[k]*nd.pas[k];
+  for(const a of (nd.abils||[]))if(!fake.abils.some(x=>x.id===a))fake.abils.push({id:a,key:ABILS[a].key,cd:0})}
+ ab.innerHTML=fake.abils.length?'<b>Способности:</b> '+fake.abils.map(a=>'['+a.key+'] '+ABILS[a.id].name).join(' · '):'<b>Способности:</b> нет';
+ el.appendChild(ab)}
+function renderPathSel(){
+ const el=$('pathSel');if(!el)return;el.innerHTML='';
+ const info=document.createElement('div');info.className='tchip';
+ info.innerHTML='<b>Путь Айн:</b> '+(camp.build.length?camp.build.map(id=>PTREE[id]?PTREE[id].n:'?').join(' → '):'ещё не выбран — выберите ниже');
+ el.appendChild(info);
+ const next=chainNext(camp.build);
+ const need=camp.build.length;
+ if(need>=4){const done=document.createElement('div');done.className='tchip';
+  done.innerHTML='<b>Путь завершён — Виртуоз.</b> Можно сбросить и выбрать другой.';el.appendChild(done)}
+ else if(next){const lbl=document.createElement('div');lbl.className='lbl';
+  lbl.textContent='Ранг '+(need+1)+' из 4 — выберите направление:';el.appendChild(lbl);
+  const row=document.createElement('div');row.className='brow';
+  for(const id of next){const nd=PTREE[id];
+   const b=document.createElement('button');b.className='btn';
+   b.innerHTML='<b>'+nd.n+'</b><br><span style="font-size:11px;opacity:.75">'+nd.d+'</span>';
+   b.onclick=()=>{sfx.ui();camp.build.push(id);saveCamp();renderPathSel()};row.appendChild(b)}
+  el.appendChild(row)}
+ if(camp.build.length){const clr=document.createElement('button');clr.className='btn';clr.textContent='Сбросить путь';
+  clr.onclick=()=>{sfx.ui();camp.build=[];saveCamp();renderPathSel()};el.appendChild(clr)}
+ const ab=document.createElement('div');ab.className='tchip';
+ const fake={build:camp.build,abils:[],pas:{melee:1,kb:1,spd:1,hp:0,dash:1,cdm:1}};
+ for(const id of camp.build){const nd=PTREE[id];if(!nd)continue;
+  for(const k in (nd.pas||{}))fake.pas[k]=(k==='hp')?fake.pas.hp+nd.pas[k]:fake.pas[k]*nd.pas[k];
+  for(const a of (nd.abils||[]))if(!fake.abils.some(x=>x.id===a))fake.abils.push({id:a,key:ABILS[a].key,cd:0})}
+ ab.innerHTML=fake.abils.length?'<b>Способности в бою:</b> '+fake.abils.map(a=>'['+a.key+'] '+ABILS[a.id].name).join(' · '):'<b>Способности в бою:</b> нет';
+ el.appendChild(ab)}
 function renderCampSel(){
  $('rankLbl').textContent=RANKS[camp.rank]+' · Глава '+(camp.ch+1)+' из '+CAMP.length;
  const el=$('chaps');el.innerHTML='';
@@ -1380,7 +1687,8 @@ function renderCampSel(){
  for(const id in TECHS){const t=TECHS[id],has=!!camp.techs[id];
   const d=document.createElement('div');d.className='tchip'+(has?'':' off');
   d.innerHTML='<b>'+t.name+'</b>'+(has?' ✓':' (глава '+t.ch+')')+' — '+t.desc;
-  tl.appendChild(d)}}
+  tl.appendChild(d)}
+ renderPathSel()}
 function showSec(){
  $('secCamp').classList.toggle('hidden',menuMode!=='camp');
  $('secBot').classList.toggle('hidden',menuMode!=='bot');
@@ -1389,7 +1697,9 @@ function showSec(){
  $('mBot').classList.toggle('on',menuMode==='bot');
  $('mPvp').classList.toggle('on',menuMode==='pvp');
  $('go').textContent=menuMode==='camp'?'ИГРАТЬ ГЛАВУ '+(camp.ch+1):(menuMode==='pvp'?'НАЧАТЬ ДУЭЛЬ':'В БОЙ!');
- if(menuMode==='pvp'){buildSw('p1C','pc');buildSw('p1A','pa');buildSw('p2C','pc2');buildSw('p2A','pa2');fillWep('p1W','pw');fillWep('p2W','pw2');buildBtns('mapsP',MAPS.map(m=>m.name),'mapP')}}
+ if(menuMode==='pvp'){buildSw('p1C','pc');buildSw('p1A','pa');buildSw('p2C','pc2');buildSw('p2A','pa2');fillWep('p1W','pw');fillWep('p2W','pw2');buildBtns('mapsP',MAPS.map(m=>m.name),'mapP');
+  renderBrow('p1Bld','pb1');renderBrow('p2Bld','pb2')}
+ else if(menuMode==='bot'){renderBrow('pBld','pbb');renderBrow('bBld','bbb')}}
 $('mCamp').onclick=()=>{menuMode='camp';showSec();sfx.ui()};
 $('mBot').onclick=()=>{menuMode='bot';showSec();sfx.ui()};
 $('mPvp').onclick=()=>{menuMode='pvp';showSec();sfx.ui()};
@@ -1408,7 +1718,7 @@ $('oWep').onclick=()=>{sfx.ui();
  startBattle()};
 $('oDiff').onclick=()=>{sfx.ui();cfg.diff=(cfg.diff+1)%DIFFS.length;buildBtns('diffs',DIFFS.map(d=>d.name),'diff');startBattle()};
 $('oMenu').onclick=()=>{sfx.ui();toMenu()};
-$('hint').textContent=IS_TOUCH?'Кнопки на экране: движение, прыжок, удар, рывок, вращение. Прицел автоматический.':'A/D — движение · W/Пробел — прыжок ×2 · ЛКМ — атака · Shift/ПКМ/S — рывок · E — вращение · Q — Взгляд Виртуоза';
+$('hint').textContent=IS_TOUCH?'Кнопки на экране: движение, прыжок, удар, рывок, вращение. Прицел автоматический.':'A/D — движение · W/Пробел — прыжок ×2 · ЛКМ — атака · Shift/ПКМ/S — рывок · E — вращение · Q — Взгляд Виртуоза · F/G/C — способности Пути';
 renderCampSel();showSec();
 </script>
 </body>
