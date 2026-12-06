@@ -103,14 +103,14 @@ body.touch #mob{display:block}
   <div id="aMsg" class="lbl" style="color:#ff9080;min-height:18px"></div>
   <button class="btn go" id="aGo">ВОЙТИ</button>
   <div class="lbl" style="font-size:11px;opacity:.7">«Гость» — быстрый вход без пароля: прогресс такого аккаунта привязан к нику и этому браузеру.</div>
-  <div class="verLbl">Сборка v34 · 05.12</div>
+  <div class="verLbl">Сборка v35 · 05.12</div>
  </div>
 </div>
 <div class="panel hidden" id="menu">
  <div id="menuBox">
   <h1>⚔ СТИКМЕНЫ: НАСЛЕДИЕ ПРОТОСОВ ⚔</h1>
   <div class="sub">Сюжетная кампания о забытой расе протосов и людях · физические дуэли в духе Supreme Duelist: 7 огромных арен над смертельной бездной, 16 видов оружия, выбивание оружия из рук, вращение (E), высокие прыжки и мощные отбросы. Блоков нет — спасают движение, прыжки, рывки и контрудары!</div>
-  <div class="verLbl">Сборка v34 · 05.12 — если разделы не отвечают, нажмите Ctrl+F5</div>
+  <div class="verLbl">Сборка v35 · 05.12 — если разделы не отвечают, нажмите Ctrl+F5</div>
   <div id="selfTest" class="verLbl" style="color:#9fd98f;font-weight:normal"></div>
   <div class="row" id="profRow" style="justify-content:space-between;align-items:center">
    <div class="lbl" id="profLbl" style="text-transform:none;letter-spacing:0"></div>
@@ -124,6 +124,7 @@ body.touch #mob{display:block}
     <div id="pathSel"></div>
    <div class="col"><div class="lbl">Техники протосов — открываются в кампании, действуют у Игрока 1 во всех режимах (базовое вращение E доступно всем)</div>
     <div id="techs"></div></div>
+  </div>
   </div>
   <div id="secBot" class="hidden">
   <div class="row">
@@ -196,10 +197,11 @@ body.touch #mob{display:block}
 </script>
 <script>
 'use strict';
+function effHidden(el){for(let n=el;n&&n.nodeType===1;n=n.parentElement){if(n.classList.contains('hidden'))return true}return false}
 function runSelfTest(){const st=document.getElementById('selfTest');if(!st)return;
  if($('menu').classList.contains('hidden')){st.textContent='\u0421\u0430\u043c\u043e\u0442\u0435\u0441\u0442 \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u0432\u0445\u043e\u0434\u0430';return}
  try{const modes=[['mCamp','secCamp'],['mBot','secBot'],['mPvp','secPvp'],['mNet','secNet'],['mShop','secShop']];const bad=[];
- for(const m of modes){$(m[0]).click();if($(m[1]).classList.contains('hidden'))bad.push(m[0])}
+ for(const m of modes){$(m[0]).click();if(effHidden($(m[1])))bad.push(m[0])}
  $('mCamp').click();
  if(bad.length){st.textContent='\u26a0 \u0421\u0430\u043c\u043e\u0442\u0435\u0441\u0442: \u043d\u0435 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u0440\u0430\u0437\u0434\u0435\u043b\u044b: '+bad.join(', ');st.style.color='#ff9080';errBar('\u0421\u0430\u043c\u043e\u0442\u0435\u0441\u0442: \u043d\u0435 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u0440\u0430\u0437\u0434\u0435\u043b\u044b: '+bad.join(', '))}
  else{st.textContent='\u2713 \u0421\u0430\u043c\u043e\u0442\u0435\u0441\u0442 \u043f\u0440\u043e\u0439\u0434\u0435\u043d: \u0432\u0441\u0435 5 \u0432\u043a\u043b\u0430\u0434\u043e\u043a \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u044e\u0442\u0441\u044f'}}catch(e){st.textContent='\u26a0 \u0421\u0430\u043c\u043e\u0442\u0435\u0441\u0442: '+((e&&e.message)||e);st.style.color='#ff9080';errBar('\u0421\u0430\u043c\u043e\u0442\u0435\u0441\u0442: '+((e&&e.message)||e))}}
@@ -210,7 +212,7 @@ try{localStorage.setItem('__probe__','1');localStorage.removeItem('__probe__')}c
  const m={};const shim={getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}};
  try{Object.defineProperty(window,'localStorage',{value:shim,configurable:true})}catch(e2){try{window.localStorage=shim}catch(e3){}}}
 (function(){let ok=true;try{localStorage.setItem('__p','1');localStorage.removeItem('__p')}catch(e){ok=false}
- const t='\u0421\u0431\u043e\u0440\u043a\u0430 v34 \u00b7 05.12'+(ok?'':' \u00b7 \u26a0 \u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e \u2014 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0438\u0433\u0440\u0443 \u043f\u043e \u043f\u0440\u044f\u043c\u043e\u0439 \u0441\u0441\u044b\u043b\u043a\u0435 \u0432 \u043e\u0431\u044b\u0447\u043d\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435');try{document.title='\u2694 \u0421\u0442\u0438\u043a\u043c\u0435\u043d\u044b \u00b7 v34'}catch(e){}
+ const t='\u0421\u0431\u043e\u0440\u043a\u0430 v35 \u00b7 05.12'+(ok?'':' \u00b7 \u26a0 \u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e \u2014 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0438\u0433\u0440\u0443 \u043f\u043e \u043f\u0440\u044f\u043c\u043e\u0439 \u0441\u0441\u044b\u043b\u043a\u0435 \u0432 \u043e\u0431\u044b\u0447\u043d\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435');try{document.title='\u2694 \u0421\u0442\u0438\u043a\u043c\u0435\u043d\u044b \u00b7 v35'}catch(e){}
  try{document.querySelectorAll('.verLbl').forEach(el=>el.textContent=t)}catch(e){}})();
 if(typeof Matter==='undefined'){document.getElementById('err').style.display='flex';throw new Error('Matter.js not loaded');}
 const {Engine,Bodies,Body,Composite,Constraint,Query}=Matter;
