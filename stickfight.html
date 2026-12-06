@@ -103,14 +103,14 @@ body.touch #mob{display:block}
   <div id="aMsg" class="lbl" style="color:#ff9080;min-height:18px"></div>
   <button class="btn go" id="aGo">ВОЙТИ</button>
   <div class="lbl" style="font-size:11px;opacity:.7">«Гость» — быстрый вход без пароля: прогресс такого аккаунта привязан к нику и этому браузеру.</div>
-  <div class="verLbl">Сборка v36 · 06.12</div>
+  <div class="verLbl">Сборка v37 · 06.12</div>
  </div>
 </div>
 <div class="panel hidden" id="menu">
  <div id="menuBox">
   <h1>⚔ СТИКМЕНЫ: НАСЛЕДИЕ ПРОТОСОВ ⚔</h1>
-  <div class="sub">Сюжетная кампания о забытой расе протосов и людях · физические дуэли в духе Supreme Duelist: 8 глав кампании и 9 огромных арен над смертельной бездной, более 20 видов оружия, выбивание оружия из рук, вращение (E), высокие прыжки и мощные отбросы. Блоков нет — спасают движение, прыжки, рывки и контрудары!</div>
-  <div class="verLbl">Сборка v36 · 06.12 — если разделы не отвечают, нажмите Ctrl+F5</div>
+  <div class="sub">Сюжетная кампания о забытой расе протосов и людях · физические дуэли в духе Supreme Duelist: 8 глав кампании и 9 огромных арен над смертельной бездной, более 35 видов оружия, выбивание оружия из рук, вращение (E), высокие прыжки и мощные отбросы. Блоков нет — спасают движение, прыжки, рывки и контрудары!</div>
+  <div class="verLbl">Сборка v37 · 06.12 — если разделы не отвечают, нажмите Ctrl+F5</div>
   <div id="selfTest" class="verLbl" style="color:#9fd98f;font-weight:normal"></div>
   <div class="row" id="profRow" style="justify-content:space-between;align-items:center">
    <div class="lbl" id="profLbl" style="text-transform:none;letter-spacing:0"></div>
@@ -129,12 +129,12 @@ body.touch #mob{display:block}
   <div id="secBot" class="hidden">
   <div class="row">
    <div class="col"><div class="lbl">Игрок — цвет и акцент (шарф)</div><div id="pC"></div><div id="pA"></div>
-    <div class="lbl">Оружие игрока</div><select id="pW"></select></div>
+    <div class="lbl">Оружие игрока</div><select id="pW"></select><div id="pWCat" class="brow"></div></div>
    <div class="col"><div class="lbl">Бот — цвет и акцент (шарф)</div><div id="bC"></div><div id="bA"></div>
-    <div class="lbl">Оружие бота</div><select id="bW"></select></div>
+    <div class="lbl">Оружие бота</div><select id="bW"></select><div id="bWCat" class="brow"></div></div>
   </div>
   <div class="row">
-   <div class="col"><div class="lbl">Путь протосов — Игрок (способности на F/G/C)</div><div id="pBld" class="brow"></div></div>
+   <div class="col"><div class="lbl">Путь протосов — Игрок (способности на F/G/C/V)</div><div id="pBld" class="brow"></div></div>
    <div class="col"><div class="lbl">Путь протосов — Бот</div><div id="bBld" class="brow"></div></div>
   </div>
   <div class="row">
@@ -145,13 +145,13 @@ body.touch #mob{display:block}
   <div id="secPvp" class="hidden">
    <div class="row">
     <div class="col"><div class="lbl">Игрок 1 — цвет и акцент</div><div id="p1C"></div><div id="p1A"></div>
-     <div class="lbl">Оружие игрока 1</div><select id="p1W"></select></div>
+     <div class="lbl">Оружие игрока 1</div><select id="p1W"></select><div id="p1WCat" class="brow"></div></div>
     <div class="col"><div class="lbl">Игрок 2 — цвет и акцент</div><div id="p2C"></div><div id="p2A"></div>
-     <div class="lbl">Оружие игрока 2</div><select id="p2W"></select></div>
+     <div class="lbl">Оружие игрока 2</div><select id="p2W"></select><div id="p2WCat" class="brow"></div></div>
     <div class="col" style="min-width:180px"><div class="lbl">Арена</div><div id="mapsP"></div></div>
    </div>
    <div class="row">
-    <div class="col"><div class="lbl">Путь протосов — Игрок 1 (F/G/C)</div><div id="p1Bld" class="brow"></div></div>
+    <div class="col"><div class="lbl">Путь протосов — Игрок 1 (F/G/C/V)</div><div id="p1Bld" class="brow"></div></div>
     <div class="col"><div class="lbl">Путь протосов — Игрок 2 (I/O/P)</div><div id="p2Bld" class="brow"></div></div>
    </div>
    <div class="lbl" style="text-align:center;text-transform:none;letter-spacing:0">Игрок 1: A/D, W/Пробел — прыжок, мышь — прицел, ЛКМ — удар, Shift, E — вращение · Игрок 2: ←/→, ↑ — прыжок, Enter или K — удар, / или L — вращение, правый Shift — рывок (прицел — по направлению взгляда)</div>
@@ -212,7 +212,7 @@ try{localStorage.setItem('__probe__','1');localStorage.removeItem('__probe__')}c
  const m={};const shim={getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}};
  try{Object.defineProperty(window,'localStorage',{value:shim,configurable:true})}catch(e2){try{window.localStorage=shim}catch(e3){}}}
 (function(){let ok=true;try{localStorage.setItem('__p','1');localStorage.removeItem('__p')}catch(e){ok=false}
- const t='\u0421\u0431\u043e\u0440\u043a\u0430 v36 \u00b7 06.12'+(ok?'':' \u00b7 \u26a0 \u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e \u2014 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0438\u0433\u0440\u0443 \u043f\u043e \u043f\u0440\u044f\u043c\u043e\u0439 \u0441\u0441\u044b\u043b\u043a\u0435 \u0432 \u043e\u0431\u044b\u0447\u043d\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435');try{document.title='\u2694 \u0421\u0442\u0438\u043a\u043c\u0435\u043d\u044b \u00b7 v36'}catch(e){}
+ const t='\u0421\u0431\u043e\u0440\u043a\u0430 v37 \u00b7 06.12'+(ok?'':' \u00b7 \u26a0 \u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e \u2014 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0438\u0433\u0440\u0443 \u043f\u043e \u043f\u0440\u044f\u043c\u043e\u0439 \u0441\u0441\u044b\u043b\u043a\u0435 \u0432 \u043e\u0431\u044b\u0447\u043d\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435');try{document.title='\u2694 \u0421\u0442\u0438\u043a\u043c\u0435\u043d\u044b \u00b7 v37'}catch(e){}
  try{document.querySelectorAll('.verLbl').forEach(el=>el.textContent=t)}catch(e){}})();
 if(typeof Matter==='undefined'){document.getElementById('err').style.display='flex';throw new Error('Matter.js not loaded');}
 const {Engine,Bodies,Body,Composite,Constraint,Query}=Matter;
@@ -280,9 +280,49 @@ const WEAPONS={
  forehammer:{name:'Молот Предков',type:'melee',range:80,arc:2.4,dmg:34,kb:1.15,cd:.75,mob:.9,lunge:2,stun:.3,slam:1},
  scepter:{name:'Скипетр Стихий и Времени',type:'scepter',cd:1.1,dmg:14,range:560,kb:.2,mob:.94,speed:11},
  prism:{name:'Призма Древних',type:'prism',cd:.95,dmg:12,speed:13,kb:.35,mob:.95},
- galeblade:{name:'Клинок Тени и Ветра',type:'melee',range:70,arc:1.9,dmg:12,kb:.35,cd:.17,mob:1.14,lunge:4.5,stun:.04,combo:1}
+ galeblade:{name:'Клинок Тени и Ветра',type:'melee',range:70,arc:1.9,dmg:12,kb:.35,cd:.17,mob:1.14,lunge:4.5,stun:.04,combo:1},
+ longsword:{name:'Длинный меч',type:'melee',range:96,arc:1.2,dmg:17,kb:.24,cd:.36,mob:1.06,lunge:4,combo:1},
+ scimitar:{name:'Скимитар',type:'melee',range:78,arc:1.0,dmg:12,kb:.15,cd:.2,mob:1.12,lunge:4,combo:1},
+ battleaxe:{name:'Боевой топор',type:'melee',range:82,arc:1.6,dmg:27,kb:.7,cd:.62,mob:.92,lunge:3,stun:.12},
+ greataxe:{name:'Двуручный топор',type:'melee',range:92,arc:2.2,dmg:36,kb:1.05,cd:.92,mob:.8,lunge:2,stun:.3,slam:1},
+ sledge:{name:'Кувалда',type:'melee',range:78,arc:1.5,dmg:30,kb:1.45,cd:1.15,mob:.78,lunge:2,stun:.55},
+ mace:{name:'Булава',type:'melee',range:72,arc:1.2,dmg:22,kb:.5,cd:.5,mob:.95,stun:.25},
+ trident:{name:'Трезубец',type:'melee',range:148,arc:.45,dmg:17,kb:.3,cd:.52,mob:1,lunge:7},
+ glaive:{name:'Глефа',type:'melee',range:138,arc:1.5,dmg:19,kb:.35,cd:.58,mob:.98,lunge:3},
+ claws:{name:'Когти',type:'melee',range:48,arc:.9,dmg:5,kb:.06,cd:.11,mob:1.2,lunge:5},
+ dualpistols:{name:'Двойные пистолеты',type:'gun',cd:.24,dmg:8,pellets:2,spread:.07,speed:32,recoil:.1,life:42,mag:24,reload:1.4},
+ rifle:{name:'Винтовка',type:'gun',cd:.85,dmg:30,spread:.004,speed:42,recoil:.5,life:60,mag:5,reload:2.1},
+ bombs:{name:'Связка бомб',type:'grenade',cd:1.5,speed:12,dmg:26,radius:105,kb:1.5,recoil:.5,life:100,fuse:1.1},
+ shuriken:{name:'Метательные звёзды',type:'disc',cd:.45,speed:23,dmg:7,kb:.12,life:80},
+ javelin:{name:'Метательное копьё',type:'arrow',cd:.75,speed:27,dmg:22,recoil:.06,life:90},
+ whip:{name:'Энергетический кнут',type:'chain',cd:.8,speed:34,range:470,dmg:11,whip:1}
 };
-const WLIST=['katana','hammer','spear','daggers','staff','smg','shotgun','revolver','rocket','bow','crossbow','laser','chain','gravi','flame','disc','ritblade','psistaff','voidedge','raskol','forehammer','scepter','prism','galeblade'];
+const WLIST=['katana','longsword','scimitar','battleaxe','greataxe','sledge','mace','hammer','spear','trident','glaive','daggers','claws','staff','smg','dualpistols','shotgun','revolver','rifle','rocket','bombs','bow','javelin','crossbow','laser','chain','whip','gravi','flame','disc','shuriken','ritblade','psistaff','voidedge','raskol','forehammer','scepter','prism','galeblade'];
+const RITW=['ritblade','psistaff','voidedge','raskol','forehammer','scepter','prism','galeblade'];
+function wcatOf(id){const w=WEAPONS[id];if(!w)return'mel';if(RITW.includes(id))return'rit';if(w.type==='melee')return'mel';if(w.type==='grenade')return'exp';return'ran'}
+const WCATLBL={all:'Все',mel:'Ближний бой',ran:'Дальний бой',exp:'Взрывное',rit:'Ритуальные протосов'};
+const CAMPWEP_CH={dualpistols:1,trident:3,battleaxe:4,rifle:5,glaive:6,greataxe:7};
+function wdesc(id){const w=WEAPONS[id];if(!w)return'';
+ const a=[];const cps=w.cd?(1/w.cd).toFixed(1):'';
+ if(w.type==='melee'){a.push('ближний бой · урон '+w.dmg+' · дальность '+w.range+' · '+cps+' уд/с · отброс '+(w.kb>=1?'сильный':(w.kb>=.4?'средний':'лёгкий')));
+  if(w.combo)a.push('серия комбо (3-й удар ×1.7)');
+  if(w.slam)a.push('сильный удар: оглушение и отброс к краю карты');
+  else if(w.stun&&w.stun>=.3)a.push('оглушение '+w.stun.toFixed(2)+' с');
+  if(w.shock)a.push('электроразряд');
+  if(w.lunge)a.push('выпад '+w.lunge)}
+ else if(w.type==='gun'){a.push('дальний бой · урон '+w.dmg+' · '+(w.pellets||1)+' пуль · '+cps+' выстр/с · отдача '+w.recoil);
+  if(w.mag)a.push('магазин '+w.mag+' · перезарядка '+w.reload+' с');
+  if(w.spread>=.2)a.push('широкий разброс (залп)');else if(w.spread<=.01)a.push('точная стрельба')}
+ else if(w.type==='grenade'){a.push('взрывное · урон '+w.dmg+' · радиус '+w.radius+' · фитиль '+w.fuse+' с · отдача '+w.recoil)}
+ else if(w.type==='arrow'){a.push('дальний бой · урон '+w.dmg+' · скорость снаряда '+w.speed+(w.charge?' · натяжение (сила от зажатия ЛКМ)':' · баллистика'))}
+ else if(w.type==='disc'){a.push('дальний бой · летающий клинок · урон '+w.dmg+' · отброс '+w.kb)}
+ else if(w.type==='chain'){a.push(w.whip?'особое · энергетический кнут: дальний хлесткий удар, отбрасывает врага · урон '+w.dmg:'особое · гарпун-крюк: притягивает врага или подтягивает вас к стенам · урон '+w.dmg)}
+ else if(w.type==='wave'){a.push('особое · гравитационная волна: мощный отброс · урон '+w.dmg)}
+ else if(w.type==='beam'){a.push('дальний бой · непрерывный луч · урон '+w.dmg+' · дальность '+w.range)}
+ else if(w.type==='flame'){a.push('дальний бой · плазменная струя · урон '+w.dmg+'/такт · поджог')}
+ else if(w.type==='scepter'){a.push('ритуал мага · сферы стихий и времени · урон '+w.dmg)}
+ else if(w.type==='prism'){a.push('ритуал мага · призматические импульсы · урон '+w.dmg)}
+ return a.join(' · ')}
 const DIFFS=[
  {name:'Новичок',react:.55,err:.22,dodge:.06,spd:.8,park:.1,aggro:.7},
  {name:'Боец',react:.35,err:.11,dodge:.22,spd:1,park:.35,aggro:1},
@@ -425,7 +465,7 @@ const CAMP=[
    ['nar','Айн открыл глаза уже в нашем времени — в грязном сарае на краю человеческого городка. Снаружи выли собаки и кто-то кричал слово «ведьмак». Так люди называли то, чего боялись.'],
    ['ain','Их мир тёплый. Шумный. Живой. Но там, где появляемся мы, тепло быстро превращается в огонь костров.'],
    ['kaldum','Тогда стань тем, кого не смогут сжечь. Впереди — охотники. И они уже идут за тобой.']]},
- {t:'Ненависть чужаков',map:0,diff:1,ename:'Капитан Рейхарт',bw:'shotgun',col:'#e0962e',acc:'#7a4a1a',tech:'burnEdge',rankUp:1,
+ {t:'Ненависть чужаков',map:0,diff:1,ename:'Капитан Рейхарт',bw:'shotgun',col:'#e0962e',acc:'#7a4a1a',tech:'burnEdge',wep:'dualpistols',rankUp:1,
   intro:[
    ['nar','Земли людей. Десять лет с той ночи, когда первый ковчег упал в предгорьях. Десять лет — и уже целые профессии живут охотой на протосов.'],
    ['nar','Платят за головы. За светящуюся кожу — вдвойне. Никто не спрашивает, кто прав: слишком удобно, когда чудовище можно назначить указом.'],
@@ -471,7 +511,7 @@ const CAMP=[
    ['nar','Клетки открылись. Вышли четверо: молчаливая женщина с руками в шрамах, мальчишка, не говоривший по-человечески, ослепший в темноте старик — и ещё один, кто так и не поднял глаз.'],
    ['nar','Всего протосов в живых было пятеро. И только один из пяти — Мастер. Такова была печальная арифметика Ночи Пепла.'],
    ['kaldum','Ты сберёг четверых. Гроза воздуха теперь твоя техника. Но тот, кто не поднимал глаз... запомни его. Он тебе ещё явится.']]},
- {t:'Испытание Мастера',map:3,diff:2,ename:'Мастер Саэл',bw:'staff',col:'#38b25f',acc:'#14522a',tech:'slowTime',rankUp:2,
+ {t:'Испытание Мастера',map:3,diff:2,ename:'Мастер Саэл',bw:'staff',col:'#38b25f',acc:'#14522a',tech:'slowTime',wep:'trident',rankUp:2,
   intro:[
    ['sael','Стой, юный. Ты сражаешься как Боец, но дух твой ещё не собран. Я — Мастер Саэл, последний из Мастеров протосов.'],
    ['ain','Учитель... Я думал, все погибли в Ночь Пепла.'],
@@ -495,7 +535,7 @@ const CAMP=[
    ['ain','Как умер наш мир, учитель? Ты был там. Скажи правду.'],
    ['sael','Мы тянули из глубин больше, чем могли удержать. Не люди погубили Аэйдарон. Мы сами. Люди лишь научили нас, как выглядит страх.'],
    ['nar','Саэл растворился в сумерках — Мастера не прощаются. Позади остались клетки, охота и пепел. Впереди — тот, кто торговал своими братьями.']]},
- {t:'Отступник',map:5,diff:2,ename:'Виртуоз Нокт',bw:'gravi',col:'#e04a3a',acc:'#5a1410',tech:'ironBody',rankUp:null,
+ {t:'Отступник',map:5,diff:2,ename:'Виртуоз Нокт',bw:'gravi',col:'#e04a3a',acc:'#5a1410',tech:'ironBody',wep:'battleaxe',rankUp:null,
   intro:[
    ['nokt','Как трогательно. Мастер вырастил себе ученика. Я — Нокт, Виртуоз. Люди платят золотом за головы протосов — я уже принёс им три.'],
    ['ain','Отступник! Ты продаёшь собственную кровь?'],
@@ -518,7 +558,7 @@ const CAMP=[
    ['nar','Нокт ушёл в туман — Виртуозы уходят, когда захотят. На камнях Айн заметил ритуальное оружие — древнее, с рунами рода, ещё помнившее другие руки.'],
    ['kaldum','Оружие протосов выбирает путь. Воину — клинок Раскола и Молот Предков. Магу — Скипетр Стихий и Призма Древних. Ловкачу — Клинок Тени и Ветра. За победы в кампании они будут открываться сами — или их можно выторговать за монеты в магазине.'],
    ['ain','Тогда вперёд. К финальной охоте.']]},
- {t:'Виртуоз',map:6,diff:3,ename:'Виртуоз Нокт (полная сила)',bw:'staff',col:'#e04a3a',acc:'#e3d33c',tech:null,rankUp:3,
+ {t:'Виртуоз',map:6,diff:3,ename:'Виртуоз Нокт (полная сила)',bw:'staff',col:'#e04a3a',acc:'#e3d33c',tech:'ghostStep',wep:'rifle',rankUp:3,
   intro:[
    ['nar','Последняя охота. Нокт поднялся на крышу города — туда, где небо близко к рукам. Люди внизу гасили окна: даже они чувствовали, что воздух стал плотным.'],
    ['nokt','Ты вырос, Айн. Сегодня решится, кто из нас — Виртуоз. Один Виртуоз стоит целой армии... докажи, что ты стоишь большего.'],
@@ -544,7 +584,7 @@ const CAMP=[
    ['nar','Город внизу снова зажёг окна. Кто-то увидел два светящихся силуэта на крыше и почему-то не позвал охотников — впервые за десять лет.'],
    ['nar','Пятеро уцелевших стали четырьмя рангами и одной легендой. Один Виртуоз стоит целой армии — но этот Виртуоз выбрал быть армией, которая охраняет.'],
    ['ain','Мир людей всё ещё боится нас. Но теперь у страха есть имя, которое можно назвать вслух: мы — протосы. И мы здесь, чтобы хранить.']]},
- {t:'Охота на выживших',map:7,diff:3,ename:'Ловчий Крейн',bw:'crossbow',col:'#c08a50',acc:'#4a2410',tech:'skyDash',rankUp:null,
+ {t:'Охота на выживших',map:7,diff:3,ename:'Ловчий Крейн',bw:'crossbow',col:'#c08a50',acc:'#4a2410',tech:'skyDash',wep:'glaive',rankUp:null,
   intro:[
    ['nar','Город зажёг окна — и охотничьи гильдии услышали. Виртуоз, живущий рядом с людьми, страшен для тех, кто наживается на страхе. Цена на головы протосов выросла вдвое.'],
    ['nar','Они пришли к кристальным руинам — туда, где уцелевшие прятали детей. Ловчий Крейн вёл их сам: лучший следопыт южных земель, человек, который не возвращался с охоты с пустыми руками.'],
@@ -568,7 +608,7 @@ const CAMP=[
    ['nar','В этот вечер охотничьи гильдии впервые за десять лет вернули авансы. Город шептал: протос пощадил ловчего. Страх не исчез — но рядом с ним появилось что-то новое.'],
    ['kaldum','Малкор ведёт охоту сам. Он предал своих ещё до Ночи Пепла и привёл охотников к нашим дверям. Звёздные Врата — последнее место, где он может открыть путь домой. Не дай ему.'],
    ['ain','Тогда это не охота, учитель. Это выбор. И я его сделал.']]},
- {t:'Выбор пути',map:8,diff:3,ename:'Тёмный Виртуоз Малкор',bw:'voidedge',col:'#a06ae8',acc:'#1a0a2e',tech:'avatarPower',rankUp:null,
+ {t:'Выбор пути',map:8,diff:3,ename:'Тёмный Виртуоз Малкор',bw:'voidedge',col:'#a06ae8',acc:'#1a0a2e',tech:'avatarPower',wep:'greataxe',rankUp:null,
   intro:[
    ['nar','Звёздные Врата — последнее чудо Аэйдаарона, выжженное, но не умершее. Кольца кристалла всё ещё держат память о дорогах сквозь пустоту.'],
    ['malcor','Ты пришёл, Боец. Пять из тысячи. Я видел, как горят миры, и понял: выживает тот, кто платит. Люди платят золотом — а я плачу путями. Однажды я уйду домой через эти Врата.'],
@@ -595,8 +635,8 @@ const CAMP=[
    ['ain','Выбор пути всегда за тобой, игрок. Воин, Маг или Ловкач — сила протоса в памяти и дисциплине. До встречи в дуэлях.']]}
 ];
 
-function saveCamp(){if(ACC){ACC.data.camp={ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build};persistAcc()}
- try{localStorage.setItem('proto_camp_v1',JSON.stringify({ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build}))}catch(e){}}
+function saveCamp(){if(ACC){ACC.data.camp={ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build,weps:camp.weps||[]};persistAcc()}
+ try{localStorage.setItem('proto_camp_v1',JSON.stringify({ch:camp.ch,techs:camp.techs,rank:camp.rank,build:camp.build,weps:camp.weps||[]}))}catch(e){}}
 /* ---------- АККАУНТЫ, МОНЕТЫ, МАГАЗИН ---------- */
 async function sha256(str){try{const b=new TextEncoder().encode(str);const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){h1=((h1<<5)+h1+str.charCodeAt(i))|0;h2=((h2<<7)+h2+str.charCodeAt(i)*31)|0}return 'fb'+(h1>>>0).toString(16)+(h2>>>0).toString(16)}}
 function accLoad(){try{return JSON.parse(localStorage.getItem('proto_accounts_v2')||'{}')}catch(e){return{}}}
@@ -606,6 +646,7 @@ let ACC=null,authMode='login';
 function persistAcc(){if(!ACC)return;const reg=accLoad();const old=reg[ACC.name]||{};reg[ACC.name]={salt:old.salt||'',hash:old.hash||'',guest:ACC.guest?1:0,data:ACC.data};accSaveReg(reg)}
 function addCoins(n){if(!ACC)return;ACC.data.coins=Math.max(0,(ACC.data.coins||0)+n);persistAcc();updProf()}
 function hasShop(id){return !!(ACC&&ACC.data.shop&&ACC.data.shop.includes(id))}
+function hasCampWep(id){return !!(camp.weps&&camp.weps.includes(id))}
 function hasTech(id){return !!(camp.techs&&camp.techs[id])||hasShop('tech_'+id)}
 function myName(){return ACC?ACC.name:'Игрок'}
 function updProf(){if(!ACC)return;$('profLbl').innerHTML='Боец: <b style="color:#8fd0ff">'+ACC.name+(ACC.guest?' (гость)':'')+'</b> · Монеты: <b style="color:#ffd75a">'+(ACC.data.coins||0)+'</b>';
@@ -646,7 +687,7 @@ function finishAuth(){
  updProf();renderCampSel();showSec();refreshUnlocks();showMsg('Добро пожаловать, '+ACC.name+'!');runSelfTest()}
 function logout(){if(ACC)persistAcc();ACC=null;try{localStorage.removeItem('proto_cur')}catch(e){}
  netClose();$('menu').classList.add('hidden');$('auth').classList.remove('hidden')}
-function loadCamp(){try{const d=JSON.parse(localStorage.getItem('proto_camp_v1')||'{}');return{ch:Math.min(d.ch||0,CAMP.length-1),techs:d.techs||{},rank:d.rank||0,build:Array.isArray(d.build)?d.build:[]}}catch(e){return{ch:0,techs:{},rank:0,build:[]}}}
+function loadCamp(){try{const d=JSON.parse(localStorage.getItem('proto_camp_v1')||'{}');return{ch:Math.min(d.ch||0,CAMP.length-1),techs:d.techs||{},rank:d.rank||0,build:Array.isArray(d.build)?d.build:[],weps:Array.isArray(d.weps)?d.weps:[]}}catch(e){return{ch:0,techs:{},rank:0,build:[],weps:[]}}}
 const camp=loadCamp();
 const MAPS=[
  {name:'Мост над бездной',kind:'bridge',w:2600,h:1300,sky0:'#0d1120',sky1:'#232c44',
@@ -1165,9 +1206,10 @@ function updateHooks(dt){
   if(hit){
    if(e&&!e.dead&&(hit===e.torso||hit===e.head)){
     const a=Math.atan2(hk.owner.torso.position.y-e.torso.position.y,hk.owner.torso.position.x-e.torso.position.x);
-    applyHit(e,hk.owner,w.dmg,0,a,0,0);
+    if(w.whip){applyHit(e,hk.owner,w.dmg,.6,a+Math.PI,.25,0);Body.setVelocity(e.torso,{x:-Math.cos(a)*11,y:-Math.sin(a)*11-2});floatTxt(e.torso.position.x,e.torso.position.y-48,'ХЛЕСТ!','#8fe0ff')}
+    else{applyHit(e,hk.owner,w.dmg,0,a,0,0);
     Body.setVelocity(e.torso,{x:Math.cos(a)*13,y:Math.sin(a)*13-3});
-    floatTxt(e.torso.position.x,e.torso.position.y-48,'ЗАТЯНУЛО!','#c0a0ff')}
+    floatTxt(e.torso.position.x,e.torso.position.y-48,'ЗАТЯНУЛО!','#c0a0ff')}}
    else{
     const a=Math.atan2(hk.y-hk.owner.torso.position.y,hk.x-hk.owner.torso.position.x);
     Body.setVelocity(hk.owner.torso,{x:Math.cos(a)*15,y:Math.sin(a)*15-4});
@@ -1752,7 +1794,47 @@ function drawWeapon(f,x,y,a,swp){
   ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(40,0);ctx.stroke();
   ctx.beginPath();ctx.moveTo(4,7);ctx.lineTo(34,9);ctx.stroke();
   ctx.strokeStyle='rgba(160,230,255,.55)';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(8,-3);ctx.lineTo(34,-4);ctx.stroke()}
+}
+ else if(w==='longsword'){ctx.strokeStyle='#d8dde8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(66,0);ctx.stroke();
+  ctx.strokeStyle='#8a7448';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(0,6);ctx.stroke();
+  ctx.strokeStyle='#5a4a32';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(0,0);ctx.stroke();
+  if(f.swing>0){ctx.strokeStyle='rgba(255,255,220,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,44,-f.swingDir*1.25,0,f.swingDir<0);ctx.stroke()}}
+ else if(w==='scimitar'){ctx.strokeStyle='#e0e4ee';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(4,0);ctx.quadraticCurveTo(40,-14,60,-4);ctx.stroke();
+  ctx.strokeStyle='#5a4a32';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(4,0);ctx.stroke()}
+ else if(w==='battleaxe'){ctx.strokeStyle='#6a5232';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(38,0);ctx.stroke();
+  ctx.fillStyle='#9aa4b8';ctx.beginPath();ctx.moveTo(34,-14);ctx.lineTo(50,-8);ctx.lineTo(50,8);ctx.lineTo(34,14);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c8d0e0';ctx.fillRect(34,-14,5,28)}
+ else if(w==='greataxe'){ctx.strokeStyle='#5a4428';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(40,0);ctx.stroke();
+  ctx.fillStyle='#9aa4b8';ctx.beginPath();ctx.moveTo(34,-16);ctx.lineTo(56,-10);ctx.lineTo(56,10);ctx.lineTo(34,16);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#7a8598';ctx.fillRect(36,-3,16,6)}
+ else if(w==='sledge'){ctx.strokeStyle='#6a5232';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(36,0);ctx.stroke();
+  ctx.fillStyle='#8a94a8';ctx.fillRect(34,-13,26,26);ctx.fillStyle='#c8d0e0';ctx.fillRect(34,-13,26,5);
+  ctx.strokeStyle='#4a4030';ctx.lineWidth=1.5;ctx.strokeRect(34,-13,26,26)}
+ else if(w==='mace'){ctx.strokeStyle='#6a5232';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(30,0);ctx.stroke();
+  ctx.fillStyle='#8a94a8';ctx.beginPath();ctx.arc(38,0,9,0,6.283);ctx.fill();
+  ctx.strokeStyle='#c8d0e0';ctx.lineWidth=2;for(let i=0;i<6;i++){const aa=i*1.047;ctx.beginPath();ctx.moveTo(38+9*Math.cos(aa),9*Math.sin(aa));ctx.lineTo(38+13*Math.cos(aa),13*Math.sin(aa));ctx.stroke()}}
+ else if(w==='trident'){ctx.strokeStyle='#8a6a42';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(-26,0);ctx.lineTo(70,0);ctx.stroke();
+  ctx.strokeStyle='#d8dde8';ctx.lineWidth=2.6;
+  ctx.beginPath();ctx.moveTo(70,-9);ctx.lineTo(84,-9);ctx.moveTo(70,0);ctx.lineTo(86,0);ctx.moveTo(70,9);ctx.lineTo(84,9);ctx.moveTo(70,-9);ctx.lineTo(70,9);ctx.stroke()}
+ else if(w==='glaive'){ctx.strokeStyle='#7a5a36';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-28,0);ctx.lineTo(62,0);ctx.stroke();
+  ctx.strokeStyle='#d8dde8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(62,0);ctx.quadraticCurveTo(76,-3,82,-12);ctx.stroke();
+  if(f.swing>0){ctx.strokeStyle='rgba(200,230,255,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,52,-f.swingDir*1.5,0,f.swingDir<0);ctx.stroke()}}
+ else if(w==='claws'){ctx.strokeStyle='#d8dde8';ctx.lineWidth=2.4;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(6,8-i*8);ctx.lineTo(26,7-i*8);ctx.stroke()}}
+ else if(w==='dualpistols'){ctx.fillStyle='#3a4152';ctx.fillRect(-2,-9,22,6);ctx.fillRect(2,3,6,9);
+  ctx.fillRect(-2,3,22,6);ctx.fillStyle='#2a3040';ctx.fillRect(20,-8,7,3);ctx.fillRect(20,5,7,3)}
+ else if(w==='rifle'){ctx.fillStyle='#4a3a26';ctx.fillRect(-12,-3,22,6);ctx.fillStyle='#3a4152';ctx.fillRect(10,-2.5,44,5);
+  ctx.fillStyle='#2a3040';ctx.fillRect(14,-6,12,3);ctx.fillStyle='#5a6474';ctx.fillRect(52,-1.5,6,3)}
+ else if(w==='bombs'){ctx.fillStyle='#5a6444';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(6+i*9,(i%2?6:-5),6,0,6.283);ctx.fill()}
+  ctx.strokeStyle='#ffb050';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(15,-11);ctx.lineTo(20,-16);ctx.stroke();
+  ctx.fillStyle='#ffd070';ctx.beginPath();ctx.arc(21,-17,2+Math.sin(gtime*10),0,6.283);ctx.fill()}
+ else if(w==='shuriken'){ctx.save();ctx.rotate(gtime*7);ctx.strokeStyle='#c8d0e0';ctx.lineWidth=2.6;
+  for(let i=0;i<4;i++){ctx.rotate(1.5708);ctx.beginPath();ctx.moveTo(3,0);ctx.lineTo(14,0);ctx.stroke()}ctx.restore()}
+ else if(w==='javelin'){ctx.strokeStyle='#a07a4a';ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(70,0);ctx.stroke();
+  ctx.fillStyle='#d8dde8';ctx.beginPath();ctx.moveTo(70,-3.5);ctx.lineTo(84,0);ctx.lineTo(70,3.5);ctx.closePath();ctx.fill()}
+ else if(w==='whip'){ctx.strokeStyle='rgba(140,220,255,.8)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(2,0);
+  for(let i=1;i<=5;i++)ctx.lineTo(2+i*7,Math.sin(gtime*9+i)*3.5);
+  ctx.stroke();ctx.fillStyle='#8fe0ff';ctx.beginPath();ctx.arc(37,Math.sin(gtime*9+5)*3.5,3.4,0,6.283);ctx.fill()}
  ctx.restore();
 }
 function platCols(p){
@@ -1992,12 +2074,12 @@ function renderMenu(){
  ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
 }
 /* ---------- МАГАЗИН И СБРОС КАМПАНИИ ---------- */
-const FREE_WEPS=['katana','hammer','spear','daggers','staff','revolver','shotgun','bow'];
+const FREE_WEPS=['katana','longsword','scimitar','hammer','spear','daggers','claws','staff','revolver','shotgun','bow','shuriken'];
 const SHOP=[
  {id:'smg',cat:'wep',price:60},{id:'rocket',cat:'wep',price:90},{id:'crossbow',cat:'wep',price:80},{id:'laser',cat:'wep',price:85},
  {id:'flame',cat:'wep',price:95},{id:'disc',cat:'wep',price:75},{id:'gravi',cat:'wep',price:100},{id:'chain',cat:'wep',price:80},
  {id:'ritblade',cat:'wep',price:130},{id:'psistaff',cat:'wep',price:140},{id:'voidedge',cat:'wep',price:150},
- {id:'raskol',cat:'wep',price:160},{id:'forehammer',cat:'wep',price:170},{id:'scepter',cat:'wep',price:165},{id:'prism',cat:'wep',price:160},{id:'galeblade',cat:'wep',price:155},
+ {id:'raskol',cat:'wep',price:160},{id:'forehammer',cat:'wep',price:170},{id:'scepter',cat:'wep',price:165},{id:'prism',cat:'wep',price:160},{id:'galeblade',cat:'wep',price:155},{id:'scimitar',cat:'wep',price:70},{id:'mace',cat:'wep',price:65},{id:'battleaxe',cat:'wep',price:90},{id:'sledge',cat:'wep',price:95},{id:'trident',cat:'wep',price:85},{id:'glaive',cat:'wep',price:105},{id:'greataxe',cat:'wep',price:115},{id:'dualpistols',cat:'wep',price:80},{id:'rifle',cat:'wep',price:115},{id:'bombs',cat:'wep',price:120},{id:'javelin',cat:'wep',price:80},{id:'whip',cat:'wep',price:135},
  {id:'tech_dashStrike',cat:'tech',price:60},{id:'tech_burnEdge',cat:'tech',price:60},{id:'tech_stormLand',cat:'tech',price:70},{id:'tech_slowTime',cat:'tech',price:90},{id:'tech_ironBody',cat:'tech',price:80},
  {id:'cos1',cat:'cos',price:40},{id:'cos2',cat:'cos',price:50},{id:'cos3',cat:'cos',price:60},{id:'cos4',cat:'cos',price:70},
  {id:'b_hp',cat:'boost',price:100},{id:'b_dmg',cat:'boost',price:120},{id:'b_cd',cat:'boost',price:110}];
@@ -2008,7 +2090,7 @@ function shopName(it){
  if(it.cat==='cos')return {cos1:'Хром',cos2:'Золото',cos3:'Кровавая луна',cos4:'Бездна'}[it.id];
  return {b_hp:'Живучесть (+15 HP)',b_dmg:'Ярость (+10% урона)',b_cd:'Дисциплина (−15% кд)'}[it.id]}
 function shopDesc(it){
- if(it.cat==='wep')return 'Открывает оружие «'+shopName(it)+'» для выбора в дуэлях';
+ if(it.cat==='wep'){let d=wdesc(it.id);const cc=CAMPWEP_CH[it.id];if(cc!=null)d+=' · также открывается за главу '+(cc+1)+' кампании';return d}
  if(it.cat==='tech'){const t=TECHS[it.id.slice(5)];return t?t.desc+' (действует без прохождения главы)':'Техника протосов'}
  if(it.cat==='cos')return 'Премиум-цвет для шарфа и тела';
  return 'Пассивный бонус в режимах бота и сети'}
@@ -2018,7 +2100,7 @@ function renderShop(){const el=$('shopGrid');if(!el)return;el.innerHTML='';updPr
   if(it.cat!==lastCat){lastCat=it.cat;const h=document.createElement('div');h.className='lbl';h.style.cssText='width:100%;text-align:left';h.textContent=SHOPCAT[it.cat];el.appendChild(h)}
   const owned=hasShop(it.id);
   const d=document.createElement('div');d.className='shopIt'+(owned?' owned':'');
-  d.innerHTML='<b>'+shopName(it)+'</b><span>'+shopDesc(it)+'</span><span class="pr">'+(owned?'✓ Куплено':'● '+it.price+' монет')+'</span>';
+  d.innerHTML='<b>'+shopName(it)+(it.cat==='wep'?' <span style="opacity:.6;font-size:10px">['+WCATLBL[wcatOf(it.id)]+']</span>':'')+'</b><span>'+shopDesc(it)+'</span><span class="pr">'+(owned?'✓ Куплено':'● '+it.price+' монет')+'</span>';
   const b=document.createElement('button');b.className='btn';b.textContent=owned?'Куплено':'Купить';b.disabled=owned;
   b.onclick=()=>{initAudio();sfx.ui();
    if(!ACC)return;
@@ -2129,13 +2211,36 @@ function buildBtns(elId,arr,key){const el=$(elId);el.innerHTML='';
   b.className='btn'+(cfg[key]===i?' on':'');b.textContent=nm;
   b.onclick=()=>{cfg[key]=i;buildBtns(elId,arr,key);sfx.ui()};
   el.appendChild(b)})}
+const WCATSEL={pw:'all',bw:'all',pw2:'all'};
+function renderWepCatFor(selId,key){const box=$(selId+'Cat');if(box)renderWepCat(box,selId,key,selId==='pW'||selId==='p1W')}
+function renderWepCat(box,selId,key,gated){if(!box)return;if(!WCATSEL[key])WCATSEL[key]='all';
+ box.innerHTML='';
+ const fr=document.createElement('div');fr.className='brow';
+ for(const c of['all','mel','ran','exp','rit']){const b=document.createElement('button');b.className='btn'+(WCATSEL[key]===c?' on':'');b.textContent=WCATLBL[c];
+  b.onclick=()=>{sfx.ui();WCATSEL[key]=c;renderWepCat(box,selId,key,gated)};fr.appendChild(b)}
+ box.appendChild(fr);
+ const grid=document.createElement('div');grid.className='brow';
+ for(const id of WLIST){if(WCATSEL[key]!=='all'&&wcatOf(id)!==WCATSEL[key])continue;
+  const locked=gated&&!FREE_WEPS.includes(id)&&!hasShop(id)&&!hasCampWep(id);
+  const ch=document.createElement('button');ch.className='btn'+(cfg[key]===id?' on':'');
+  ch.textContent=(locked?'\ud83d\udd12 ':'')+WEAPONS[id].name;
+  ch.title=WEAPONS[id].name+' \u2014 '+wdesc(id)+(locked?' \u00b7 \u0437\u0430\u043a\u0440\u044b\u0442\u043e: \u043a\u0443\u043f\u0438\u0442\u0435 \u0437\u0430 \u043c\u043e\u043d\u0435\u0442\u044b \u0432 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0435 \u0438\u043b\u0438 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0437\u0430 \u0433\u043b\u0430\u0432\u0443 \u043a\u0430\u043c\u043f\u0430\u043d\u0438\u0438':'');
+  ch.onclick=()=>{sfx.ui();
+   if(locked){showMsg('\u0417\u0430\u043a\u0440\u044b\u0442\u043e: \u043a\u0443\u043f\u0438\u0442\u0435 \u0437\u0430 \u043c\u043e\u043d\u0435\u0442\u044b \u0432 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0435 \u0438\u043b\u0438 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0437\u0430 \u0433\u043b\u0430\u0432\u0443 \u043a\u0430\u043c\u043f\u0430\u043d\u0438\u0438');return}
+   cfg[key]=id;const el=$(selId);if(el)el.value=id;renderWepCat(box,selId,key,gated)};
+  grid.appendChild(ch)}
+ box.appendChild(grid);
+ const info=document.createElement('div');info.className='tchip';
+ info.innerHTML='<b>'+WEAPONS[cfg[key]].name+':</b> '+wdesc(cfg[key]);
+ box.appendChild(info)}
 function fillWep(selId,key){const el=$(selId);el.innerHTML='';
  const gated=(selId==='pW'||selId==='p1W');
- WLIST.forEach(id=>{if(gated&&!FREE_WEPS.includes(id)&&!hasShop(id))return;
+ WLIST.forEach(id=>{if(gated&&!FREE_WEPS.includes(id)&&!hasShop(id)&&!hasCampWep(id))return;
   const o=document.createElement('option');o.value=id;o.textContent=WEAPONS[id].name;el.appendChild(o)});
- if(gated&&!FREE_WEPS.includes(cfg[key])&&!hasShop(cfg[key]))cfg[key]='katana';
+ if(gated&&!FREE_WEPS.includes(cfg[key])&&!hasShop(cfg[key])&&!hasCampWep(cfg[key]))cfg[key]='katana';
  el.value=cfg[key];
- el.onchange=()=>{cfg[key]=el.value;sfx.ui()}}
+ el.onchange=()=>{cfg[key]=el.value;sfx.ui();renderWepCatFor(selId,key)};
+ const cat=$(selId+'Cat');if(cat)renderWepCat(cat,selId,key,gated)}
 buildSw('pC','pc');buildSw('pA','pa');buildSw('bC','bc');buildSw('bA','ba');
 buildBtns('diffs',DIFFS.map(d=>d.name),'diff');
 buildBtns('maps',MAPS.map(m=>m.name),'map');
@@ -2186,6 +2291,7 @@ function campWin(){
  if(rwPool&&rwIdx>=0&&rwPool[rwIdx]&&!hasShop(rwPool[rwIdx])){
   if(ACC){ACC.data.shop.push(rwPool[rwIdx]);persistAcc();refreshUnlocks()}
   lines.push(['nar','\u2694 Ритуальное оружие протосов открыто: \u00ab'+WEAPONS[rwPool[rwIdx]].name+'\u00bb \u2014 доступно в выборе оружия и в магазине за монеты'])}
+ if(ch.wep&&!FREE_WEPS.includes(ch.wep)){if(!camp.weps)camp.weps=[];if(!camp.weps.includes(ch.wep)){camp.weps.push(ch.wep);refreshUnlocks();lines.push(['nar','\u2694 \u041d\u043e\u0432\u043e\u0435 \u043e\u0440\u0443\u0436\u0438\u0435 \u043e\u0442\u043a\u0440\u044b\u0442\u043e: \u00ab'+WEAPONS[ch.wep].name+'\u00bb \u2014 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e \u0418\u0433\u0440\u043e\u043a\u0443 1 \u0432\u043e \u0432\u0441\u0435\u0445 \u0440\u0435\u0436\u0438\u043c\u0430\u0445 \u0434\u0443\u044d\u043b\u0435\u0439'])}}
  if(camp.ch===CAMP.length-1){if(ACC){addCoins(150);lines.push(['nar','🏆 Кампания пройдена полностью! Бонус Виртуоза: +150 монет'])}}
  saveCamp();
  showDlg(lines,()=>{if(camp.ch<CAMP.length-1)camp.ch++;saveCamp();toMenu();showMsg('ГЛАВА ПРОЙДЕНА!')})}
