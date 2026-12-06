@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🏰 Королевство: Рассвет Средневековья</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a2413;font-family:'Segoe UI',Arial,sans-serif;user-select:none}
+#cv{position:absolute;inset:0;display:block}
+#top{position:absolute;top:0;left:0;right:0;min-height:44px;background:linear-gradient(#3a2c1a,#2c2113);border-bottom:2px solid #6b5230;display:flex;align-items:center;gap:7px;padding:4px 10px;color:#f0e2c0;font-size:14px;z-index:10;flex-wrap:wrap}
+.rs{white-space:nowrap}
+#top b{color:#ffd76a}
+.tbtn{background:#5a4326;border:1px solid #8a6a3a;color:#f0e2c0;padding:4px 8px;cursor:pointer;border-radius:4px;font-size:13px}
+.tbtn:hover{background:#6e5330}
+.tbtn.on{background:#8a6a3a;color:#fff;outline:1px solid #e8b23a}
+#saveLbl{color:#a8d88a;font-size:12px}
+#summary{position:absolute;top:52px;left:8px;width:212px;background:rgba(30,24,12,.93);border:1px solid #6b5230;border-radius:8px;padding:10px;color:#f0e2c0;font-size:13px;z-index:9}
+#summary h3{color:#e8b23a;margin-bottom:6px;font-size:15px}
+#summary>div{margin:2px 0}
+#summary b{color:#ffd76a}
+.sbtn{margin-top:6px;width:100%;background:#5a4326;border:1px solid #8a6a3a;color:#f0e2c0;padding:4px;cursor:pointer;border-radius:4px}
+.sbtn:hover{background:#6e5330}
+#foeRow{color:#ff9a8a;margin-top:4px}
+#evLbl{color:#a8d88a;min-height:16px;margin-top:4px;white-space:pre-line}
+#card{position:absolute;top:52px;right:8px;width:254px;background:rgba(30,24,12,.94);border:1px solid #6b5230;border-radius:8px;padding:10px;color:#f0e2c0;font-size:13px;z-index:9}
+#card h3{color:#e8b23a;margin-bottom:6px}
+.bar{height:9px;background:#241c0e;border:1px solid #555;border-radius:4px;margin:2px 0 6px}
+.bar i{display:block;height:100%;border-radius:3px}
+#quick{position:absolute;bottom:0;left:0;right:0;background:rgba(30,24,12,.93);border-top:2px solid #6b5230;display:flex;gap:6px;padding:6px 8px;overflow-x:auto;z-index:10}
+.qbtn{min-width:108px;background:#5a4326;border:1px solid #8a6a3a;color:#f0e2c0;padding:4px 6px;cursor:pointer;border-radius:6px;font-size:12px;text-align:center;line-height:1.3;flex:0 0 auto}
+.qbtn small{color:#c8b888}
+.qbtn.on{background:#7a5c2e;outline:2px solid #e8b23a}
+.qbtn.poor{opacity:.55}
+.qbtn.cancel{min-width:84px;background:#6e3030}
+#msgs{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:11;pointer-events:none;width:80vw}
+.msg{background:rgba(20,16,8,.92);border:1px solid #8a6a3a;color:#f0e2c0;padding:5px 14px;border-radius:6px;font-size:13px;max-width:100%}
+.msg.bad{border-color:#c05050;color:#ffb0a0}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20}
+.mbox{background:#2c2113;border:2px solid #8a6a3a;border-radius:10px;padding:18px;color:#f0e2c0;max-width:660px;width:92vw;max-height:86vh;overflow-y:auto}
+.mbox h2{color:#e8b23a;margin-bottom:10px}
+.erow{border:1px solid #6b5230;border-radius:8px;padding:8px;margin-bottom:8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.erow small{display:block;color:#c8b888;margin-top:3px}
+.ebtn{background:#5a4326;border:1px solid #8a6a3a;color:#f0e2c0;padding:6px 12px;cursor:pointer;border-radius:6px;white-space:nowrap}
+.ebtn:disabled{opacity:.5;cursor:default}
+.ebtn.on{background:#7a5c2e;outline:2px solid #e8b23a}
+.prow{padding:5px 6px;border-bottom:1px solid #4a3a20;cursor:pointer;font-size:13px}
+.prow:hover{background:#3a2c1a}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.cbtn{background:#5a4326;border:1px solid #8a6a3a;color:#f0e2c0;padding:6px 14px;cursor:pointer;border-radius:6px;margin:8px 6px 0 0}
+.hidden{display:none!important}
+#help table{border-collapse:collapse;width:100%}
+#help td{padding:3px 8px;border-bottom:1px solid #4a3a20;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top">
+ <span class="rs">🪵 <b id="rWood">0</b></span>
+ <span class="rs">🪨 <b id="rStone">0</b></span>
+ <span class="rs">🍞 <b id="rFood">0</b></span>
+ <span class="rs">🪙 <b id="rGold">0</b></span>
+ <span class="rs">🔨 <b id="rTools">0</b>/12</span>
+ <span class="rs">👥 <b id="rPop">0</b></span>
+ <span class="rs" id="rRank">Хутор</span>
+ <span class="rs" id="rTime">📅 День 1</span>
+ <button class="tbtn" id="sp0" title="Пауза">⏸</button>
+ <button class="tbtn" id="sp1">1×</button>
+ <button class="tbtn" id="sp2">2×</button>
+ <button class="tbtn" id="sp5">5×</button>
+ <button class="tbtn" id="btnEdicts">📜 Указы (E)</button>
+ <button class="tbtn" id="btnPeople">👥 Жители (P)</button>
+ <button class="tbtn" id="btnHelp">❓ Помощь</button>
+ <button class="tbtn" id="btnMute">🔊</button>
+ <button class="tbtn" id="btnSave">💾</button>
+ <button class="tbtn" id="btnNew">🔄 Новая игра</button>
+ <span id="saveLbl"></span>
+</div>
+<div id="summary">
+ <h3>🏰 Королевство</h3>
+ <div>Всего жителей: <b id="sAll">0</b></div>
+ <div>Работают: <b id="sWork">0</b></div>
+ <div>Спят: <b id="sSleep">0</b></div>
+ <div>Едят: <b id="sEat">0</b></div>
+ <div>Отдыхают: <b id="sRest">0</b></div>
+ <div>Прогуливаются: <b id="sIdle">0</b></div>
+ <div>Без крова: <b id="sHomeless">0</b></div>
+ <div>Голодные: <b id="sHungry">0</b></div>
+ <div>Настроение: <b id="sMood">0</b>%</div>
+ <div id="evLbl"></div>
+ <button class="sbtn" id="btnGoRat">🏰 К ратуше</button>
+ <div id="foeRow" class="hidden">⚠ <b id="sFoes">0</b> разбойников!<br><button class="sbtn" id="btnGoFoe">К разбойникам</button></div>
+</div>
+<div id="card" class="hidden"></div>
+<div id="quick"></div>
+<div id="msgs"></div>
+<div class="modal hidden" id="help"><div class="mbox">
+<h2>❓ Помощь</h2>
+<table>
+<tr><td><b>ЛКМ</b></td><td>выбрать жителя / здание, поставить постройку</td></tr>
+<tr><td><b>WASD / стрелки / зажать ЛКМ</b></td><td>двигать камеру</td></tr>
+<tr><td><b>Колесо мыши</b></td><td>масштаб</td></tr>
+<tr><td><b>ПКМ / Esc</b></td><td>отмена постройки, снятие выделения, закрыть окно</td></tr>
+<tr><td><b>Пробел</b></td><td>пауза / продолжить</td></tr>
+<tr><td><b>1 / 2 / 3</b></td><td>скорость времени 1× / 2× / 5×</td></tr>
+<tr><td><b>E</b></td><td>указы правителя</td></tr>
+<tr><td><b>P</b></td><td>список жителей</td></tr>
+</table>
+<p style="margin-top:10px">Жители сами ходят на работу, едят у ратуши или в таверне и спят по домам ночью. Следите за едой (🍞), спальными местами и настроением: чем оно выше — тем продуктивнее работают жители и тем чаще прибывают переселенцы. Стройте дома, фермы, лесопилку и каменоломню, а казарма и стража защитят от налётов разбойников. Указы правителя (праздник, налоги, усиленная смена) влияют на настроение королевства.</p>
+<button class="cbtn" id="hClose">Закрыть</button>
+</div></div>
+<div class="modal hidden" id="edicts"><div class="mbox">
+<h2>📜 Указы правителя</h2>
+<div id="edictRows"></div>
+<button class="cbtn" id="edClose">Закрыть</button>
+</div></div>
+<div class="modal hidden" id="people"><div class="mbox">
+<h2>👥 Жители королевства</h2>
+<div id="peopleRows"></div>
+<button class="cbtn" id="peClose">Закрыть</button>
+</div></div>
+<div class="modal hidden" id="confirm"><div class="mbox">
+<h2>🔄 Начать заново?</h2>
+<p>Текущее королевство и его сохранение будут удалены безвозвратно.</p>
+<button class="cbtn" id="cfYes">Да, начать заново</button>
+<button class="cbtn" id="cfNo">Отмена</button>
+</div></div>
+<script>
+'use strict';
+// ===== Утилиты =====
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
+// ===== Звук (Web Audio API) =====
+let AC=null,muted=false;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}return AC}
+const SFXP={click:[500,700,.05,'square',.04],build:[150,90,.25,'sawtooth',.1],coin:[900,1400,.12,'square',.06],eat:[300,200,.15,'sine',.06],bad:[220,110,.35,'sawtooth',.09],good:[520,820,.25,'sine',.08],bell:[660,440,.5,'sine',.08],chop:[180,110,.07,'square',.05],raid:[150,80,.6,'sawtooth',.12],feast:[523,1046,.45,'triangle',.09]};
+function sfx(t){if(muted)return;const c=ac();if(!c)return;const p=SFXP[t]||SFXP.click;const ti=c.currentTime;
+ try{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+ o.type=p[3];o.frequency.setValueAtTime(p[0],ti);o.frequency.exponentialRampToValueAtTime(Math.max(1,p[1]),ti+p[2]);
+ g.gain.setValueAtTime(p[4],ti);g.gain.exponentialRampToValueAtTime(.0001,ti+p[2]);o.start(ti);o.stop(ti+p[2]+.03)}catch(e){}}
+// ===== Данные =====
+const N=60,TILE=34;
+const JOB={woodcutter:{n:'Лесоруб',c:'#7a5230'},miner:{n:'Каменолом',c:'#6b7280'},farmer:{n:'Фермер',c:'#4f8f3f'},baker:{n:'Пекарь',c:'#c98f2f'},builder:{n:'Строитель',c:'#b06a2f'},guard:{n:'Стражник',c:'#4a5fb0'},smith:{n:'Кузнец',c:'#8a3f3f'}};
+const TRAITS={hard:{n:'Трудолюбивый'},glutton:{n:'Прожорливый'},sleepy:{n:'Соня'},restlover:{n:'Любит отдых'},grumbler:{n:'Недовольный налогами'}};
+const TKEYS=Object.keys(TRAITS);
+const NAMES_M=['Иван','Фёдор','Григорий','Николай','Борис','Семён','Егор','Матвей','Захар','Прохор','Тихон','Савелий','Лука','Мирон','Демьян'];
+const NAMES_F=['Марфа','Аксинья','Дарья','Прасковья','Ольга','Вера','Любовь','Настасья','Глафира','Евгения','Меланья','Устинья','Злата','Василиса'];
+const RANKS=[[25,'Хутор'],[45,'Деревня'],[70,'Село'],[100,'Городок'],[140,'Город'],[Infinity,'Процветающее королевство']];
+const REMO={wood:'🪵',stone:'🪨',food:'🍞',gold:'🪙'};
+const EMO={ratusha:'🏰',house:'🏠',farm:'🌾',bakery:'🥖',tavern:'🍺',sawmill:'🪚',quarry:'⛏',smith:'⚒',barracks:'🛡'};
+const BLD={
+ ratusha:{n:'Ратуша',w:3,h:3,cost:{},wu:0,roof:'#8a4a2a',desc:'Сердце королевства: склад ресурсов, здесь жители едят и отдыхают.'},
+ house:{n:'Дом',w:2,h:2,cost:{wood:30,stone:5},wu:26,roof:'#a0522d',desc:'Даёт 4 спальных места. Жильё повышает настроение и привлекает переселенцев.'},
+ farm:{n:'Ферма',w:3,h:2,cost:{wood:25,stone:10},wu:40,roof:'#5d8a3a',desc:'Фермеры выращивают еду. До 3 фермеров.'},
+ bakery:{n:'Пекарня',w:2,h:2,cost:{wood:30,stone:15,gold:10},wu:36,roof:'#c98f2f',desc:'Пекарь печёт хлеб. 1 рабочее место.'},
+ tavern:{n:'Таверна',w:3,h:2,cost:{wood:45,stone:20,gold:20},wu:50,roof:'#7a4f6a',desc:'Жители едят и отдыхают здесь: выше настроение. 1 пекарь.'},
+ sawmill:{n:'Лесопилка',w:2,h:2,cost:{wood:35,stone:10},wu:30,roof:'#6b5230',desc:'+15% к работе лесорубов и +4 к переноске.'},
+ quarry:{n:'Каменоломня',w:2,h:2,cost:{wood:20,stone:25},wu:30,roof:'#5a5a66',desc:'+15% к работе каменоломов и +4 к переноске.'},
+ smith:{n:'Кузница',w:2,h:2,cost:{wood:30,stone:30,gold:15},wu:45,roof:'#8a3f3f',desc:'Кузнец куёт инструменты: каждый +2% к скорости всей работы (до 12).'},
+ barracks:{n:'Казарма',w:3,h:2,cost:{wood:40,stone:35,gold:10},wu:55,roof:'#4a5fb0',desc:'Стражники патрулируют и защищают от разбойников. 2 спальных места.'}
+};
+const BUILD_ORDER=['house','farm','bakery','tavern','sawmill','quarry','smith','barracks'];
+// ===== Состояние =====
+let res={wood:0,stone:0,food:0,gold:0};
+let absT=7.5,timeH=7.5,dayN=1,speed=1,tools=0;
+let gMood=0,coldNight=false;
+let edict={over:false,feastCd:0,taxCd:0};
+let bldgs=[],units=[],nodes=[],foes=[];
+let raid=null,raidStolen=false;
+let nextEventT=0,immT=0,complT=0;
+let sel=null,buildSel=null;
+let cam={x:30*TILE,y:30*TILE,z:1};
+let vw=1024,vh=768,hudT=1;
+const noise=Array.from({length:N*N},()=>Math.random());
+const roadSet=new Set();
+const cv=$('cv');
+const ctx=cv.getContext('2d');
+// ===== Сетка и поиск пути (A*, 8 направлений) =====
+const grid=new Uint8Array(N*N);
+const gi=(x,y)=>y*N+x;
+function blocked(x,y){return x<0||y<0||x>=N||y>=N||grid[gi(x,y)]!==0}
+function rebuildGrid(){grid.fill(0);
+ for(const b of bldgs)for(let dx=0;dx<b.w;dx++)for(let dy=0;dy<b.h;dy++)grid[gi(b.tx+dx,b.ty+dy)]=1;
+ for(const nd of nodes)if(nd.amt>0)grid[gi(nd.tx,nd.ty)]=1}
+function nearestFree(x,y){x=clamp(x,0,N-1);y=clamp(y,0,N-1);
+ if(!blocked(x,y))return[x,y];
+ for(let r=1;r<N;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){
+  if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+  const nx=x+dx,ny=y+dy;
+  if(!blocked(nx,ny))return[nx,ny]}
+ return[x,y]}
+function findPath(sx,sy,tx,ty){
+ if(blocked(tx,ty)){const f=nearestFree(tx,ty);tx=f[0];ty=f[1]}
+ if(blocked(sx,sy)){const f=nearestFree(sx,sy);sx=f[0];sy=f[1]}
+ if(sx===tx&&sy===ty)return[];
+ const came=new Map(),g=new Map(),key=(x,y)=>y*N+x;
+ g.set(key(sx,sy),0);
+ const h=(x,y)=>Math.max(Math.abs(x-tx),Math.abs(y-ty));
+ const pq=[[h(sx,sy),sx,sy]];
+ let iter=0;
+ while(pq.length&&iter++<9000){
+  pq.sort((a,b)=>a[0]-b[0]);
+  const cur=pq.shift();const x=cur[1],y=cur[2];
+  if(x===tx&&y===ty){
+   const path=[];let cx=tx,cy=ty;
+   while(!(cx===sx&&cy===sy)){path.push([cx+0.5,cy+0.5]);const p=came.get(key(cx,cy));cx=p[0];cy=p[1]}
+   path.reverse();return path}
+  const gc=g.get(key(x,y));
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+   if(!dx&&!dy)continue;
+   const nx=x+dx,ny=y+dy;
+   if(blocked(nx,ny))continue;
+   if(dx&&dy&&(blocked(x+dx,y)||blocked(x,y+dy)))continue;
+   const ng=gc+((dx&&dy)?1.414:1);
+   const nk=key(nx,ny);
+   if(ng<(g.has(nk)?g.get(nk):1e9)){g.set(nk,ng);came.set(nk,[x,y]);pq.push([ng+h(nx,ny),nx,ny])}}}
+ return[]}
+function walkTo(u,tx,ty){const p=findPath(Math.floor(u.x),Math.floor(u.y),tx,ty);
+ if(!p.length)return false;
+ u.path=p;u.pi=0;return true}
+function moveAlong(u,dt){if(!u.path||u.pi>=u.path.length)return true;
+ let rem=2.1*dt;
+ while(rem>0&&u.pi<u.path.length){
+  const wx=u.path[u.pi][0],wy=u.path[u.pi][1];
+  const dx=wx-u.x,dy=wy-u.y,d=Math.hypot(dx,dy);
+  if(d<=rem){u.x=wx;u.y=wy;rem-=d;u.pi++}
+  else{u.x+=dx/d*rem;u.y+=dy/d*rem;rem=0}}
+ return u.pi>=u.path.length}
+// ближайший свободный тайл рядом с прямоугольником (здание или узел 1x1)
+function adjRect(u,o){let best=null,bd=1e9;
+ for(let x=o.tx-1;x<=o.tx+o.w;x++)for(let y=o.ty-1;y<=o.ty+o.h;y++){
+  if(x>=o.tx&&x<o.tx+o.w&&y>=o.ty&&y<o.ty+o.h)continue;
+  if(blocked(x,y))continue;
+  const d=dist(u.x,u.y,x+0.5,y+0.5);
+  if(d<bd){bd=d;best=[x,y]}}
+ return best}
+function goToB(u,b){const t=adjRect(u,b);
+ if(!t)return false;
+ if(dist(u.x,u.y,t[0]+0.5,t[1]+0.5)<1.2){u.path=[];u.pi=0;return true}
+ return walkTo(u,t[0],t[1])}
+function rectDistPt(u,nd){return dist(u.x,u.y,clamp(u.x,nd.tx,nd.tx+1),clamp(u.y,nd.ty,nd.ty+1))}
+function rectDistB(u,b){return dist(u.x,u.y,clamp(u.x,b.tx,b.tx+b.w),clamp(u.y,b.ty,b.ty+b.h))}
+function atB(u,b){return rectDistB(u,b)<1.45}
+// ===== Время =====
+function phase(){const h=timeH;if(h<5)return'Ночь';if(h<11)return'Утро';if(h<17)return'День';if(h<21)return'Вечер';return'Ночь'}
+function isNight(){return timeH>=21.5||timeH<6.5}
+function isWorkTime(){const h=timeH;
+ if(edict.over)return h>=6.5&&h<20;
+ return(h>=7.5&&h<12)||(h>=13&&h<18)}
+function nightAlpha(){const h=timeH;
+ if(h>=21.5||h<6.5)return .55;
+ if(h>=20&&h<21.5)return .55*(h-20)/1.5;
+ if(h>=6.5&&h<8)return .55*(1-(h-6.5)/1.5);
+ return 0}
+function duskAlpha(){const h=timeH;
+ if(h>=17.5&&h<19.5)return 1-Math.abs(h-18.5);
+ if(h>=6&&h<8)return 1-Math.abs(h-7);
+ return 0}
+function fmtTime(){const h=Math.floor(timeH),m=Math.floor(timeH%1*60);
+ return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+// ===== Места отдыха у построек =====
+function spotNear(b){if(!b)return[30.5,30.5];
+ for(let i=0;i<24;i++){const a=Math.random()*6.283,d=rnd(1.2,4);
+  const x=Math.floor(b.tx+b.w/2+Math.cos(a)*d),y=Math.floor(b.ty+b.h/2+Math.sin(a)*d);
+  if(!blocked(x,y))return[x+0.5,y+0.5]}
+ const t=adjRect({x:b.tx+0.5,y:b.ty+0.5},b);
+ return t?[t[0]+0.5,t[1]+0.5]:[b.tx-0.5,b.ty+0.5]}
+function idleSpot(){return spotNear(ratusha())}
+// ===== Жители =====
+function ratusha(){for(const b of bldgs)if(b.kind==='ratusha')return b;return null}
+function hasB(kind){for(const b of bldgs)if(b.kind===kind&&b.built)return true;return false}
+function bedCap(b){return b.kind==='house'?4:(b.kind==='barracks'?2:0)}
+function assignHome(u){u.home=-1;
+ for(let i=0;i<bldgs.length;i++){const b=bldgs[i];
+  if(!b.built)continue;
+  const cap=bedCap(b);
+  if(!cap)continue;
+  let used=0;for(const v of units)if(v.home===i)used++;
+  if(used<cap){u.home=i;return}}}
+function totalBeds(){let t=0;for(const b of bldgs)if(b.built)t+=bedCap(b);return t}
+function freeBeds(){let used=0;for(const u of units)if(u.home>=0)used++;return totalBeds()-used}
+function pickTrait(){return TKEYS[ri(0,TKEYS.length-1)]}
+function pickName(sex){const arr=sex==='м'?NAMES_M:NAMES_F;return arr[ri(0,arr.length-1)]}
+function freeSpotNear(cx,cy,rad){
+ for(let i=0;i<60;i++){const a=Math.random()*6.283,d=rnd(1,rad);
+  const x=Math.floor(cx+Math.cos(a)*d),y=Math.floor(cy+Math.sin(a)*d);
+  if(!blocked(x,y))return[x+0.5,y+0.5]}
+ const f=nearestFree(Math.floor(cx),Math.floor(cy));
+ return[f[0]+0.5,f[1]+0.5]}
+function eatCost(u){return u.trait==='glutton'?3:2}
+function prodSpeed(u){let s=(0.7+u.mood/100*0.6)*(1+tools*0.02);
+ if(u.trait==='hard')s*=1.25;
+ if(u.job==='woodcutter'&&hasB('sawmill'))s*=1.15;
+ if(u.job==='miner'&&hasB('quarry'))s*=1.15;
+ return s}
+function computeMood(u){let m=30+u.sat*0.25+u.energy*0.15+gMood+u.mmod+tools*0.5;
+ m+=u.home>=0?12:-4;
+ if(u.trait==='grumbler')m-=8;
+ if(u.trait==='restlover'&&(u.mode==='rest'||u.mode==='eat'||u.mode==='goRest'))m+=6;
+ if(raid)m-=10;
+ if(coldNight&&isNight())m-=4;
+ return clamp(m,0,100)}
+function avgMood(){if(!units.length)return 60;let s=0;for(const u of units)s+=u.mood;return s/units.length}
+function spawnVillager(job,x,y,traitK,sex,nm){
+ sex=sex||(Math.random()<.5?'м':'ж');
+ nm=nm||pickName(sex);
+ traitK=traitK||pickTrait();
+ const u={name:nm,sex,job,trait:traitK,x,y,path:[],pi:0,mode:'idle',workT:0,tTimer:0,
+  sat:rnd(60,95),energy:rnd(60,95),hp:100,maxHp:100,mood:60,mmod:0,home:-1,
+  carryW:0,carryK:'',wp:0,tgt:null,node:null,site:null,needFetch:false,fetchAcc:0,fleeT:0};
+ assignHome(u);
+ units.push(u);
+ decide(u);
+ return u}
+function killVillager(u,reason){const i=units.indexOf(u);
+ if(i<0)return;
+ units.splice(i,1);
+ if(sel&&sel.kind==='unit'&&sel.ref===u)sel=null;
+ addMsg('☠ '+u.name+' ('+JOB[u.job].n+') '+reason+'.',true);
+ sfx('bad');refreshAll()}
+function needsTick(u,dgh){
+ if(dgh<=0)return;
+ u.sat-=(u.trait==='glutton'?7.5:5.5)*dgh;
+ if(u.mode==='sleep'){
+  let r=u.home>=0?12:6;
+  if(coldNight)r*=0.72;
+  u.energy=clamp(u.energy+r*dgh,0,100);
+  if(u.home>=0)u.hp=Math.min(u.maxHp,u.hp+1.5*dgh)}
+ else{
+  const dr=4*(u.trait==='sleepy'?1.25:1)*((edict.over&&u.mode==='work')?1.4:1);
+  u.energy=clamp(u.energy-dr*dgh,0,100)}
+ if(u.mode==='rest'||u.mode==='eat')u.energy=clamp(u.energy+3*dgh,0,100);
+ u.mmod*=Math.pow(0.97,dgh);
+ if(u.sat<=0){u.sat=0;u.hp-=3.2*dgh}
+ else if(u.sat>50&&u.energy>30)u.hp=Math.min(u.maxHp,u.hp+2*dgh);
+ u.mood=computeMood(u);
+ if(u.hp<=0)killVillager(u,'погиб от голода и лишений')}
+// ===== Действия жителей =====
+function eatPlace(){for(const b of bldgs)if(b.kind==='tavern'&&b.built)return b;return ratusha()}
+function startEat(u){u.mode='toEat';const t=eatPlace();u.tgt=t;
+ if(!goToB(u,t)){const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}}
+function startSleep(u){u.mode='toSleep';
+ if(u.home>=0&&bldgs[u.home]&&bldgs[u.home].built){
+  u.tgt=bldgs[u.home];
+  if(!goToB(u,u.tgt)){u.tgt=null;const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}}
+ else{u.tgt=null;const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}}
+function nearFoe(u,r){let best=null,bd=r;
+ for(const f of foes){const d=dist(u.x,u.y,f.x,f.y);if(d<bd){bd=d;best=f}}
+ return best}
+function nextWaypoint(u){const r=ratusha();
+ if(!r){u.mode='idle';return}
+ for(let i=0;i<20;i++){const a=Math.random()*6.283,d=rnd(6,14);
+  const x=Math.floor(r.tx+1.5+Math.cos(a)*d),y=Math.floor(r.ty+1.5+Math.sin(a)*d);
+  if(x>0&&y>0&&x<N-1&&y<N-1&&!blocked(x,y)){walkTo(u,x,y);return}}
+ walkTo(u,Math.max(0,r.tx-1),r.ty)}
+function guardLogic(u){
+ const f=nearFoe(u,12);
+ if(f){u.mode='fight';u.tgt=f;walkTo(u,Math.floor(f.x),Math.floor(f.y));return}
+ if(u.mode==='patrol')return;
+ u.mode='patrol';nextWaypoint(u)}
+function findNode(u,nt){let best=null,bd=1e9;
+ for(const nd of nodes){if(nd.t!==nt||nd.amt<=0)continue;
+  const d=dist(u.x,u.y,nd.tx+0.5,nd.ty+0.5);
+  if(d<bd){bd=d;best=nd}}
+ return best}
+function gatherLogic(u,nt,rk){
+ const cap=10+(((rk==='wood'&&hasB('sawmill'))||(rk==='stone'&&hasB('quarry')))?4:0);
+ if(u.carryW>=cap){const r=ratusha();
+  if(!r){u.mode='idle';return}
+  if(atB(u,r)){res[rk]+=u.carryW;res.gold+=1;u.carryW=0;u.carryK='';u.mode='idle';return}
+  if(u.mode!=='deliver'||u.tgt!==r){u.mode='deliver';u.tgt=r;goToB(u,r)}
+  return}
+ let nd=u.node;
+ if(!nd||nd.amt<=0||nd.t!==nt){nd=findNode(u,nt);u.node=nd}
+ if(!nd){if(u.mode!=='rest'&&u.mode!=='goRest'){u.mode='goRest';const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}return}
+ if(rectDistPt(u,nd)<1.5){if(u.mode!=='work'||u.tgt!==nd){u.mode='work';u.tgt=nd;u.workT=0}return}
+ if(u.mode!=='goWork'||u.tgt!==nd){u.mode='goWork';u.tgt=nd;const t=adjRect(u,nd);walkTo(u,t[0],t[1])}}
+function slotFor(kind){return kind==='farm'?3:1}
+function workersAt(b,job){let n=0;
+ for(const v of units)if(v.job===job&&v.tgt===b&&(v.mode==='work'||v.mode==='goWork'))n++;
+ return n}
+function workplaceFor(u,job,kinds){
+ if(u.tgt&&u.tgt.built&&kinds.indexOf(u.tgt.kind)>=0&&workersAt(u.tgt,job)<=slotFor(u.tgt.kind))return u.tgt;
+ for(const b of bldgs)if(b.built&&kinds.indexOf(b.kind)>=0&&workersAt(b,job)<slotFor(b.kind))return b;
+ return null}
+function jobBuilding(u,job,kinds){const f=workplaceFor(u,job,kinds);
+ if(!f){if(u.mode!=='rest'&&u.mode!=='goRest'){u.mode='goRest';const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}return}
+ if(atB(u,f)){if(u.mode!=='work'||u.tgt!==f){u.mode='work';u.tgt=f;u.workT=0}return}
+ if(u.mode!=='goWork'||u.tgt!==f){u.mode='goWork';u.tgt=f;goToB(u,f)}}
+function pickSite(u){let best=null,bw=1e9;
+ for(const b of bldgs){if(b.built)continue;
+  let n=0;for(const v of units)if(v.site===b)n++;
+  const d=dist(u.x,u.y,b.tx,b.ty)+n*8;
+  if(d<bw){bw=d;best=b}}
+ return best}
+function builderLogic(u){
+ if(u.needFetch){const r=ratusha();
+  if(!r)u.needFetch=false;
+  else if(atB(u,r)){u.mode='fetchDone';u.workT=0;return}
+  else{if(u.mode!=='fetch'||u.tgt!==r){u.mode='fetch';u.tgt=r;goToB(u,r)}return}}
+ const site=pickSite(u);
+ if(!site){if(u.mode!=='rest'&&u.mode!=='goRest'){u.mode='goRest';const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}return}
+ if(atB(u,site)){u.mode='work';u.site=site;u.tgt=site;return}
+ if(u.mode!=='deliver'||u.tgt!==site){u.mode='deliver';u.site=site;u.tgt=site;goToB(u,site)}}
+function decide(u){
+ if(u.mode==='fight')return;
+ if(u.mode==='eat'||u.mode==='sleep'||u.mode==='toSleep'||u.mode==='fetchDone')return;
+ u.tTimer=0.4+Math.random()*0.3;
+ if(u.job==='guard'&&foes.length){const f=nearFoe(u,14);
+  if(f){u.mode='fight';u.tgt=f;walkTo(u,Math.floor(f.x),Math.floor(f.y));return}}
+ if(u.sat<=0&&res.food>=eatCost(u)&&u.mode!=='toEat'&&u.mode!=='eat'){startEat(u);return}
+ if(u.sat<=0){if(u.mode!=='hungry'){u.mode='hungry';const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}return}
+ if(u.sat<35&&res.food>=eatCost(u)&&u.mode!=='toEat'&&u.mode!=='eat'&&u.mode!=='toSleep'&&u.mode!=='sleep'){startEat(u);return}
+ if((isNight()||u.energy<12)&&u.mode!=='toSleep'&&u.mode!=='sleep'&&u.mode!=='toEat'&&u.mode!=='eat'){startSleep(u);return}
+ if(!isWorkTime()){if(u.mode!=='rest'&&u.mode!=='goRest'){u.mode='goRest';const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}return}
+ switch(u.job){
+  case 'guard':guardLogic(u);break;
+  case 'builder':builderLogic(u);break;
+  case 'woodcutter':gatherLogic(u,'tree','wood');break;
+  case 'miner':gatherLogic(u,'stone','stone');break;
+  case 'farmer':jobBuilding(u,'farmer',['farm']);break;
+  case 'baker':jobBuilding(u,'baker',['bakery','tavern']);break;
+  case 'smith':jobBuilding(u,'smith',['smith']);break;
+  default:u.mode='idle'}}
+function onArrive(u){
+ u.path=[];u.pi=0;
+ switch(u.mode){
+  case 'toEat':
+   if(res.food>=eatCost(u)){res.food-=eatCost(u);u.mode='eat';u.workT=0;sfx('eat')}
+   else{u.mode='hungry';const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}
+   break;
+  case 'toSleep':u.mode='sleep';break;
+  case 'goRest':u.mode='rest';break;
+  case 'deliver':u.workT=0;u.mode=(u.tgt&&!u.tgt.built)?'work':'idle';break;
+  case 'fetch':u.mode='fetchDone';u.workT=0;break;
+  case 'patrol':nextWaypoint(u);break;
+  default:u.mode='idle'}}
+function doWork(u,dt){
+ if(u.job==='woodcutter'||u.job==='miner'){
+  const nd=u.tgt;
+  if(!nd||nd.amt<=0){u.node=null;u.mode='idle';return}
+  if(rectDistPt(u,nd)>1.6){u.mode='goWork';const t=adjRect(u,nd);walkTo(u,t[0],t[1]);return}
+  u.workT+=dt*prodSpeed(u);
+  if(u.workT>=3){u.workT=0;nd.amt--;u.carryW++;u.carryK=(u.job==='woodcutter'?'wood':'stone');sfx('chop');
+   if(nd.amt<=0)rebuildGrid()}
+  return}
+ if(u.job==='farmer'){u.workT+=dt;if(u.workT>=7){u.workT=0;res.food+=7*prodSpeed(u)}return}
+ if(u.job==='baker'){u.workT+=dt;if(u.workT>=8){u.workT=0;res.food+=4*prodSpeed(u)}return}
+ if(u.job==='smith'){
+  if(tools>=12){u.mode='goRest';const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]));return}
+  u.workT+=dt;
+  if(u.workT>=25){u.workT=0;tools++;addMsg('🔨 Кузнец '+u.name+' изготовил инструмент ('+tools+'/12).');sfx('build')}
+  return}
+ if(u.job==='builder'){
+  const b=u.site||u.tgt;
+  if(!b||b.built){u.mode='idle';u.site=null;return}
+  if(!atB(u,b)){u.mode='deliver';u.tgt=b;goToB(u,b);return}
+  const dp=prodSpeed(u)*dt;
+  b.prog=Math.min(b.need,b.prog+dp);
+  u.fetchAcc+=dp;
+  if(u.fetchAcc>=8){u.needFetch=true;u.fetchAcc=0;u.mode='idle'}
+  if(b.prog>=b.need)finishBuild(b);
+  return}
+ u.mode='idle'}
+function doFight(u,dt){const f=u.tgt;
+ if(!f||f.hp<=0){u.tgt=null;u.mode='idle';return}
+ const d=dist(u.x,u.y,f.x,f.y);
+ if(d>1.4){if(moveAlong(u,dt))walkTo(u,Math.floor(f.x),Math.floor(f.y))}
+ else{f.hp-=10*prodSpeed(u)*dt;
+  if(Math.random()<dt*2)sfx('chop');
+  if(f.hp<=0){res.gold+=10;u.tgt=null;u.mode='idle';addMsg('⚔ Стражник '+u.name+' сразил разбойника! +10🪙');sfx('good')}}}
+function updateVillager(u,dt,dgh){
+ needsTick(u,dgh);
+ if(u.hp<=0)return;
+ u.tTimer-=dt;
+ if(u.tTimer<=0)decide(u);
+ switch(u.mode){
+  case 'goWork':case 'toEat':case 'toSleep':case 'goRest':case 'deliver':case 'fetch':case 'hungry':case 'patrol':
+   if(moveAlong(u,dt))onArrive(u);
+   break;
+  case 'work':doWork(u,dt);break;
+  case 'eat':u.workT+=dt;if(u.workT>=4){u.sat=100;u.workT=0;u.mode='idle'}break;
+  case 'sleep':{const wake=u.trait==='sleepy'?7.5:6.5;
+   if((timeH>=wake&&timeH<12)||(u.energy>=97&&!isNight()))u.mode='idle';break}
+  case 'rest':if(isWorkTime())u.mode='idle';break;
+  case 'fetchDone':u.workT+=dt;if(u.workT>=1.5){u.needFetch=false;u.fetchAcc=0;u.workT=0;u.mode='idle'}break;
+  case 'fight':doFight(u,dt);break;
+  case 'idle':if(Math.random()<dt*0.15){const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}break}
+ u.fleeT-=dt;
+ if(raid&&u.job!=='guard'&&u.fleeT<=0){
+  let scared=false;
+  for(const f of foes)if(dist(u.x,u.y,f.x,f.y)<4){scared=true;break}
+  if(scared){u.fleeT=4;u.mmod-=2;const s=idleSpot();walkTo(u,Math.floor(s[0]),Math.floor(s[1]))}}}
+function actionText(u){switch(u.mode){
+ case 'goWork':return 'Идёт на работу';
+ case 'work':switch(u.job){case 'woodcutter':return 'Рубит лес';case 'miner':return 'Добывает камень';case 'farmer':return 'Работает на ферме';case 'baker':return 'Печёт хлеб';case 'smith':return 'Куёт инструменты';case 'builder':return 'Строит здание';case 'guard':return 'Несёт дозор';default:return 'Работает'};
+ case 'toEat':return 'Идёт поесть';
+ case 'eat':return 'Ест';
+ case 'toSleep':return 'Идёт спать';
+ case 'sleep':return u.home>=0?'Спит в доме':'Спит на улице';
+ case 'goRest':return 'Идёт отдыхать';
+ case 'rest':return 'Отдыхает';
+ case 'deliver':return(u.tgt&&!u.tgt.built)?'Несёт материалы на стройку':'Несёт ресурсы на склад';
+ case 'fetch':case 'fetchDone':return 'Берёт материалы со склада';
+ case 'hungry':return 'Голодает!';
+ case 'fight':return 'Сражается с разбойником!';
+ case 'patrol':return 'Патрулирует';
+ default:return 'Прогуливается'}}
+// ===== Постройки =====
+function addB(kind,tx,ty,built){const d=BLD[kind];
+ const b={kind,tx,ty,w:d.w,h:d.h,built:!!built,prog:built?d.wu:0,need:d.wu};
+ bldgs.push(b);rebuildGrid();return b}
+function canPlace(kind,tx,ty){const d=BLD[kind];
+ for(let dx=0;dx<d.w;dx++)for(let dy=0;dy<d.h;dy++){
+  const x=tx+dx,y=ty+dy;
+  if(x<1||y<1||x>=N-1||y>=N-1||grid[gi(x,y)])return false}
+ return true}
+function canAfford(kind){const c=BLD[kind].cost;for(const k in c)if(res[k]<c[k])return false;return true}
+function pay(kind){const c=BLD[kind].cost;for(const k in c)res[k]-=c[k]}
+function costStr(c){const out=[];for(const k in c)out.push(REMO[k]+c[k]);return out.join(' ')}
+function addRoads(){roadSet.clear();const r=ratusha();if(!r)return;
+ for(const b of bldgs){if(b===r)continue;
+  const t=adjRect({x:r.tx+1.5,y:r.ty-0.5},b);
+  if(!t)continue;
+  const p=findPath(r.tx+1,Math.max(0,r.ty-1),t[0],t[1]);
+  for(const q of p)roadSet.add(Math.floor(q[0])+','+Math.floor(q[1]))}}
+function finishBuild(b){if(b.built)return;
+ b.built=true;b.prog=b.need;rebuildGrid();addRoads();
+ sfx('build');
+ addMsg('🏗 Постройка завершена: '+BLD[b.kind].n+'!');
+ for(const u of units)if(u.home<0)assignHome(u);
+ refreshAll()}
+// ===== Разбойники =====
+function startRaid(){if(raid)return;
+ const n=2+Math.floor(dayN/2);
+ raid={};raidStolen=false;
+ for(let i=0;i<n;i++){
+  const side=ri(0,3);
+  const sp=[[rnd(3,N-3),1.5],[rnd(3,N-3),N-2.5],[1.5,rnd(3,N-3)],[N-2.5,rnd(3,N-3)]][side];
+  foes.push({x:sp[0],y:sp[1],ex:sp[0],ey:sp[1],hp:40+10*dayN,mhp:40+10*dayN,phase:'walk',t:0})}
+ addMsg('⚠ Налёт разбойников! '+n+' разбойников идут к ратуше!',true);
+ sfx('raid');refreshAll()}
+function foeMove(f,gx,gy,dt){const dx=gx-f.x,dy=gy-f.y,d=Math.hypot(dx,dy);
+ if(d<0.1)return true;
+ const sp=1.6*dt;
+ if(d<=sp){f.x=gx;f.y=gy;return true}
+ f.x+=dx/d*sp;f.y+=dy/d*sp;return false}
+function updateFoe(f,dt){
+ for(const u of units)if(dist(u.x,u.y,f.x,f.y)<1.5){u.hp-=8*dt;if(u.hp<=0)killVillager(u,'погиб в налёте разбойников')}
+ const r=ratusha();
+ if(!r){f.hp=-1;return}
+ if(f.phase==='walk'){
+  if(rectDistB({x:f.x,y:f.y},r)<1.6){f.phase='steal';f.t=0}
+  else foeMove(f,r.tx+1.5,r.ty+1.5,dt)}
+ else if(f.phase==='steal'){
+  f.t+=dt;
+  if(f.t>=6){const tf=Math.min(25,res.food),tg=Math.min(15,res.gold);
+   res.food-=tf;res.gold-=tg;raidStolen=true;gMood-=8;
+   addMsg('💸 Разбойники разграбили склад: −'+tf+'🍞, −'+tg+'🪙!',true);
+   sfx('bad');f.phase='flee'}}
+ else{if(foeMove(f,f.ex,f.ey,dt))f.hp=-1}}
+function endRaid(){raid=null;
+ if(raidStolen)addMsg('😱 Налёт окончен: разбойники ушли с добычей.',true);
+ else{gMood+=5;addMsg('🎉 Налёт разбойников отбит! Жители гордятся стражей.');sfx('good')}
+ raidStolen=false;refreshAll()}
+// ===== События =====
+function fireEvent(){
+ const roll=Math.random();
+ if(roll<0.20){res.food+=50;gMood+=4;addMsg('🌾 Урожайный сезон! +50 еды.');sfx('good')}
+ else if(roll<0.45)startRaid();
+ else if(roll<0.62){coldNight=true;addMsg('❄ Непогода! Холодная ночь — жители будут мёрзнуть.',true);sfx('bad')}
+ else if(roll<0.82){res.gold+=80;gMood+=5;addMsg('🐫 Караван прибыл: +80 золота.');sfx('coin')}
+ else{const fb=freeBeds();
+  if(fb>0){const n=Math.min(ri(1,2),fb);for(let i=0;i<n;i++)immigrate()}
+  else{res.gold+=40;addMsg('🐫 Путники заплатили за ночлег: +40 золота.');sfx('coin')}}
+ refreshAll()}
+function updateEvents(){
+ if(absT>=nextEventT){fireEvent();nextEventT=absT+rnd(2,4.5)}
+ if(absT>=immT){immT=absT+4;tryImmigrate()}
+ if(absT>=complT){complT=absT+2;
+  if(units.length&&avgMood()<30){addMsg('😠 Жители жалуются на условия жизни!',true);gMood-=2}}}
+function freeSlot(kind,job){
+ for(const b of bldgs)if(b.kind===kind&&b.built&&workersAt(b,job)<slotFor(kind))return true;
+ return false}
+function pickJob(){const w0=[['builder',3],['woodcutter',3],['miner',2],['guard',2],
+ ['farmer',freeSlot('farm','farmer')?3:0],
+ ['baker',(freeSlot('bakery','baker')||freeSlot('tavern','baker'))?2:0],
+ ['smith',freeSlot('smith','smith')?2:0]];
+ let tot=0;for(const e of w0)tot+=e[1];
+ if(tot<=0)return 'builder';
+ let r=Math.random()*tot;
+ for(const e of w0){r-=e[1];if(r<=0)return e[0]}
+ return 'builder'}
+function immigrate(){const r=ratusha();if(!r)return;
+ const s=freeSpotNear(r.tx+1.5,r.ty+1.5,4);
+ const u=spawnVillager(pickJob(),s[0],s[1]);
+ addMsg('👋 Прибыл переселенец: '+u.name+' — '+JOB[u.job].n);
+ sfx('good');refreshAll()}
+function tryImmigrate(){if(avgMood()>=65&&res.food>=40&&freeBeds()>0)immigrate()}
+function rank(){const built=bldgs.filter(b=>b.built&&b.kind!=='ratusha').length;
+ const sc=units.length*2+built*3+avgMood()/10;
+ for(const p of RANKS)if(sc<p[0])return p[1];
+ return 'Процветающее королевство'}
+function onNewDay(){coldNight=false;addMsg('📅 Наступил день '+dayN+'.');sfx('bell');refreshAll()}
+// ===== Указы =====
+function doFeast(){if(edict.feastCd>0)return;
+ if(res.food<40||res.gold<60){addMsg('Недостаточно ресурсов для праздника (40🍞, 60🪙).',true);return}
+ res.food-=40;res.gold-=60;edict.feastCd=20;gMood+=22;
+ for(const u of units){u.energy=clamp(u.energy+15,0,100);u.mmod+=3}
+ addMsg('🎉 Фестиваль! Настроение королевства выросло.');sfx('feast');refreshAll()}
+function doTax(){if(edict.taxCd>0)return;
+ edict.taxCd=16;const g=units.length*8;res.gold+=g;
+ for(const u of units)u.mmod-=(u.trait==='grumbler'?24:12);
+ addMsg('💰 Налоговый сбор: +'+g+' золота. Жители недовольны.');sfx('coin');refreshAll()}
+function toggleOver(){edict.over=!edict.over;
+ addMsg(edict.over?'⏱ Усиленная смена включена: дольше работа, быстрее усталость.':'⏱ Усиленная смена отключена.');
+ refreshAll()}
+// ===== Мир =====
+function nearBldg(x,y,r){for(const b of bldgs)if(x>=b.tx-r&&x<b.tx+b.w+r&&y>=b.ty-r&&y<b.ty+b.h+r)return true;return false}
+function genWorld(){
+ bldgs=[];units=[];nodes=[];foes=[];roadSet.clear();
+ res={wood:150,stone:80,food:80,gold:60};
+ absT=7.5;timeH=7.5;dayN=1;tools=0;gMood=0;coldNight=false;
+ edict={over:false,feastCd:0,taxCd:0};raid=null;raidStolen=false;sel=null;buildSel=null;
+ nextEventT=7.5+rnd(2,4.5);immT=7.5+4;complT=7.5+2;
+ const cx=28,cy=28;
+ addB('ratusha',cx,cy,true);
+ addB('house',cx+4,cy-1,true);
+ addB('house',cx+4,cy+2,true);
+ addB('farm',cx-6,cy+2,true);
+ rebuildGrid();
+ let tries=0;
+ while(nodes.filter(n=>n.t==='tree').length<34&&tries++<4000){
+  const x=ri(2,N-3),y=ri(2,N-3);
+  if(grid[gi(x,y)]||nearBldg(x,y,2))continue;
+  if(Math.abs(x-cx)<8&&Math.abs(y-cy)<8)continue;
+  if(nodes.some(n=>n.tx===x&&n.ty===y))continue;
+  nodes.push({t:'tree',tx:x,ty:y,w:1,h:1,amt:40})}
+ tries=0;
+ while(nodes.filter(n=>n.t==='stone').length<22&&tries++<4000){
+  const x=ri(2,N-3),y=ri(2,N-3);
+  if(grid[gi(x,y)]||nearBldg(x,y,2))continue;
+  if(Math.abs(x-cx)<8&&Math.abs(y-cy)<8)continue;
+  if(nodes.some(n=>n.tx===x&&n.ty===y))continue;
+  nodes.push({t:'stone',tx:x,ty:y,w:1,h:1,amt:50})}
+ rebuildGrid();
+ const jobs=['woodcutter','woodcutter','miner','farmer','farmer','farmer','builder','builder','guard','smith'];
+ for(const j of jobs){const s=freeSpotNear(cx+1.5,cy+1.5,5);spawnVillager(j,s[0],s[1])}
+ addRoads();
+ cam={x:(cx+1.5)*TILE,y:(cy+1.5)*TILE,z:1}}
+function newGame(){genWorld();refreshAll();
+ addMsg('🏰 Добро пожаловать, правитель! Стройте, развивайте и следите за жителями.')}
+// ===== Сохранение =====
+function save(){try{
+ const s={v:1,res,absT,tools,gMood,coldNight,edict,nextEventT,immT,complT,
+  bldgs:bldgs.map(b=>[b.kind,b.tx,b.ty,b.built?1:0,Math.round(b.prog)]),
+  units:units.map(u=>[u.name,u.sex,u.job,u.trait,+u.x.toFixed(2),+u.y.toFixed(2),Math.round(u.sat),Math.round(u.energy),Math.round(u.hp),u.home,u.mmod?+u.mmod.toFixed(1):0]),
+  nodes:nodes.map(n=>[n.t,n.tx,n.ty,n.amt])};
+ localStorage.setItem('kingdom_save_v1',JSON.stringify(s));
+ const el=$('saveLbl');
+ if(el){el.textContent='Сохранено ✓';setTimeout(()=>{el.textContent=''},1500)}}catch(e){}}
+function load(){try{
+ const raw=localStorage.getItem('kingdom_save_v1');
+ if(!raw)return false;
+ const s=JSON.parse(raw);
+ res=s.res;absT=s.absT;tools=s.tools||0;gMood=s.gMood||0;coldNight=!!s.coldNight;
+ edict=Object.assign({over:false,feastCd:0,taxCd:0},s.edict);
+ nextEventT=s.nextEventT;immT=s.immT;complT=s.complT||s.immT;
+ bldgs=s.bldgs.map(a=>{const d=BLD[a[0]];return{kind:a[0],tx:a[1],ty:a[2],w:d.w,h:d.h,built:!!a[3],prog:a[4],need:d.wu}});
+ nodes=s.nodes.map(a=>({t:a[0],tx:a[1],ty:a[2],w:1,h:1,amt:a[3]}));
+ rebuildGrid();
+ units=[];
+ for(const a of s.units){
+  const u=spawnVillager(a[2],a[4],a[5],a[3],a[1],a[0]);
+  u.sat=a[6];u.energy=a[7];u.hp=a[8];
+  u.home=(a[9]===-1||a[9]===undefined)?-1:Math.min(a[9],bldgs.length-1);
+  u.mmod=a[10]||0}
+ foes=[];raid=null;sel=null;
+ timeH=absT%24;
+ return true}catch(e){return false}}
+// ===== Интерфейс =====
+function addMsg(t,bad){const m=$('msgs');
+ const d=document.createElement('div');
+ d.className='msg'+(bad?' bad':'');
+ d.textContent=t;
+ m.appendChild(d);
+ while(m.children.length>6)m.removeChild(m.firstChild);
+ setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d)},bad?8000:6000)}
+function summary(){
+ let work=0,sleep=0,eat=0,rest=0,idlec=0;
+ for(const u of units){const m=u.mode;
+  if(m==='sleep'||m==='toSleep')sleep++;
+  else if(m==='eat'||m==='toEat')eat++;
+  else if(m==='rest'||m==='goRest')rest++;
+  else if(m==='work'||m==='goWork'||m==='fight'||m==='patrol'||m==='deliver'||m==='fetch'||m==='fetchDone')work++;
+  else idlec++}
+ const homeless=units.filter(u=>u.home<0).length;
+ const hungry=units.filter(u=>u.sat<=0).length;
+ return{all:units.length,work,sleep,eat,rest,idle:idlec,homeless,hungry,mood:Math.round(avgMood())}}
+function refreshTop(){
+ $('rWood').textContent=Math.floor(res.wood);
+ $('rStone').textContent=Math.floor(res.stone);
+ $('rFood').textContent=Math.floor(res.food);
+ $('rGold').textContent=Math.floor(res.gold);
+ $('rTools').textContent=tools;
+ $('rPop').textContent=units.length+' / '+totalBeds()+'🛏';
+ $('rRank').textContent=rank();
+ $('rTime').textContent='📅 День '+dayN+' · '+phase()+' '+fmtTime();
+ $('sp0').classList.toggle('on',speed===0);
+ $('sp1').classList.toggle('on',speed===1);
+ $('sp2').classList.toggle('on',speed===2);
+ $('sp5').classList.toggle('on',speed===5)}
+function refreshSummary(){const s=summary();
+ $('sAll').textContent=s.all;
+ $('sWork').textContent=s.work;
+ $('sSleep').textContent=s.sleep;
+ $('sEat').textContent=s.eat;
+ $('sRest').textContent=s.rest;
+ $('sIdle').textContent=s.idle;
+ $('sHomeless').textContent=s.homeless;
+ $('sHungry').textContent=s.hungry;
+ $('sMood').textContent=s.mood}
+function bar(v,color){return '<div class="bar"><i style="width:'+clamp(v,0,100).toFixed(0)+'%;background:'+color+'"></i></div>'}
+function refreshCard(){const el=$('card');
+ if(!sel){el.classList.add('hidden');el.innerHTML='';return}
+ el.classList.remove('hidden');
+ if(sel.kind==='unit'){const u=sel.ref;
+  el.innerHTML='<h3>'+u.name+' '+(u.sex==='м'?'♂':'♀')+'</h3>'
+  +'<div>'+JOB[u.job].n+' · '+TRAITS[u.trait].n+'</div>'
+  +'<div style="margin-top:6px">Настроение: '+Math.round(u.mood)+'%</div>'+bar(u.mood,'#e8b23a')
+  +'<div>Сытость</div>'+bar(u.sat,'#6fbf4a')
+  +'<div>Бодрость</div>'+bar(u.energy,'#5a9bd8')
+  +'<div>Здоровье</div>'+bar(u.hp,'#d86a5a')
+  +'<div style="margin-top:4px">Действие: '+actionText(u)+'</div>'
+  +(u.home>=0&&bldgs[u.home]?'<div>Живёт: '+BLD[bldgs[u.home].kind].n+'</div>':'<div>Живёт: без крова</div>')
+  +'<button class="cbtn" id="cardClose">Закрыть</button>'}
+ else{const b=sel.ref,d=BLD[b.kind];
+  const beds=bedCap(b);
+  let used=0;if(beds)for(const v of units)if(v.home===bldgs.indexOf(b))used++;
+  el.innerHTML='<h3>'+EMO[b.kind]+' '+d.n+'</h3><div>'+d.desc+'</div>'
+  +(!b.built?'<div style="margin-top:6px">Стройка: '+Math.floor(b.prog)+'/'+b.need+'</div>'+bar(b.prog/b.need*100,'#e8b23a'):'<div style="margin-top:6px">✅ Построено</div>')
+  +(beds?'<div>Спальные места: '+used+'/'+beds+'</div>':'')
+  +'<button class="cbtn" id="cardClose">Закрыть</button>'}
+ const cc=$('cardClose');
+ if(cc)cc.onclick=()=>{sel=null;refreshCard()}}
+function rebuildCmds(){const q=$('quick');q.innerHTML='';
+ for(const k of BUILD_ORDER){const d=BLD[k];
+  const b=document.createElement('button');
+  b.className='qbtn'+(buildSel===k?' on':'');
+  b.innerHTML=EMO[k]+' '+d.n+'<br><small>'+costStr(d.cost)+'</small>';
+  b.onclick=()=>{buildSel=(buildSel===k?null:k);rebuildCmds();sfx('click')};
+  q.appendChild(b)}
+ const c=document.createElement('button');
+ c.className='qbtn cancel';
+ c.textContent='✖ Отмена';
+ c.onclick=()=>{buildSel=null;rebuildCmds()};
+ q.appendChild(c)}
+function refreshCmdAfford(){const q=$('quick');
+ const btns=q.querySelectorAll('.qbtn');
+ BUILD_ORDER.forEach((k,i)=>{const el=btns[i];if(el)el.classList.toggle('poor',!canAfford(k))})}
+function edictRow(title,desc,cd,fn){const d=document.createElement('div');
+ d.className='erow';
+ d.innerHTML='<div><b>'+title+'</b><small>'+desc+'</small></div>';
+ const b=document.createElement('button');
+ b.className='ebtn';
+ b.textContent=cd>0?'Откат: '+Math.ceil(cd)+'ч':'Выполнить';
+ b.disabled=cd>0;
+ b.onclick=fn;
+ d.appendChild(b);
+ return d}
+function renderEdicts(){const rows=$('edictRows');rows.innerHTML='';
+ rows.appendChild(edictRow('🎉 Фестиваль','Тратит 40🍞 и 60🪙: настроение +22, жители отдыхают и набираются сил. Откат 20ч.',edict.feastCd,()=>{doFeast();renderEdicts()}));
+ rows.appendChild(edictRow('💰 Налоговый сбор','+'+(units.length*8)+'🪙 в казну, но настроение −12 (обидчивые жители −24). Откат 16ч.',edict.taxCd,()=>{doTax();renderEdicts()}));
+ const b=document.createElement('button');
+ b.className='ebtn'+(edict.over?' on':'');
+ b.textContent=edict.over?'⏱ Усиленная смена: ВКЛ (выключить)':'⏱ Усиленная смена: ВЫКЛ (включить)';
+ b.onclick=()=>{toggleOver();renderEdicts()};
+ rows.appendChild(b)}
+function renderPeople(){const r=$('peopleRows');r.innerHTML='';
+ for(const u of units){const d=document.createElement('div');
+  d.className='prow';
+  d.innerHTML='<span class="dot" style="background:'+JOB[u.job].c+'"></span><b>'+u.name+'</b> — '+JOB[u.job].n+' ('+TRAITS[u.trait].n+') · настроение '+Math.round(u.mood)+'% · '+actionText(u);
+  d.onclick=()=>{sel={kind:'unit',ref:u};cam.x=u.x*TILE;cam.y=u.y*TILE;closeModals();refreshAll()};
+  r.appendChild(d)}}
+function showModal(id){const ms=['help','edicts','people','confirm'];
+ for(const m of ms)$(m).classList.toggle('hidden',m!==id)}
+function closeModals(){for(const m of['help','edicts','people','confirm'])$(m).classList.add('hidden')}
+function refreshAll(){refreshTop();refreshSummary();refreshCard();rebuildCmds()}
+function updHud(){
+ if(sel&&sel.kind==='unit'&&units.indexOf(sel.ref)<0)sel=null;
+ if(sel&&sel.kind==='bldg'&&bldgs.indexOf(sel.ref)<0)sel=null;
+ refreshTop();refreshSummary();
+ if(sel)refreshCard();
+ refreshCmdAfford();
+ $('foeRow').classList.toggle('hidden',!foes.length);
+ $('sFoes').textContent=foes.length;
+ let ev='';
+ if(coldNight)ev+='❄ Холодная ночь\n';
+ if(edict.over)ev+='⏱ Усиленная смена\n';
+ if(raid)ev+='⚠ НАЛЁТ РАЗБОЙНИКОВ!\n';
+ $('evLbl').textContent=ev}
+// ===== Рендер =====
+function resize(){vw=window.innerWidth;vh=window.innerHeight;cv.width=vw;cv.height=vh}
+window.addEventListener('resize',resize);
+function w2s(wx,wy){return[(wx*TILE-cam.x)*cam.z+vw/2,(wy*TILE-cam.y)*cam.z+vh/2]}
+function s2w(px,py){return[(px-vw/2)/cam.z/TILE+cam.x/TILE,(py-vh/2)/cam.z/TILE+cam.y/TILE]}
+function drawNode(nd){const s=w2s(nd.tx+0.5,nd.ty+0.5);
+ const px=s[0],py=s[1],ts=TILE*cam.z;
+ if(px<-ts||py<-ts||px>vw+ts||py>vh+ts)return;
+ ctx.fillStyle='rgba(0,0,0,.25)';
+ ctx.beginPath();ctx.ellipse(px+ts*0.15,py+ts*0.25,ts*0.32,ts*0.16,0,0,7);ctx.fill();
+ if(nd.t==='tree'){
+  ctx.fillStyle='#6b4a2a';ctx.fillRect(px-ts*0.06,py-ts*0.1,ts*0.12,ts*0.35);
+  ctx.fillStyle='#2f6b2f';ctx.beginPath();ctx.arc(px,py-ts*0.15,ts*0.34,0,7);ctx.fill();
+  ctx.fillStyle='#3f8a3a';ctx.beginPath();ctx.arc(px-ts*0.08,py-ts*0.22,ts*0.24,0,7);ctx.fill();
+  if(nd.amt<15){ctx.fillStyle='#7a5230';ctx.beginPath();ctx.arc(px,py-ts*0.05,ts*0.2,0,7);ctx.fill()}}
+ else{
+  ctx.fillStyle='#7d8288';ctx.beginPath();ctx.arc(px,py,ts*0.3,0,7);ctx.fill();
+  ctx.fillStyle='#98a0a8';ctx.beginPath();ctx.arc(px-ts*0.07,py-ts*0.07,ts*0.18,0,7);ctx.fill()}}
+function drawBldg(b){const d=BLD[b.kind];
+ const s=w2s(b.tx,b.ty);
+ const ts=TILE*cam.z,w=d.w*ts,h=d.h*ts;
+ if(s[0]>vw||s[1]>vh||s[0]+w<0||s[1]+h<0)return;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(s[0]+ts*0.18,s[1]+ts*0.22,w,h);
+ if(!b.built){
+  ctx.fillStyle='rgba(160,130,90,.45)';ctx.fillRect(s[0],s[1],w,h);
+  ctx.strokeStyle='#7a5a30';ctx.lineWidth=Math.max(1,ts*0.08);ctx.strokeRect(s[0],s[1],w,h);
+  ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+w,s[1]+h);ctx.moveTo(s[0]+w,s[1]);ctx.lineTo(s[0],s[1]+h);ctx.stroke();
+  ctx.fillStyle='#333';ctx.fillRect(s[0]+2,s[1]+h-8,w-4,6);
+  ctx.fillStyle='#e8b23a';ctx.fillRect(s[0]+2,s[1]+h-8,(w-4)*b.prog/b.need,6)}
+ else{
+  ctx.fillStyle='#c9b28a';ctx.fillRect(s[0],s[1],w,h);
+  ctx.fillStyle=d.roof;ctx.fillRect(s[0]+ts*0.12,s[1]+ts*0.12,w-ts*0.24,h-ts*0.24);
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(s[0]+ts*0.12,s[1]+ts*0.12,w-ts*0.24,ts*0.18);
+  ctx.fillStyle='#5a3a1e';ctx.fillRect(s[0]+w/2-ts*0.15,s[1]+h-ts*0.45,ts*0.3,ts*0.45);
+  if(b.kind==='ratusha'){
+   ctx.fillStyle='#6b4a2a';ctx.fillRect(s[0]+w-ts*0.35,s[1]-ts*0.55,ts*0.08,ts*0.6);
+   ctx.fillStyle='#b03a3a';ctx.fillRect(s[0]+w-ts*0.27,s[1]-ts*0.55,ts*0.45,ts*0.28)}}
+ if(b.kind==='ratusha'){
+  ctx.fillStyle='#ffd76a';ctx.font=Math.max(10,ts*0.5)+'px sans-serif';
+  ctx.fillText('🏰',s[0]+w/2-ts*0.25,s[1]+h*0.55)}}
+function drawBars(u,px,py,ts){const w=ts*0.9;
+ const bx=px-w/2,by=py-ts*0.85;
+ ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(bx-1,by-1,w+2,13);
+ ctx.fillStyle='#6fbf4a';ctx.fillRect(bx,by,w*clamp(u.sat,0,100)/100,3.5);
+ ctx.fillStyle='#5a9bd8';ctx.fillRect(bx,by+4.5,w*clamp(u.energy,0,100)/100,3.5);
+ ctx.fillStyle='#d86a5a';ctx.fillRect(bx,by+9,w*clamp(u.hp,0,100)/100,3.5)}
+function drawUnit(u,selected){const s=w2s(u.x,u.y);
+ const px=s[0],py=s[1],ts=TILE*cam.z,r=ts*0.28;
+ if(px<-40||py<-40||px>vw+40||py>vh+40)return;
+ ctx.fillStyle='rgba(0,0,0,.3)';
+ ctx.beginPath();ctx.ellipse(px,py+r*0.75,r*0.95,r*0.45,0,0,7);ctx.fill();
+ ctx.fillStyle=JOB[u.job].c;
+ ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();
+ ctx.fillStyle='#e8c39e';
+ ctx.beginPath();ctx.arc(px,py-r*0.95,r*0.55,0,7);ctx.fill();
+ if(u.carryW>0){ctx.fillStyle=u.carryK==='wood'?'#7a5230':'#8b9096';ctx.fillRect(px+r*0.5,py-r*1.5,r*0.7,r*0.7)}
+ if(u.mode==='sleep'){ctx.fillStyle='#e8f0ff';ctx.font=Math.max(9,ts*0.32)+'px sans-serif';ctx.fillText('Z',px+r*0.8,py-r*1.4)}
+ if(selected){ctx.strokeStyle='#ffd76a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,r+3,0,7);ctx.stroke();drawBars(u,px,py,ts)}
+ else if(cam.z>0.9){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(px-ts*0.42,py-ts*0.62,ts*0.84,4);
+  ctx.fillStyle='#6fbf4a';ctx.fillRect(px-ts*0.42,py-ts*0.62,ts*0.84*clamp(u.sat,0,100)/100,4)}}
+function drawFoe(f){const s=w2s(f.x,f.y);
+ const px=s[0],py=s[1],ts=TILE*cam.z,r=ts*0.3;
+ ctx.fillStyle='rgba(0,0,0,.3)';
+ ctx.beginPath();ctx.ellipse(px,py+r*0.75,r*0.95,r*0.45,0,0,7);ctx.fill();
+ ctx.fillStyle='#8a2a2a';
+ ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();
+ ctx.fillStyle='#2a2a2a';ctx.fillRect(px-r,py-r*0.9,r*2,r*0.35);
+ ctx.fillStyle='#d86a5a';ctx.fillRect(px-r,py-r*1.7,r*2*clamp(f.hp,0,f.mhp)/f.mhp,4)}
+function drawWindows(){const ts=TILE*cam.z;
+ for(const b of bldgs){if(!b.built)continue;
+  if(b.kind!=='house'&&b.kind!=='tavern'&&b.kind!=='ratusha')continue;
+  const s=w2s(b.tx,b.ty);
+  if(s[0]>vw||s[1]>vh||s[0]+b.w*ts<0||s[1]+b.h*ts<0)continue;
+  const w=b.w*ts,h=b.h*ts;
+  ctx.fillStyle='#ffd76a';
+  ctx.fillRect(s[0]+ts*0.3,s[1]+h*0.35,ts*0.22,ts*0.22);
+  ctx.fillRect(s[0]+w-ts*0.52,s[1]+h*0.35,ts*0.22,ts*0.22)}}
+function drawGhost(){if(!buildSel)return;
+ const wpt=s2w(mouse.x,mouse.y);
+ const tx=Math.floor(wpt[0]),ty=Math.floor(wpt[1]);
+ const d=BLD[buildSel];
+ const okp=canPlace(buildSel,tx,ty);
+ const s=w2s(tx,ty),ts=TILE*cam.z;
+ ctx.fillStyle=okp?'rgba(80,220,80,.4)':'rgba(220,60,60,.4)';
+ ctx.fillRect(s[0],s[1],d.w*ts,d.h*ts);
+ ctx.strokeStyle=okp?'#4fd84f':'#ff5050';ctx.lineWidth=2;ctx.strokeRect(s[0],s[1],d.w*ts,d.h*ts)}
+function render(){
+ ctx.fillStyle='#467636';ctx.fillRect(0,0,vw,vh);
+ const w0=s2w(0,0),w1=s2w(vw,vh);
+ const x0=Math.max(0,Math.floor(w0[0])-1),y0=Math.max(0,Math.floor(w0[1])-1);
+ const x1=Math.min(N-1,Math.ceil(w1[0])+1),y1=Math.min(N-1,Math.ceil(w1[1])+1);
+ const ts=TILE*cam.z;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  const s=w2s(x,y);
+  ctx.fillStyle=roadSet.has(x+','+y)?'#9b8352':(noise[y*N+x]<0.33?'#4a7c3a':(noise[y*N+x]<0.66?'#518740':'#467636'));
+  ctx.fillRect(s[0],s[1],ts+1,ts+1)}
+ if(buildSel){
+  ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=x0;x<=x1+1;x++){const a=w2s(x,y0),b=w2s(x,y1+1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  for(let y=y0;y<=y1+1;y++){const a=w2s(x0,y),b=w2s(x1+1,y);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  ctx.stroke()}
+ for(const nd of nodes)drawNode(nd);
+ const bs=bldgs.slice().sort((a,b)=>a.ty-b.ty);
+ for(const b of bs)drawBldg(b);
+ const selU=(sel&&sel.kind==='unit')?sel.ref:null;
+ const us=units.slice().sort((a,b)=>a.y-b.y);
+ for(const u of us)drawUnit(u,u===selU);
+ for(const f of foes)drawFoe(f);
+ drawGhost();
+ const na=nightAlpha();
+ if(na>0){ctx.fillStyle='rgba(12,16,44,'+na.toFixed(3)+')';ctx.fillRect(0,0,vw,vh);
+  if(coldNight){ctx.fillStyle='rgba(120,160,255,'+(na*0.25).toFixed(3)+')';ctx.fillRect(0,0,vw,vh)}}
+ const da=duskAlpha();
+ if(da>0){ctx.fillStyle='rgba(255,120,30,'+(da*0.22).toFixed(3)+')';ctx.fillRect(0,0,vw,vh)}
+ if(na>0.15)drawWindows()}
+// ===== Ввод =====
+const keys={};
+const mouse={x:0,y:0,down:false,btn:0,sx:0,sy:0,drag:false,cx:0,cy:0};
+cv.addEventListener('mousedown',e=>{mouse.down=true;mouse.btn=e.button;mouse.sx=e.clientX;mouse.sy=e.clientY;mouse.drag=false;mouse.cx=cam.x;mouse.cy=cam.y});
+window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;
+ if(mouse.down){
+  const dx=e.clientX-mouse.sx,dy=e.clientY-mouse.sy;
+  if(mouse.btn===1||Math.hypot(dx,dy)>7){mouse.drag=true;cam.x=mouse.cx-dx/cam.z;cam.y=mouse.cy-dy/cam.z}}});
+window.addEventListener('mouseup',e=>{if(mouse.down&&!mouse.drag&&mouse.btn===0)onClick();mouse.down=false});
+cv.addEventListener('wheel',e=>{e.preventDefault();
+ const wpt=s2w(e.clientX,e.clientY);
+ cam.z=clamp(cam.z*(e.deltaY<0?1.12:0.89),0.5,2.2);
+ const w2=s2w(e.clientX,e.clientY);
+ cam.x+=wpt[0]-w2[0];cam.y+=wpt[1]-w2[1]},{passive:false});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();
+ if(buildSel){buildSel=null;rebuildCmds()}
+ else{sel=null;refreshAll();closeModals()}});
+window.addEventListener('keydown',e=>{keys[e.code]=true;
+ if(e.code==='Space'){e.preventDefault();setSpeed(speed===0?1:0)}
+ else if(e.code==='Digit1')setSpeed(1);
+ else if(e.code==='Digit2')setSpeed(2);
+ else if(e.code==='Digit3')setSpeed(5);
+ else if(e.code==='KeyE'){renderEdicts();showModal('edicts')}
+ else if(e.code==='KeyP'){renderPeople();showModal('people')}
+ else if(e.code==='KeyH')showModal('help');
+ else if(e.code==='Escape'){if(buildSel){buildSel=null;rebuildCmds()}else{closeModals();sel=null;refreshAll()}}});
+window.addEventListener('keyup',e=>{keys[e.code]=false});
+function onClick(){
+ const wpt=s2w(mouse.x,mouse.y);
+ const wx=wpt[0],wy=wpt[1];
+ if(buildSel){
+  const tx=Math.floor(wx),ty=Math.floor(wy);
+  if(!canPlace(buildSel,tx,ty)){addMsg('Здесь нельзя строить.',true);return}
+  if(!canAfford(buildSel)){addMsg('Не хватает ресурсов: '+costStr(BLD[buildSel].cost),true);return}
+  pay(buildSel);addB(buildSel,tx,ty,false);addRoads();sfx('build');
+  addMsg('🏗 Заложена постройка: '+BLD[buildSel].n+'. Строители уже идут!');
+  buildSel=null;rebuildCmds();refreshAll();return}
+ let best=null,bd=0.8;
+ for(const u of units){const d=dist(wx,wy,u.x,u.y);if(d<bd){bd=d;best={kind:'unit',ref:u}}}
+ if(!best)for(const b of bldgs)if(wx>=b.tx&&wx<b.tx+b.w&&wy>=b.ty&&wy<b.ty+b.h){best={kind:'bldg',ref:b};break}
+ sel=best;refreshAll();
+ if(best)sfx('click')}
+function updCamera(dt){const sp=420/cam.z*dt;
+ if(keys.KeyW||keys.ArrowUp)cam.y-=sp;
+ if(keys.KeyS||keys.ArrowDown)cam.y+=sp;
+ if(keys.KeyA||keys.ArrowLeft)cam.x-=sp;
+ if(keys.KeyD||keys.ArrowRight)cam.x+=sp;
+ cam.x=clamp(cam.x,0,N*TILE);cam.y=clamp(cam.y,0,N*TILE)}
+function setSpeed(s){speed=s;
+ $('sp0').classList.toggle('on',s===0);
+ $('sp1').classList.toggle('on',s===1);
+ $('sp2').classList.toggle('on',s===2);
+ $('sp5').classList.toggle('on',s===5)}
+// ===== Главный цикл =====
+let lastT=0;
+function frame(t){
+ requestAnimationFrame(frame);
+ let dt=(t-lastT)/1000;lastT=t;
+ if(!(dt>0)||dt>0.1)dt=0.016;
+ updCamera(dt);
+ if(speed>0){
+  const gdt=dt*speed;
+  const dgh=gdt/60;
+  const pd=Math.floor(absT/24);
+  absT+=dgh;timeH=absT%24;
+  if(Math.floor(absT/24)!==pd){dayN++;onNewDay()}
+  if(edict.feastCd>0)edict.feastCd=Math.max(0,edict.feastCd-dgh);
+  if(edict.taxCd>0)edict.taxCd=Math.max(0,edict.taxCd-dgh);
+  gMood*=Math.pow(0.97,dgh);
+  for(const u of units.slice())updateVillager(u,gdt,dgh);
+  updateEvents();
+  for(const f of foes)if(f.hp>0)updateFoe(f,gdt);
+  const nf=foes.filter(f=>f.hp>0);
+  if(nf.length!==foes.length){foes=nf;if(raid&&foes.length===0)endRaid()}}
+ hudT+=dt;
+ if(hudT>0.25){hudT=0;updHud()}
+ render()}
+// ===== Запуск =====
+(function boot(){
+ resize();
+ $('sp0').onclick=()=>setSpeed(0);
+ $('sp1').onclick=()=>setSpeed(1);
+ $('sp2').onclick=()=>setSpeed(2);
+ $('sp5').onclick=()=>setSpeed(5);
+ $('btnEdicts').onclick=()=>{renderEdicts();showModal('edicts');sfx('click')};
+ $('btnPeople').onclick=()=>{renderPeople();showModal('people');sfx('click')};
+ $('btnHelp').onclick=()=>showModal('help');
+ $('btnMute').onclick=()=>{muted=!muted;$('btnMute').textContent=muted?'🔇':'🔊'};
+ $('btnSave').onclick=()=>{save();sfx('click')};
+ $('btnNew').onclick=()=>showModal('confirm');
+ $('cfYes').onclick=()=>{try{localStorage.removeItem('kingdom_save_v1')}catch(e){}closeModals();newGame()};
+ $('cfNo').onclick=closeModals;
+ $('hClose').onclick=closeModals;
+ $('edClose').onclick=closeModals;
+ $('peClose').onclick=closeModals;
+ $('btnGoRat').onclick=()=>{const r=ratusha();if(r){cam.x=(r.tx+1.5)*TILE;cam.y=(r.ty+1.5)*TILE}};
+ $('btnGoFoe').onclick=()=>{if(foes[0]){cam.x=foes[0].x*TILE;cam.y=foes[0].y*TILE}};
+ if(!load())genWorld();
+ refreshAll();setSpeed(1);
+ try{if(!localStorage.getItem('kingdom_seen')){localStorage.setItem('kingdom_seen','1');showModal('help')}}catch(e){}
+ requestAnimationFrame(frame);
+ setInterval(save,30000)})();
+window.addEventListener('error',function(e){try{addMsg('⚠ Ошибка: '+(e&&e.message?e.message:'неизвестная ошибка'),true)}catch(x){}});
+window.__R={
+ get res(){return res},setRes:(k,v)=>{res[k]=v},
+ get units(){return units},get bldgs(){return bldgs},get nodes(){return nodes},get foes(){return foes},
+ get timeH(){return timeH},get dayN(){return dayN},get absT(){return absT},
+ setTime(h){absT=Math.floor(absT/24)*24+h;timeH=h;
+  nextEventT=Math.max(nextEventT,absT+rnd(2,4.5));
+  immT=Math.max(immT,absT+4);complT=Math.max(complT,absT+2)},
+ get speed(){return speed},speedSet:s=>setSpeed(s),
+ get tools(){return tools},
+ get gMood(){return gMood},
+ get edict(){return edict},get sel(){return sel},
+ get raid(){return !!raid},
+ holdEvents(){nextEventT=absT+10000;immT=absT+10000;complT=absT+10000},
+ avgMood,rank,
+ place:(k,x,y)=>{if(!canPlace(k,x,y))return false;addB(k,x,y,false);addRoads();return true},
+ give:(k,v)=>{res[k]+=v},
+ addV:()=>immigrate(),
+ startRaid,
+ feast:doFeast,tax:doTax,over:toggleOver,event:fireEvent,
+ killV:u=>killVillager(u,'погиб'),
+ jump:(x,y)=>{cam.x=x*TILE;cam.y=y*TILE},
+ newGame,save,load,
+ clearSave:()=>{try{localStorage.removeItem('kingdom_save_v1')}catch(e){}},
+ summary};
+</script>
+</body>
+</html>
